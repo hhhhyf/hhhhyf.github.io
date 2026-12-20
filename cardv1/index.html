@@ -68,6 +68,8 @@ td.st-待定{color:#8430ce}
 .checklist li{display:flex;gap:8px;align-items:flex-start}
 .checklist .box{font-size:16px;line-height:1.55}
 .checklist li.done{color:var(--muted);text-decoration:line-through}
+.figure{margin:14px 0;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow-x:auto}
+.figure svg{display:block;width:100%;height:auto;min-width:560px}
 .mobile-toc{display:none}
 @media (max-width:860px){
   .layout{display:block}
@@ -92,735 +94,269 @@ td.st-待定{color:#8430ce}
   <div class="sub">三国题材卡牌游戏</div>
   <button class="mobile-toc" onclick="document.getElementById('nav').classList.toggle('open')">目录 ▾</button>
   <div class="links">
-<a class="lvl2" href="#一-项目定位">一、项目定位</a>
-<a class="lvl2" href="#二-写作与概念规范">二、写作与概念规范</a>
-<a class="lvl2" href="#三-概念定义表-术语表">三、概念定义表（术语表）</a>
-<a class="lvl3" href="#3-1-核心流程概念">3.1 核心流程概念</a>
-<a class="lvl3" href="#3-2-棋盘与空间概念">3.2 棋盘与空间概念</a>
-<a class="lvl3" href="#3-3-卡牌与单位概念">3.3 卡牌与单位概念</a>
-<a class="lvl3" href="#3-4-资源与经济概念">3.4 资源与经济概念</a>
-<a class="lvl3" href="#3-5-战斗规则概念">3.5 战斗规则概念</a>
-<a class="lvl3" href="#3-6-成长与构筑概念">3.6 成长与构筑概念</a>
-<a class="lvl3" href="#3-7-系统与外围概念">3.7 系统与外围概念</a>
-<a class="lvl2" href="#四-概念文档大纲-需要填充的内容">四、概念文档大纲（需要填充的内容）</a>
-<a class="lvl3" href="#1-世界观与题材">1. 世界观与题材</a>
-<a class="lvl3" href="#2-核心玩法循环">2. 核心玩法循环</a>
-<a class="lvl3" href="#3-棋盘与空间规则">3. 棋盘与空间规则</a>
-<a class="lvl3" href="#4-卡牌体系">4. 卡牌体系</a>
-<a class="lvl3" href="#5-资源与经济">5. 资源与经济</a>
-<a class="lvl3" href="#6-战斗结算规则">6. 战斗结算规则</a>
-<a class="lvl3" href="#7-成长与构筑">7. 成长与构筑</a>
-<a class="lvl3" href="#8-胜负与对局模式">8. 胜负与对局模式</a>
-<a class="lvl3" href="#9-数值框架">9. 数值框架</a>
-<a class="lvl3" href="#10-美术-音频与表现">10. 美术、音频与表现</a>
-<a class="lvl3" href="#11-内容规划与里程碑">11. 内容规划与里程碑</a>
-<a class="lvl2" href="#五-demo-系统映射参考">五、demo 系统映射参考</a>
-<a class="lvl2" href="#六-当前进度与待办">六、当前进度与待办</a>
+<a class="lvl2" href="#概念目录">概念目录</a>
+<a class="lvl2" href="#1-棋盘">1. 棋盘</a>
+<a class="lvl3" href="#棋盘图">棋盘图</a>
+<a class="lvl3" href="#概念定义">概念定义</a>
+<a class="lvl3" href="#地形分布-竖-7-行-从一方到另一方">地形分布（竖 7 行，从一方到另一方）</a>
+<a class="lvl3" href="#概念关系图">概念关系图</a>
+<a class="lvl3" href="#单位行动规则">单位行动规则</a>
   </div>
 </nav>
 <main>
 <article>
-<h1 id="cardv1-三国题材卡牌游戏-概念文档与项目约定">cardv1 — 三国题材卡牌游戏 · 概念文档与项目约定</h1>
-<blockquote>本文件是 cardv1 的<strong>概念总纲</strong>，也是所有设计文档的写作规范。 参考来源：<code>E:/card</code>（Dota2 题材卡牌 demo）的既有系统。 网页阅读版：<code>docs/concept.html</code>（由本文件生成，修改后运行 <code>python tools/build_docs.py</code> 刷新）。</blockquote>
-<hr>
-<h2 id="一-项目定位">一、项目定位</h2>
-<ul>
-<li><strong>项目名</strong>：cardv1</li>
-<li><strong>类型</strong>：三国题材 · 卡牌 · 棋盘对战（自走棋式布阵 + 卡牌构筑）</li>
-<li><strong>来源</strong>：把 <code>E:/card</code> 的 demo 正式化为一个完整新游戏</li>
-<li><strong>一句话概念</strong>：（待定）用三国武将与兵法，在棋盘上完成布阵、献祭、对战，推倒敌方大营。</li>
-<li><strong>目标平台</strong>：TapTap Maker（UrhoX Lua，支持单机与双人联机）</li>
-</ul>
-<hr>
-<h2 id="二-写作与概念规范">二、写作与概念规范</h2>
+<h1 id="cardv1-概念文档">cardv1 概念文档</h1>
+<p>三国题材卡牌游戏。本文只记录已确定的概念与规则。</p>
+<h2 id="概念目录">概念目录</h2>
 <ol>
-<li><strong>所有概念都必须有定义</strong>。任何在设计文档中出现的专有名词（机制名、资源名、卡牌类型、状态名、阶段名、数值名），都必须能在本文「概念定义表」中找到一条定义。</li>
-<li><strong>一条定义至少包含</strong>：名称、一句话定义、规则边界（何时生效 / 不生效 / 上限）、与 demo 的对应。</li>
-<li><strong>未定概念也要登记</strong>：状态标 <code>待定</code>，先写清楚「需要决定什么」，不允许留空名词。</li>
-<li><strong>用词统一</strong>：正文一律使用三国化命名；旧 demo 名称只出现在「demo 对应」列。</li>
-<li><strong>数值与规则分离</strong>：概念文档只定义「是什么、怎么运作」，具体数值放到后续数值文档，避免概念阶段反复改数。</li>
-<li><strong>新增 / 修改概念</strong>时同步更新本文术语表与 <code>docs/concept.html</code>。</li>
-<li><strong>题材原则</strong>：机制与命名优先从三国人物、战役、兵种、兵法、宝物中取材，不引入泛奇幻设定。</li>
+<li>[棋盘](#1-棋盘)</li>
 </ol>
-<hr>
-<h2 id="三-概念定义表-术语表">三、概念定义表（术语表）</h2>
-<blockquote>状态说明：<code>已定</code> = 沿用 demo 已验证的规则；<code>建议</code> = 已给出三国化方向，待确认；<code>待定</code> = 需要专门设计。</blockquote>
-<h3 id="3-1-核心流程概念">3.1 核心流程概念</h3>
+<ul>
+<li>格</li>
+<li>步</li>
+<li>地形</li>
+<li>道</li>
+<li>营帐 / 高地 / 土地 / 河流</li>
+<li>驻守 / 出击</li>
+<li>基地</li>
+</ul>
+<h2 id="1-棋盘">1. 棋盘</h2>
+<p><strong>定义</strong>：横 5 格、竖 7 格的网格战场，双方各占半场，以中间河流分界。</p>
+<h3 id="棋盘图">棋盘图</h3>
+<div class="figure"><svg viewBox="0 0 680 620" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/>
+    </marker>
+  </defs>
+  <!-- 列标题 -->
+  <g font-size="13" fill="#5f6368" text-anchor="middle">
+    <text x="152" y="22">道 1</text><text x="252" y="22">道 2</text><text x="352" y="22">道 3</text><text x="452" y="22">道 4</text><text x="552" y="22">道 5</text>
+  </g>
+  <!-- 对方基地 -->
+  <rect x="102" y="34" width="500" height="34" rx="6" fill="#f3e3df" stroke="#c0392b" stroke-dasharray="5 4"/>
+  <text x="352" y="56" font-size="13" fill="#c0392b" text-anchor="middle">对方基地（营帐无单位时可直接攻击）</text>
+  <!-- 7 行地形 -->
+  <g stroke="#ffffff" stroke-width="2">
+    <rect x="102" y="76" width="500" height="64" fill="#d9c7a8"/>
+    <rect x="102" y="140" width="500" height="64" fill="#c9d3e0"/>
+    <rect x="102" y="204" width="500" height="64" fill="#d8e6c8"/>
+    <rect x="102" y="268" width="500" height="64" fill="#bfe0f2"/>
+    <rect x="102" y="332" width="500" height="64" fill="#d8e6c8"/>
+    <rect x="102" y="396" width="500" height="64" fill="#c9d3e0"/>
+    <rect x="102" y="460" width="500" height="64" fill="#d9c7a8"/>
+  </g>
+  <!-- 格线 -->
+  <g stroke="#ffffff" stroke-width="2">
+    <line x1="202" y1="76" x2="202" y2="524"/><line x1="302" y1="76" x2="302" y2="524"/>
+    <line x1="402" y1="76" x2="402" y2="524"/><line x1="502" y1="76" x2="502" y2="524"/>
+  </g>
+  <rect x="102" y="76" width="500" height="448" fill="none" stroke="#9aa0a6" stroke-width="1.5"/>
+  <!-- 行标签 -->
+  <g font-size="12" fill="#5f6368" text-anchor="end">
+    <text x="92" y="113">对方营帐</text>
+    <text x="92" y="177">对方高地</text>
+    <text x="92" y="241">对方土地</text>
+    <text x="92" y="305">河流</text>
+    <text x="92" y="369">我方土地</text>
+    <text x="92" y="433">我方高地</text>
+    <text x="92" y="497">我方营帐</text>
+  </g>
+  <!-- 道 3 行动路线 -->
+  <g>
+    <rect x="302" y="460" width="100" height="64" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <rect x="302" y="396" width="100" height="64" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <rect x="302" y="332" width="100" height="64" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <rect x="302" y="268" width="100" height="64" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <rect x="302" y="204" width="100" height="64" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <rect x="302" y="140" width="100" height="64" fill="none" stroke="#c0392b" stroke-width="3"/>
+    <line x1="352" y1="474" x2="352" y2="214" stroke="#c0392b" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="352" y="452" font-size="12" fill="#c0392b" text-anchor="middle">出击：沿出生道前行</text>
+    <text x="352" y="172" font-size="12" fill="#c0392b" text-anchor="middle">到达对方高地停止</text>
+    <line x1="352" y1="140" x2="352" y2="72" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  </g>
+  <!-- 我方基地 -->
+  <rect x="102" y="536" width="500" height="34" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-dasharray="5 4"/>
+  <text x="352" y="558" font-size="13" fill="#1a73e8" text-anchor="middle">我方基地</text>
+  <!-- 说明 -->
+  <g font-size="12" fill="#5f6368">
+    <text x="102" y="598">横 5 格（5 道） × 竖 7 格 · 每格只能站 1 个单位 · 每移动 1 格为 1 步</text>
+  </g>
+</svg></div>
+<h3 id="概念定义">概念定义</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>概念</th>
 <th>定义</th>
-<th>规则边界</th>
-<th>demo 对应</th>
-<th>状态</th>
-</tr></thead><tbody>
-<tr>
-<td>对局</td>
-<td>两名玩家从开局到一方大营被摧毁的完整过程</td>
-<td>双人，单机 / 联机共用同一规则</td>
-<td>Match</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>轮</td>
-<td>对局中的一个大回合，双方各完成一次布阵与交战</td>
-<td>第 1 轮开局，轮数递增触发成长与工资</td>
-<td>Round / turnNumber</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>布阵阶段</td>
-<td>玩家在己方半场摆放单位、使用卡牌、调整站位的阶段</td>
-<td>双方交替布阵；布阵结束才进入交战</td>
-<td>Prepare</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>交战阶段</td>
-<td>场上单位按规则自动行动、结算伤害的阶段</td>
-<td>玩家不直接操作；按速度 / 站位顺序结算</td>
-<td>Combat</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>结算阶段</td>
-<td>交战结束后的胜负、死亡、亡语、奖励结算</td>
-<td>死亡单位离场，触发亡语与击杀赏金</td>
-<td>Resolve</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>胜负条件</td>
-<td>一方大营（水晶）生命归零即败北</td>
-<td>无平局或平局处理待定</td>
-<td>Win / lose</td>
-<td class="st st-已定">已定</td>
-</tr>
-</tbody></table></div>
-<h3 id="3-2-棋盘与空间概念">3.2 棋盘与空间概念</h3>
-<div class="table-wrap"><table><thead><tr>
-<th>概念</th>
-<th>定义</th>
-<th>规则边界</th>
-<th>demo 对应</th>
-<th>状态</th>
+<th>规则</th>
 </tr></thead><tbody>
 <tr>
 <td>棋盘</td>
-<td>双方共用的一张网格战场，分上下半场</td>
-<td>行列数固定，具体尺寸见棋盘文档</td>
-<td>Board</td>
-<td class="st st-已定">已定</td>
+<td>横 5 格、竖 7 格的网格战场</td>
+<td>双方各占半场，中间为河流，两侧地形对称</td>
 </tr>
 <tr>
-<td>半场</td>
-<td>每名玩家自己的布阵区域</td>
-<td>只能在自己半场布阵</td>
-<td>PLACE_ROW</td>
-<td class="st st-已定">已定</td>
+<td>格</td>
+<td>棋盘上的一个格子</td>
+<td>每格只能站 1 个单位</td>
 </tr>
 <tr>
-<td>前排 / 后排</td>
-<td>半场中靠近敌方 / 靠近己方大营的行</td>
-<td>影响攻击距离与受击顺序</td>
-<td>row</td>
-<td class="st st-已定">已定</td>
+<td>步</td>
+<td>单位移动 1 格的距离</td>
+<td>不同单位的移动步数不同</td>
 </tr>
 <tr>
-<td>泉水</td>
-<td>己方后排的恢复与守军区域</td>
-<td>回合初治疗己方单位；可放置守军</td>
-<td>Fountain</td>
-<td class="st st-已定">已定</td>
+<td>地形</td>
+<td>每个格子所属的地形类型</td>
+<td>营帐、高地、土地、河流</td>
+</tr>
+<tr>
+<td>道</td>
+<td>一纵列（共 5 道）</td>
+<td>单位默认只能沿着出生营帐所在的道行动</td>
+</tr>
+<tr>
+<td>营帐</td>
+<td>棋盘最外侧的两行（双方各一行），单位出生的格子</td>
+<td>单位出生只能在营帐；对方营帐无单位时可攻击其基地</td>
 </tr>
 <tr>
 <td>高地</td>
-<td>敌方泉水前的关键位置</td>
-<td>攻打敌方泉水守军时高地减伤</td>
-<td>High ground</td>
-<td class="st st-已定">已定</td>
+<td>营帐往内一格的两行（双方各一行）</td>
+<td>单位行动到对方高地后无法再前进</td>
 </tr>
 <tr>
-<td>大营</td>
-<td>每名玩家的核心建筑，被摧毁即输</td>
-<td>有生命值，可被攻城 / 技能伤害</td>
-<td>Base / Crystal</td>
-<td>建议：大营 / 帅旗</td>
+<td>土地</td>
+<td>高地向内、紧邻河流的两行（双方各一行）</td>
+<td>普通地形</td>
 </tr>
 <tr>
-<td>移动力</td>
-<td>单位每轮可移动的格数</td>
-<td>受缠绕 / 眩晕等控制影响</td>
-<td>Move</td>
-<td class="st st-已定">已定</td>
+<td>河流</td>
+<td>棋盘正中间的一行</td>
+<td>分隔双方半场</td>
 </tr>
 <tr>
-<td>攻击形状</td>
-<td>单位一次普攻能覆盖的格子形状</td>
-<td>正前 / 三叉 / 横扫 / 双击 / 分叉 / 狙击 / 飞行</td>
-<td>attack shape</td>
-<td class="st st-已定">已定</td>
+<td>驻守</td>
+<td>单位出生时的一种选择</td>
+<td>驻守的单位默认无法移动</td>
+</tr>
+<tr>
+<td>出击</td>
+<td>单位出生时的一种选择</td>
+<td>出击的单位默认只能沿着出生道前行</td>
+</tr>
+<tr>
+<td>基地</td>
+<td>双方营帐后方的核心目标</td>
+<td>对方营帐无单位时，可被直接攻击</td>
 </tr>
 </tbody></table></div>
-<h3 id="3-3-卡牌与单位概念">3.3 卡牌与单位概念</h3>
+<h3 id="地形分布-竖-7-行-从一方到另一方">地形分布（竖 7 行，从一方到另一方）</h3>
 <div class="table-wrap"><table><thead><tr>
-<th>概念</th>
-<th>定义</th>
-<th>规则边界</th>
-<th>demo 对应</th>
-<th>状态</th>
+<th>行</th>
+<th>地形</th>
 </tr></thead><tbody>
 <tr>
-<td>英雄卡</td>
-<td>对局中的核心单位，拥有职业、攻血移、攻击形状与被动</td>
-<td>同名英雄全对局同效，可被献祭 / 阵亡</td>
-<td>Hero card</td>
-<td>建议：武将卡</td>
+<td>1</td>
+<td>营帐</td>
 </tr>
 <tr>
-<td>技能卡</td>
-<td>由英雄携带、消耗蓝量释放的卡牌</td>
-<td>分小招 / 大招；有蓝耗与目标类型</td>
-<td>Skill card</td>
-<td>建议：战法 / 计策卡</td>
+<td>2</td>
+<td>高地</td>
 </tr>
 <tr>
-<td>小招</td>
-<td>低蓝耗、可循环回手的技能卡</td>
-<td>4 轮冷却回手，每轮每队最多回手 1 张</td>
-<td>Small skill</td>
-<td>建议：普通战法</td>
+<td>3</td>
+<td>土地</td>
 </tr>
 <tr>
-<td>大招</td>
-<td>高蓝耗、强力效果的技能卡</td>
-<td>需本体在场；不参与小招循环</td>
-<td>Ultimate</td>
-<td>建议：绝技</td>
+<td>4</td>
+<td>河流</td>
 </tr>
 <tr>
-<td>兵种卡</td>
-<td>非英雄的普通作战单位</td>
-<td>可被召唤 / 献祭 / 作为守军</td>
-<td>Neutral / soldier</td>
-<td>建议：兵卒卡</td>
+<td>5</td>
+<td>土地</td>
 </tr>
 <tr>
-<td>外援</td>
-<td>从卡池外获得的英雄单位</td>
-<td>永久 +1 攻 +1 血，只进牌库不参与小招循环</td>
-<td>Reinforcement</td>
-<td>建议：客将 / 援军</td>
+<td>6</td>
+<td>高地</td>
 </tr>
 <tr>
-<td>牌库</td>
-<td>玩家可抽牌 / 检索的卡牌集合</td>
-<td>抽空后洗回或判负规则待定</td>
-<td>Deck</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>手牌</td>
-<td>玩家当前可打出的卡牌</td>
-<td>有手牌上限，满手时无法抽牌</td>
-<td>Hand</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>职业</td>
-<td>英雄卡的定位分类</td>
-<td>战士 / 刺客 / 法师 / 射手 / 德鲁伊 / 亡灵（三国化命名待定）</td>
-<td>Job</td>
-<td>建议：兵种定位</td>
-</tr>
-<tr>
-<td>阵营</td>
-<td>英雄卡的三国归属</td>
-<td>魏 / 蜀 / 吴 / 群（待定是否参与羁绊）</td>
-<td>无</td>
-<td class="st st-待定">待定</td>
-</tr>
-<tr>
-<td>星级</td>
-<td>单位的强化等级</td>
-<td>影响攻血与赏金，升星规则待定</td>
-<td>Star</td>
-<td class="st st-待定">待定</td>
-</tr>
-<tr>
-<td>阵亡</td>
-<td>单位生命归零后离场</td>
-<td>触发亡语、赏金、魂火等结算</td>
-<td>Death</td>
-<td class="st st-已定">已定</td>
+<td>7</td>
+<td>营帐</td>
 </tr>
 </tbody></table></div>
-<h3 id="3-4-资源与经济概念">3.4 资源与经济概念</h3>
-<div class="table-wrap"><table><thead><tr>
-<th>概念</th>
-<th>定义</th>
-<th>规则边界</th>
-<th>demo 对应</th>
-<th>状态</th>
-</tr></thead><tbody>
-<tr>
-<td>蓝量</td>
-<td>释放技能卡消耗的资源</td>
-<td>初始值固定，每轮上限 +1，回合初回满</td>
-<td>Mana</td>
-<td>建议：士气 / 计力</td>
-</tr>
-<tr>
-<td>金币</td>
-<td>购买、刷新、合成等使用的通用货币</td>
-<td>开局 300，第 2 轮起每轮工资 40</td>
-<td>Gold</td>
-<td>建议：军饷 / 铜钱</td>
-</tr>
-<tr>
-<td>工资</td>
-<td>每轮固定发放的金币收入</td>
-<td>第 2 轮起发放，可被补偿机制调整</td>
-<td>Salary</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>赏金</td>
-<td>击杀单位获得的额外金币</td>
-<td>15 × 星级，首杀 30 金</td>
-<td>Bounty</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>首杀</td>
-<td>本局第一次击杀</td>
-<td>触发额外赏金与提示</td>
-<td>First blood</td>
-<td>建议：首功</td>
-</tr>
-<tr>
-<td>补偿</td>
-<td>落后方获得的经济补偿</td>
-<td>大营血差或装备品质落后时触发</td>
-<td>Comeback</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>市场</td>
-<td>用金币获取装备的场所</td>
-<td>3×3 老虎机，100 金一次，8 条中奖线</td>
-<td>Market / Reels</td>
-<td>建议：铁匠铺 / 商肆</td>
-</tr>
-<tr>
-<td>装备品质</td>
-<td>装备的稀有度等级</td>
-<td>普通 / 精良 / 稀有 / 史诗 / 传说</td>
-<td>Grade</td>
-<td>建议：宝物品质</td>
-</tr>
-<tr>
-<td>装备栏</td>
-<td>每个单位可佩戴装备的槽位</td>
-<td>默认槽位数，可被特定主公扩展</td>
-<td>EquipmentSlots</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>献祭</td>
-<td>消耗己方单位召唤 / 强化英雄的机制</td>
-<td>献祭单位离场，触发遗产与英雄加成</td>
-<td>Sacrifice</td>
-<td>建议：祭旗 / 募兵</td>
-</tr>
-</tbody></table></div>
-<h3 id="3-5-战斗规则概念">3.5 战斗规则概念</h3>
-<div class="table-wrap"><table><thead><tr>
-<th>概念</th>
-<th>定义</th>
-<th>规则边界</th>
-<th>demo 对应</th>
-<th>状态</th>
-</tr></thead><tbody>
-<tr>
-<td>普攻</td>
-<td>单位普通攻击造成的伤害</td>
-<td>受攻击形状、减伤、护盾、闪避影响</td>
-<td>Basic attack</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>技能伤害</td>
-<td>技能卡造成的伤害</td>
-<td>分单体 / 群体 / 持续，多数可被魔免抵挡</td>
-<td>Skill damage</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>物理伤害</td>
-<td>普攻与部分反伤、击退碰撞造成的伤害</td>
-<td>可被护盾吸收，受护甲减伤</td>
-<td>Physical</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>魔法伤害</td>
-<td>技能造成的伤害类型</td>
-<td>可被魔免抵挡</td>
-<td>Magical</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>护盾</td>
-<td>吸收伤害的临时生命</td>
-<td>有上限，按来源叠加规则结算</td>
-<td>Shield</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>减伤</td>
-<td>按来源降低受到的伤害</td>
-<td>有固定值与百分比两类</td>
-<td>Damage reduce</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>反伤</td>
-<td>受击后按比例反弹伤害</td>
-<td>物理伤害，可被护盾吸收，有单段上限</td>
-<td>Reflect</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>暴击</td>
-<td>普攻造成额外伤害的概率事件</td>
-<td>基础暴击率与职业 / 装备加成叠加</td>
-<td>Crit</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>闪避</td>
-<td>使一次普攻落空的概率事件</td>
-<td>不触发反伤与命中特效</td>
-<td>Dodge</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>魔免</td>
-<td>免疫魔法伤害与部分负面效果</td>
-<td>持续时长与来源待定</td>
-<td>Magic immunity</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>眩晕</td>
-<td>使单位跳过下一次行动</td>
-<td>可被净化，交战结束解除</td>
-<td>Stun</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>缠绕</td>
-<td>使单位本次交战不能移动，仍可攻击</td>
-<td>可被净化，交战结束解除</td>
-<td>Root</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>沉默</td>
-<td>封锁对应英雄的技能卡</td>
-<td>不影响普攻与其他英雄</td>
-<td>Silence</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>石化</td>
-<td>使单位无法行动的控制状态</td>
-<td>可被净化，具体规则待定</td>
-<td>Petrify</td>
-<td class="st st-待定">待定</td>
-</tr>
-<tr>
-<td>中毒</td>
-<td>命中后附加的持续 / 阵亡爆炸效果</td>
-<td>沙王腐蚀毒液式：阵亡炸伤周围 3 点</td>
-<td>Poison</td>
-<td>建议：毒 / 火攻</td>
-</tr>
-<tr>
-<td>灵魂印记</td>
-<td>命中附加的增伤标记</td>
-<td>下次受普攻额外 3 伤，不叠加</td>
-<td>Soul mark</td>
-<td>建议：标记类</td>
-</tr>
-<tr>
-<td>亡语</td>
-<td>单位阵亡时触发的效果</td>
-<td>阵亡结算阶段触发</td>
-<td>Deathrattle</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>被动</td>
-<td>英雄或单位常驻 / 触发式的固有技能</td>
-<td>每名英雄一个，全对局同名同效</td>
-<td>Passive</td>
-<td>建议：武将技</td>
-</tr>
-<tr>
-<td>本体共鸣</td>
-<td>英雄本体在场时强化其技能卡的效果</td>
-<td>仅本体在场生效，分身不生效</td>
-<td>Resonance</td>
-<td>建议：将魂共鸣</td>
-</tr>
-</tbody></table></div>
-<h3 id="3-6-成长与构筑概念">3.6 成长与构筑概念</h3>
-<div class="table-wrap"><table><thead><tr>
-<th>概念</th>
-<th>定义</th>
-<th>规则边界</th>
-<th>demo 对应</th>
-<th>状态</th>
-</tr></thead><tbody>
-<tr>
-<td>羁绊</td>
-<td>同职业英雄达到数量触发的团队加成</td>
-<td>2 人 / 3 人两档，效果见各职业</td>
-<td>Job trait</td>
-<td>建议：兵种羁绊</td>
-</tr>
-<tr>
-<td>主修</td>
-<td>选定一个职业作为本局核心方向</td>
-<td>二阶激活时解锁专属战术分支</td>
-<td>Specialty</td>
-<td>建议：专精</td>
-</tr>
-<tr>
-<td>战术</td>
-<td>主修二阶后选择的强化路线</td>
-<td>通过战术选秀获得，只改单位实例不改卡池</td>
-<td>Tactic</td>
-<td>建议：兵法 / 计略</td>
-</tr>
-<tr>
-<td>遗产</td>
-<td>献祭单位留给英雄的永久强化</td>
-<td>每局累计，具体类型见构筑文档</td>
-<td>Legacy</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>主公</td>
-<td>玩家开局选择的领袖，提供全局被动</td>
-<td>每局一名，对应 demo 的选手</td>
-<td>Pro player</td>
-<td>建议：主公</td>
-</tr>
-<tr>
-<td>主公技</td>
-<td>主公自带的全局被动效果</td>
-<td>每局生效，影响开局资源 / 卡池偏好</td>
-<td>Player passive</td>
-<td>建议：主公技</td>
-</tr>
-<tr>
-<td>构筑</td>
-<td>本局内形成的职业、遗产、战术、装备组合</td>
-<td>单局有效，不跨局继承</td>
-<td>Build</td>
-<td class="st st-已定">已定</td>
-</tr>
-</tbody></table></div>
-<h3 id="3-7-系统与外围概念">3.7 系统与外围概念</h3>
-<div class="table-wrap"><table><thead><tr>
-<th>概念</th>
-<th>定义</th>
-<th>规则边界</th>
-<th>demo 对应</th>
-<th>状态</th>
-</tr></thead><tbody>
-<tr>
-<td>塔防</td>
-<td>布阵阶段可开启的防御技能</td>
-<td>冷却 10 轮，保护大营两次交战</td>
-<td>Fortress</td>
-<td>建议：守城 / 箭塔</td>
-</tr>
-<tr>
-<td>齐射</td>
-<td>多单位协同的远程齐射效果</td>
-<td>触发条件与伤害见战斗文档</td>
-<td>Volley</td>
-<td class="st st-待定">待定</td>
-</tr>
-<tr>
-<td>神杖</td>
-<td>强化英雄的专属装备 / 升级</td>
-<td>规则待定</td>
-<td>Scepter</td>
-<td class="st st-待定">待定</td>
-</tr>
-<tr>
-<td>单机模式</td>
-<td>与 AI 对战</td>
-<td>与联机共用同一规则</td>
-<td>Local / AI</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>联机模式</td>
-<td>两名玩家匹配对战</td>
-<td>最大 2 人，支持重连</td>
-<td>Multiplayer</td>
-<td class="st st-已定">已定</td>
-</tr>
-<tr>
-<td>教学关</td>
-<td>首次进入游戏的引导流程</td>
-<td>分步教学，可跳过</td>
-<td>FirstBattle / Guide</td>
-<td class="st st-已定">已定</td>
-</tr>
-</tbody></table></div>
-<hr>
-<h2 id="四-概念文档大纲-需要填充的内容">四、概念文档大纲（需要填充的内容）</h2>
-<blockquote>下列每一节都是一份待写的设计文档。写文档时，按「要决定的问题」逐条回答，并把新概念登记回第三章术语表。</blockquote>
-<h3 id="1-世界观与题材">1. 世界观与题材</h3>
-<ul>
-<li>三国背景的年代与基调（正史向 / 演义向 / 幻想向）</li>
-<li>玩家身份：主公 / 军师 / 诸侯</li>
-<li>势力划分：魏、蜀、吴、群雄，各自风格与代表武将</li>
-<li>题材原则：哪些能改、哪些不能改</li>
-<li><strong>要决定</strong>：是否用真实历史人物；势力是否影响玩法；美术风格（写实 / 国风插画 / Q 版）</li>
-</ul>
-<h3 id="2-核心玩法循环">2. 核心玩法循环</h3>
-<ul>
-<li>一局的完整流程：开局选主公 → 抽牌 → 布阵 → 交战 → 结算 → 商店 → 下一轮</li>
-<li>每轮玩家可做的操作清单</li>
-<li>单局时长目标（分钟）与轮数上限</li>
-<li><strong>要决定</strong>：是否保留交替布阵；是否有平局；投降 / 超时规则</li>
-</ul>
-<h3 id="3-棋盘与空间规则">3. 棋盘与空间规则</h3>
-<ul>
-<li>棋盘尺寸、行列编号、半场划分</li>
-<li>攻击形状完整列表与判定规则</li>
-<li>移动规则、射程、阻挡</li>
-<li>泉水 / 高地 / 大营的数值与位置</li>
-<li><strong>要决定</strong>：棋盘格数；地形是否扩展（河流、山地）</li>
-</ul>
-<h3 id="4-卡牌体系">4. 卡牌体系</h3>
-<ul>
-<li>卡牌类型：武将卡 / 战法卡 / 兵卒卡 / 宝物卡</li>
-<li>武将卡字段：名称、势力、兵种、攻 / 血 / 移、攻击形状、武将技、配套战法</li>
-<li>战法卡字段：名称、所属武将、大小招、蓝耗、目标、效果、共鸣效果</li>
-<li>兵卒卡与中立单位规则</li>
-<li>卡池规模与稀有度</li>
-<li><strong>要决定</strong>：三国化后各职业叫什么；武将数量规划；是否保留 37 英雄 / 47 技能的规模</li>
-</ul>
-<h3 id="5-资源与经济">5. 资源与经济</h3>
-<ul>
-<li>蓝量、金币、工资、赏金、补偿的完整公式</li>
-<li>市场（铁匠铺）玩法：价格、中奖线、装备品质概率</li>
-<li>装备系统：槽位、品质、词条、合成</li>
-<li><strong>要决定</strong>：是否保留老虎机形式；是否改为固定商店；装备是否三国宝物化</li>
-</ul>
-<h3 id="6-战斗结算规则">6. 战斗结算规则</h3>
-<ul>
-<li>行动顺序与结算优先级</li>
-<li>伤害公式、护盾、减伤、反伤、暴击、闪避</li>
-<li>控制状态与净化</li>
-<li>死亡、亡语、击杀奖励</li>
-<li><strong>要决定</strong>：状态叠加规则；伤害类型是否简化</li>
-</ul>
-<h3 id="7-成长与构筑">7. 成长与构筑</h3>
-<ul>
-<li>职业羁绊 2 / 3 档效果</li>
-<li>主修与战术选秀</li>
-<li>献祭与遗产</li>
-<li>主公与主公技（8 名主公的三国化设计）</li>
-<li><strong>要决定</strong>：是否保留主修二阶；遗产类型；主公数量</li>
-</ul>
-<h3 id="8-胜负与对局模式">8. 胜负与对局模式</h3>
-<ul>
-<li>胜负判定、平局处理</li>
-<li>单机 AI 难度分级</li>
-<li>联机匹配、重连、回合时限</li>
-<li><strong>要决定</strong>：排位 / 休闲是否分模式；是否需要赛季</li>
-</ul>
-<h3 id="9-数值框架">9. 数值框架</h3>
-<ul>
-<li>基础属性范围（攻 / 血 / 移 / 蓝耗）</li>
-<li>经济曲线与节奏</li>
-<li>卡牌强度预算表</li>
-<li><strong>要决定</strong>：数值先定还是先做原型再调</li>
-</ul>
-<h3 id="10-美术-音频与表现">10. 美术、音频与表现</h3>
-<ul>
-<li>3D 棋盘与卡牌表现</li>
-<li>战斗动画与反馈原则（机制要看得懂）</li>
-<li>音频与配音</li>
-<li><strong>要决定</strong>：卡面风格；是否用 3D 武将模型或 2D 立绘</li>
-</ul>
-<h3 id="11-内容规划与里程碑">11. 内容规划与里程碑</h3>
-<ul>
-<li>首个可玩版本（MVP）包含哪些内容</li>
-<li>后续版本节奏</li>
-<li>测试与平衡验证计划</li>
-<li><strong>要决定</strong>：MVP 范围（几个主公 / 几个武将 / 几件宝物）</li>
-</ul>
-<hr>
-<h2 id="五-demo-系统映射参考">五、demo 系统映射参考</h2>
-<div class="table-wrap"><table><thead><tr>
-<th>demo 模块</th>
-<th>对应概念文档章节</th>
-</tr></thead><tbody>
-<tr>
-<td><code>Board.lua</code> / <code>BoardGame.lua</code></td>
-<td>棋盘与空间规则</td>
-</tr>
-<tr>
-<td><code>CardDefs.lua</code> / <code>SkillDefs.lua</code> / <code>HeroPassives.lua</code></td>
-<td>卡牌体系</td>
-</tr>
-<tr>
-<td><code>Combat.lua</code> / <code>Triggers.lua</code> / <code>CombatFX.lua</code></td>
-<td>战斗结算规则</td>
-</tr>
-<tr>
-<td><code>ManaSystem.lua</code> / <code>Market.lua</code> / <code>EquipmentDefs.lua</code> / <code>Reels.lua</code></td>
-<td>资源与经济</td>
-</tr>
-<tr>
-<td><code>Builds.lua</code> / <code>TacticDraft.lua</code> / <code>Resonance.lua</code> / <code>Scepter.lua</code></td>
-<td>成长与构筑</td>
-</tr>
-<tr>
-<td><code>ProPlayerDefs.lua</code> / <code>SacrificeView.lua</code></td>
-<td>主公与献祭</td>
-</tr>
-<tr>
-<td><code>Fortress.lua</code> / <code>Volley.lua</code> / <code>FirstBlood.lua</code></td>
-<td>战斗特色机制</td>
-</tr>
-<tr>
-<td><code>TurnManager.lua</code> / <code>FirstBattle.lua</code> / <code>AI.lua</code> / <code>lobby_runtime.lua</code></td>
-<td>核心流程 / 教学模式 / 单机与联机</td>
-</tr>
-</tbody></table></div>
-<hr>
-<h2 id="六-当前进度与待办">六、当前进度与待办</h2>
-<ul class="checklist">
-<li class="done"><span class="box">☑</span>建立 cardv1 目录与概念文档框架</li>
-<li class="done"><span class="box">☑</span>建立概念定义表与写作规范</li>
-<li class="todo"><span class="box">☐</span>填充「世界观与题材」</li>
-<li class="todo"><span class="box">☐</span>填充「核心玩法循环」</li>
-<li class="todo"><span class="box">☐</span>填充「卡牌体系」与三国化命名</li>
-<li class="todo"><span class="box">☐</span>填充「战斗结算规则」</li>
-<li class="todo"><span class="box">☐</span>填充「成长与构筑」</li>
-<li class="todo"><span class="box">☐</span>确定 MVP 范围</li>
-</ul>
+<h3 id="概念关系图">概念关系图</h3>
+<div class="figure"><svg viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/>
+    </marker>
+  </defs>
+  <g stroke="#5f6368" stroke-width="1.5" fill="none" marker-end="url(#arr2)">
+    <line x1="380" y1="58" x2="120" y2="140"/>
+    <line x1="380" y1="58" x2="320" y2="140"/>
+    <line x1="380" y1="58" x2="520" y2="140"/>
+    <line x1="380" y1="58" x2="680" y2="140"/>
+    <line x1="120" y1="196" x2="120" y2="248"/>
+    <line x1="320" y1="196" x2="320" y2="248"/>
+    <line x1="520" y1="196" x2="520" y2="248"/>
+    <line x1="680" y1="196" x2="680" y2="248"/>
+    <line x1="320" y1="330" x2="320" y2="372"/>
+    <line x1="520" y1="330" x2="520" y2="372"/>
+  </g>
+  <!-- 根 -->
+  <rect x="310" y="18" width="140" height="42" rx="8" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="380" y="45" font-size="15" font-weight="700" fill="#1a73e8" text-anchor="middle">棋盘 5 × 7</text>
+  <!-- 四个子概念 -->
+  <g font-size="13" text-anchor="middle">
+    <rect x="40" y="140" width="160" height="56" rx="8" fill="#ffffff" stroke="#9aa0a6"/>
+    <text x="120" y="163" font-weight="700" fill="#202124">格</text>
+    <text x="120" y="183" fill="#5f6368">每格 1 个单位</text>
+
+    <rect x="240" y="140" width="160" height="56" rx="8" fill="#ffffff" stroke="#9aa0a6"/>
+    <text x="320" y="163" font-weight="700" fill="#202124">道</text>
+    <text x="320" y="183" fill="#5f6368">纵列，共 5 道</text>
+
+    <rect x="440" y="140" width="160" height="56" rx="8" fill="#ffffff" stroke="#9aa0a6"/>
+    <text x="520" y="163" font-weight="700" fill="#202124">地形</text>
+    <text x="520" y="183" fill="#5f6368">每格一种</text>
+
+    <rect x="600" y="140" width="160" height="56" rx="8" fill="#ffffff" stroke="#9aa0a6"/>
+    <text x="680" y="163" font-weight="700" fill="#202124">基地</text>
+    <text x="680" y="183" fill="#5f6368">营帐后方的目标</text>
+  </g>
+  <!-- 下层 -->
+  <g font-size="12" text-anchor="middle">
+    <rect x="30" y="248" width="180" height="56" rx="8" fill="#d9c7a8" stroke="#b8a078"/>
+    <text x="120" y="271" font-weight="700" fill="#4a3a20">营帐</text>
+    <text x="120" y="290" fill="#4a3a20">单位出生处</text>
+
+    <rect x="230" y="248" width="180" height="56" rx="8" fill="#c9d3e0" stroke="#9aa8bd"/>
+    <text x="320" y="271" font-weight="700" fill="#2c3a4f">高地</text>
+    <text x="320" y="290" fill="#2c3a4f">对方高地不可再前进</text>
+
+    <rect x="430" y="248" width="180" height="56" rx="8" fill="#d8e6c8" stroke="#a8bf8f"/>
+    <text x="520" y="271" font-weight="700" fill="#2f4a1f">土地</text>
+    <text x="520" y="290" fill="#2f4a1f">普通地形</text>
+
+    <rect x="630" y="248" width="100" height="56" rx="8" fill="#bfe0f2" stroke="#8bbcd6"/>
+    <text x="680" y="271" font-weight="700" fill="#1d4a63">河流</text>
+    <text x="680" y="290" fill="#1d4a63">中界</text>
+  </g>
+  <!-- 单位行动 -->
+  <rect x="230" y="372" width="180" height="44" rx="8" fill="#ffffff" stroke="#9aa0a6"/>
+  <text x="320" y="399" font-size="13" text-anchor="middle" fill="#202124"><tspan font-weight="700">驻守</tspan>：默认无法移动</text>
+  <rect x="430" y="372" width="220" height="44" rx="8" fill="#ffffff" stroke="#9aa0a6"/>
+  <text x="540" y="399" font-size="13" text-anchor="middle" fill="#202124"><tspan font-weight="700">出击</tspan>：沿出生道前行，每格 1 步</text>
+</svg></div>
+<h3 id="单位行动规则">单位行动规则</h3>
+<ol>
+<li>单位出生只能在己方营帐。</li>
+<li>出生时选择 <strong>驻守</strong> 或 <strong>出击</strong>。</li>
+<li>驻守：默认无法移动。</li>
+<li>出击：默认只能沿着出生营帐所在的道前行，每移动 1 格消耗 1 步；不同单位的移动步数不同。</li>
+<li>行动到对方高地后无法再前进。</li>
+<li>对方营帐无单位时，直接攻击对方基地。</li>
+</ol>
 </article>
 </main>
 </div>
