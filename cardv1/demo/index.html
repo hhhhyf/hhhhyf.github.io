@@ -673,31 +673,137 @@ html, body {
   font-size: 10px; font-weight: 800; color: #ffd978;
 }
 
-/* Floating Non-Blocking Card/Unit Preview Tooltip (appears ONLY on hover or selection!) */
+/* Universal Antique Tip Card (Right Margin on Desktop, Below Prompt Bar on Mobile — Zero Overlap!) */
 .hover-preview {
-  position: fixed; left: 50%; top: 48px; transform: translateX(-50%);
-  z-index: 55; width: min(390px, 92vw); pointer-events: none;
-  background: rgba(20,14,10,0.95); backdrop-filter: blur(8px);
-  border: 1.5px solid var(--gold-bright); border-radius: 11px;
-  padding: 9px 12px; box-shadow: 0 12px 34px rgba(0,0,0,0.85);
-  display: none; gap: 10px; align-items: center;
+  position: fixed; right: 22px; top: 76px; left: auto; transform: none;
+  z-index: 62; width: 312px; max-width: 94vw; pointer-events: none;
+  background: linear-gradient(168deg, rgba(32,22,15,0.97), rgba(16,11,8,0.98));
+  backdrop-filter: blur(10px);
+  border: 1.6px solid var(--gold-bright); border-radius: 12px;
+  padding: 10px 12px; box-shadow: 0 16px 42px rgba(0,0,0,0.88), inset 0 0 18px rgba(245,216,139,0.06);
+  display: none; gap: 10px; align-items: flex-start;
+  transition: top 0.14s ease;
 }
 .hover-preview.show { display: flex; }
-.hp-thumb { width: 48px; height: 58px; border-radius: 7px; overflow: hidden; border: 1.5px solid var(--gold-line); flex-shrink: 0; }
-.hp-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.hover-preview.pinned { pointer-events: auto; }
+@media (max-width: 1080px) {
+  .hover-preview {
+    right: auto; left: 50%; transform: translateX(-50%);
+    top: 46px; width: min(390px, 94vw);
+  }
+  .hover-preview.below-prompt { top: 88px; }
+}
+.hp-thumb {
+  width: 48px; height: 58px; border-radius: 7px; overflow: hidden;
+  border: 1.5px solid var(--gold-line); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle, #382618, #19110b); font-size: 24px;
+}
+.hp-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
 .hp-info { flex: 1; min-width: 0; }
-.hp-head { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 800; color: #ffe59c; }
-.hp-meta { font-size: 11px; color: var(--ink-dim); margin: 2px 0 3px; }
-.hp-desc { font-size: 11.5px; line-height: 1.45; color: #efe2ca; }
+.hp-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; color: #ffe59c; }
+.hp-cost { font-size: 11.5px; color: #ffd978; white-space: nowrap; }
+.hp-meta { font-size: 11px; color: var(--ink-dim); margin: 2px 0 4px; }
+.hp-desc { font-size: 11.8px; line-height: 1.48; color: #f2e6cf; white-space: pre-line; }
+.hp-tags { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(200,159,84,0.3); }
+.hp-tag {
+  font-size: 10.8px; line-height: 1.38; padding: 3px 7px; border-radius: 0 5px 5px 0;
+  background: rgba(245,216,139,0.08); border-left: 2.5px solid var(--gold-line); color: #ebd9b8;
+}
+.hp-tag strong { color: #ffe694; margin-right: 4px; }
+.hp-close {
+  display: none; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid rgba(232,197,120,0.55); background: rgba(96,28,22,0.88);
+  color: #fff2dc; font-size: 12px; font-weight: 800; cursor: pointer;
+  align-items: center; justify-content: center;
+}
+.hover-preview.pinned .hp-close { display: inline-flex; }
+
+/* ===== ENEMY HIGH-TIER CARD FLY-IN / ELEMENT VFX / FLY-OUT SHOWCASE ===== */
+.enemy-showcase {
+  position: fixed; inset: 0; z-index: 92; pointer-events: none;
+  display: none; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 42%, rgba(140,34,20,0.28), rgba(8,5,4,0.52) 72%);
+  transition: opacity 0.24s ease;
+}
+.enemy-showcase.open { display: flex; }
+.enemy-showcase.fx-ice { background: radial-gradient(circle at 50% 42%, rgba(62,170,235,0.3), rgba(8,10,18,0.54) 72%); }
+.enemy-showcase.fx-hero { background: radial-gradient(circle at 50% 42%, rgba(212,148,42,0.32), rgba(10,6,4,0.56) 72%); }
+
+.ec-actor {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  transition: transform 0.36s cubic-bezier(.18,.88,.26,1), opacity 0.3s ease;
+}
+.ec-actor.phase-start { transform: translate(0, -240px) scale(0.32) rotate(-14deg); opacity: 0.15; }
+.ec-actor.phase-center { transform: translate(0, -14px) scale(1.05) rotate(0deg); opacity: 1; }
+.ec-actor.phase-flyout { transition: transform 0.36s cubic-bezier(.4,0,.85,.45), opacity 0.34s ease; opacity: 0.1; }
+
+.ec-badge {
+  padding: 4px 16px; border-radius: 99px;
+  background: linear-gradient(90deg, rgba(132,26,18,0.96), rgba(74,14,10,0.96));
+  border: 1.5px solid #ffd882; color: #ffefb8;
+  font-family: var(--serif); font-size: 14px; font-weight: 900; letter-spacing: 2px;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.85);
+}
+.ec-card {
+  position: relative; width: 176px; height: 238px; border-radius: 12px; overflow: hidden;
+  border: 2.5px solid #f7d683; background: #1a0f0a;
+  box-shadow: 0 0 38px rgba(255,126,64,0.68), 0 18px 46px rgba(0,0,0,0.92);
+}
+.enemy-showcase.fx-ice .ec-card { border-color: #a8ebff; box-shadow: 0 0 40px rgba(96,214,255,0.72), 0 18px 46px rgba(0,0,0,0.92); }
+.enemy-showcase.fx-hero .ec-card { border-color: #ffe694; box-shadow: 0 0 44px rgba(255,204,77,0.78), 0 18px 46px rgba(0,0,0,0.92); }
+.ec-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.ec-card-vig {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(16,8,6,0.2) 0%, transparent 32%, transparent 56%, rgba(12,6,5,0.95) 82%, #0a0504 100%);
+}
+.ec-gem {
+  position: absolute; top: 9px; left: 9px; z-index: 4;
+  width: 34px; height: 34px; transform: rotate(45deg); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,0.9);
+}
+.ec-gem span { transform: rotate(-45deg); font-size: 11px; font-weight: 900; }
+.ec-gem.gold { background: linear-gradient(135deg, #f5cb5c, #996214); border: 1.5px solid #fff4c4; color: #1a0f04; }
+.ec-gem.fate { background: linear-gradient(135deg, #9d6ef5, #4d2292); border: 1.5px solid #ebdcff; color: #fff; }
+.ec-plate { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 6px 8px 9px; text-align: center; }
+.ec-title { font-family: var(--serif); font-size: 18px; font-weight: 900; color: #fff4d6; text-shadow: 0 2px 4px #000; letter-spacing: 1px; }
+.ec-stats { font-size: 11px; font-weight: 800; color: #ffda78; margin-top: 2px; }
+.ec-desc-box {
+  max-width: min(330px, 88vw); padding: 7px 14px; border-radius: 10px; text-align: center;
+  background: rgba(20,12,9,0.94); border: 1.5px solid rgba(232,197,120,0.65);
+  color: #f6e7cd; font-size: 12px; line-height: 1.48; box-shadow: 0 10px 28px rgba(0,0,0,0.85);
+}
+.ec-vfx { position: absolute; inset: -16px; pointer-events: none; z-index: 5; border-radius: 16px; }
+.ec-vfx.fire {
+  background: radial-gradient(circle at 50% 85%, rgba(255,120,24,0.58), rgba(255,60,12,0.18) 55%, transparent 75%);
+  animation: ecFire 0.42s ease-in-out infinite alternate;
+}
+@keyframes ecFire { from { opacity: 0.65; transform: scale(0.96); } to { opacity: 1; transform: scale(1.06); } }
+.ec-vfx.ice {
+  background: conic-gradient(from 0deg, transparent, rgba(165,240,255,0.48), transparent 35%, rgba(120,218,255,0.48), transparent 70%);
+  animation: ecSpin 1.3s linear infinite;
+}
+@keyframes ecSpin { to { transform: rotate(360deg); } }
+.ec-vfx.arrows {
+  background: repeating-linear-gradient(135deg, transparent 0 16px, rgba(255,224,120,0.58) 16px 19px, transparent 19px 36px);
+  animation: ecArrows 0.34s linear infinite;
+}
+@keyframes ecArrows { from { background-position: 0 0; } to { background-position: -48px 48px; } }
+.ec-vfx.hero, .ec-vfx.elite {
+  border: 3px solid rgba(255,222,118,0.88);
+  box-shadow: 0 0 30px rgba(255,204,77,0.75);
+  animation: ecHalo 0.7s ease-out infinite;
+}
+@keyframes ecHalo { 0% { transform: scale(0.9); opacity: 0.95; } 100% { transform: scale(1.22); opacity: 0; } }
 
 /* Action Targeting Prompt Bar (with huge clear Cancel button!) */
 .prompt-bar {
-  position: fixed; left: 50%; top: 46px; transform: translateX(-50%);
-  z-index: 60; max-width: 94vw;
+  position: fixed; left: 50%; top: 44px; transform: translateX(-50%);
+  z-index: 64; max-width: 96vw;
   background: linear-gradient(180deg, rgba(46,31,18,0.97), rgba(24,15,10,0.98));
   border: 1.8px solid #ffe285; border-radius: 99px;
-  padding: 6px 12px 6px 16px; font-size: 12.5px; font-weight: 700; color: #fff1c2;
-  display: none; align-items: center; gap: 10px;
+  padding: 5px 10px 5px 13px; font-size: 11.5px; font-weight: 700; color: #fff1c2;
+  display: none; align-items: center; gap: 8px; white-space: nowrap;
   box-shadow: 0 10px 30px rgba(0,0,0,0.85);
 }
 .prompt-bar.show { display: flex; }
@@ -927,14 +1033,14 @@ html, body {
         <span id="tb-turn" class="turn-pill">第 1 回合</span>
       </div>
 
-      <button id="weather-pill" class="weather-pill" onclick="UI.openWeatherModal()" title="点击查看天气效果或花 3 天命改天">
+      <button id="weather-pill" class="weather-pill" onclick="UI.openWeatherModal()" onmouseenter="UI.tipWeather()" onmouseleave="UI.hidePreview()">
         <span id="w-cur" class="w-sunny">☀️ 晴</span>
         <span id="w-next" style="opacity:0.75;font-size:10.5px">3→🌧️</span>
       </button>
 
       <div class="tb-group">
-        <button class="btn btn-xs" onclick="UI.openRelicsModal()">💎 <span id="relic-cnt">3</span></button>
-        <button class="btn btn-xs" onclick="UI.openLogModal()">📜</button>
+        <button class="btn btn-xs" onclick="UI.openRelicsModal()" onmouseenter="UI.tipRelicsSummary()" onmouseleave="UI.hidePreview()">💎 <span id="relic-cnt">3</span></button>
+        <button class="btn btn-xs" onclick="UI.openLogModal()" onmouseenter="UI.tipStatic('📜','沙盘战报','点击查看本局详细战斗与资源流水记录')" onmouseleave="UI.hidePreview()">📜</button>
         <button class="btn btn-xs" onclick="UI.openMenuModal()">⚙ 菜单</button>
       </div>
     </header>
@@ -949,7 +1055,7 @@ html, body {
         <!-- ROW 1: Opponent Portrait & Enemy City Plaque -->
         <div class="stage-top">
           <div id="opp-quote" class="opp-quote">「且看君如何破我沙盘军阵？」</div>
-          <div class="city-enemy-plaque">
+          <div class="city-enemy-plaque" onmouseenter="UI.tipCity('enemy')" onmouseleave="UI.hidePreview()" onclick="UI.tipCity('enemy', true)">
             <span id="e-city-title">🏯 敌方主城</span>
             <span id="e-city-res" style="font-size:10px;opacity:0.88"></span>
             <div class="city-hp-bar">
@@ -979,7 +1085,7 @@ html, body {
           </div>
 
           <!-- Player Main City Bar -->
-          <div id="p-city-banner" class="city-player-plaque" onclick="UI.onPlayerCityClick()">
+          <div id="p-city-banner" class="city-player-plaque" onclick="UI.onPlayerCityClick()" onmouseenter="UI.tipCity('player')" onmouseleave="UI.hidePreview()">
             <span id="p-city-title">🏰 我方·1级营寨</span>
             <span id="res-piles" style="font-size:10px;opacity:0.85">牌库10 · 手牌4/7</span>
             <div class="city-hp-bar">
@@ -991,17 +1097,17 @@ html, body {
 
         <!-- ROW 3: Guaranteed Unobstructed Action Bar (建设 & 进攻 NEVER covered!) -->
         <div class="stage-action-bar">
-          <div id="pill-gold" class="res-pill" title="金钱（当前 / 上限）">💰<span id="res-gold" style="color:var(--gold-text)">20/40</span></div>
+          <div id="pill-gold" class="res-pill" style="cursor:pointer" onmouseenter="UI.tipGold()" onmouseleave="UI.hidePreview()" onclick="UI.tipGold(true)">💰<span id="res-gold" style="color:var(--gold-text)">20/40</span></div>
           <button id="btn-plaque-build" class="plaque-btn plaque-build" onclick="UI.openBuildModal()">
             <span class="plaque-orn">❖</span>建设<span class="plaque-orn">❖</span>
           </button>
           <button id="btn-end-turn" class="plaque-btn plaque-attack" onclick="UI.onEndTurnClick()">
             <span class="plaque-orn">❖</span>进攻<span class="plaque-orn">❖</span>
           </button>
-          <div id="pill-fate" class="res-pill" title="天命（英雄与超自然大计）">🔮<span id="res-fate" style="color:var(--fate-color)">1/10</span></div>
-          <div class="stance-mini" title="新部署单位默认姿态">
-            <button id="stance-attack" class="active" onclick="UI.setStance('attack')">⚔攻</button>
-            <button id="stance-defend" onclick="UI.setStance('defend')">🛡守</button>
+          <div id="pill-fate" class="res-pill" style="cursor:pointer" onmouseenter="UI.tipFate()" onmouseleave="UI.hidePreview()" onclick="UI.tipFate(true)">🔮<span id="res-fate" style="color:var(--fate-color)">1/10</span></div>
+          <div class="stance-mini">
+            <button id="stance-attack" class="active" onclick="UI.setStance('attack')" onmouseenter="UI.tipStatic('⚔️','出击姿态','新部署的单位将自动沿当前道向前推进、拆敌建筑并攻打敌方主城')" onmouseleave="UI.hidePreview()">⚔攻</button>
+            <button id="stance-defend" onclick="UI.setStance('defend')" onmouseenter="UI.tipStatic('🛡️','驻守姿态','新部署的单位原地防守营帐不移动，可阻挡敌军直接攻城（陈到/白耳兵驻守减伤-1）')" onmouseleave="UI.hidePreview()">🛡守</button>
           </div>
         </div>
 
@@ -1013,13 +1119,33 @@ html, body {
     </div>
   </section>
 
-  <!-- Floating Non-Blocking Card/Unit Hover Preview -->
+  <!-- Universal Antique Tip Card (Hover on PC / Tap-Pin with ✕ on Mobile) -->
   <div id="hover-preview" class="hover-preview">
     <div id="hp-thumb" class="hp-thumb"></div>
     <div class="hp-info">
-      <div class="hp-head"><span id="hp-title"></span><span id="hp-cost"></span></div>
+      <div class="hp-head"><span id="hp-title"></span><span id="hp-cost" class="hp-cost"></span></div>
       <div id="hp-meta" class="hp-meta"></div>
       <div id="hp-desc" class="hp-desc"></div>
+      <div id="hp-tags" class="hp-tags" style="display:none"></div>
+    </div>
+    <button class="hp-close" onclick="UI.hidePreview(true)" aria-label="关闭提示">✕</button>
+  </div>
+
+  <!-- Enemy High-Tier Card Fly-In / Element VFX / Fly-Out Showcase -->
+  <div id="enemy-showcase" class="enemy-showcase">
+    <div id="ec-actor" class="ec-actor phase-start">
+      <div id="ec-badge" class="ec-badge"></div>
+      <div class="ec-card">
+        <img id="ec-img" src="" alt="" />
+        <div class="ec-card-vig"></div>
+        <div id="ec-gem" class="ec-gem fate"><span id="ec-cost">2命</span></div>
+        <div class="ec-plate">
+          <div id="ec-title" class="ec-title"></div>
+          <div id="ec-stats" class="ec-stats"></div>
+        </div>
+        <div id="ec-vfx" class="ec-vfx"></div>
+      </div>
+      <div id="ec-desc" class="ec-desc-box"></div>
     </div>
   </div>
 
@@ -1540,6 +1666,57 @@ function createCampaignGraph(playerFaction) {
   };
 }
 
+// ===== Core Wiki Glossary (Auto-parsed in Unified Antique Tips!) =====
+const GLOSSARY = {
+  "民心":   "蜀国仁德计数：打出民夫或陈到护驾受击累积，达 3 / 7 推动刘备升 2★ / 3★。",
+  "提拔":   "无视主城与兵营等级，令士兵原地晋升 1 阶（0级民夫→1级兵→2级名兵）。",
+  "结义":   "跨道绑定友军：任一成员获得回血、增益或提拔时，其余结义成员同步共享。",
+  "突击":   "部署当回合无视【整备】，立即沿道移动与攻击（雨天渡河时受限）。",
+  "整备":   "普通单位新部署当回合不移动、不攻击，下回合开始正常自动行动。",
+  "攻城":   "对敌方拒鹿、箭塔、领土建筑与主城造成的伤害翻倍（×2）。",
+  "高地":   "战略要地：处于高地作战受击伤害 -1（最低 1 点）。",
+  "河流":   "棋盘中线天堑：默认踏入即停步；晴天或结冰解除阻挡，雨天渡河减速。",
+  "着火":   "火焰地表：经过或回合末停留受 1 伤（木质工事受 2 伤）；遇雨或冰熄灭。",
+  "结冰":   "寒冰地表：河流冻成冰路无渡河惩罚，格内敌军冻结停步；遇火融化。",
+  "连环":   "铁索锁住 2 名敌军：任一受伤或着火，另一人承受等额伤害且移速取较低者。",
+  "续命":   "濒死或破城时免疫本次致命伤并将血量锁在 3 点，同时点燃敌前排 3 格。",
+  "羁绊":   "偏将与英雄同场触发：含保底【宽羁绊】与对应名将的【专属彩蛋】。",
+  "天命":   "高级稀缺资源（上限 10）：用于召唤英雄、发动在场技、施放超自然大计与改天。",
+  "领土":   "后方 3 行内政建设区，随主城 1/2/3 级解锁；敌军击穿营帐后可踏入拆房。",
+  "驻守":   "单位留在原地不前进，守住营帐可阻挡敌军直接攻城（部分兵种驻守减伤）。",
+  "出击":   "单位每回合沿所在纵道向前推进，遇敌军、敌建筑或主城时自动交战。",
+  "迁都":   "曹操 3★ 终结技：主城变为洛阳血上限翻倍回满，每回合回血并开放 4 级帝都。",
+  "屠城":   "曹操 2★/3★ 技能：接触敌方建筑时直接摧毁并夺取其建造金钱。",
+  "献刀":   "曹操 1★ 技能：消耗 1 天命对敌方英雄造成 3 点伤害（计入升 2★ 任务）。"
+};
+
+const TERRAIN_INFO = {
+  e_terr: { name: "敌方内政领土", thumb: "assets/city-enemy.jpg",  desc: "敌方建造屯田/兵营/观星坛的后方区域（随敌主城 1~3 级解锁）。我军击穿敌营帐后可踏入拆毁建筑获取赏金。" },
+  e_camp: { name: "敌方营帐",     thumb: "assets/city-enemy.jpg",  desc: "敌军单位出生行，也是敌方主城的最后防线；击穿同道守军后即可压入敌领土攻城。" },
+  e_high: { name: "敌方高地",     thumb: "assets/board-tex.jpg",   desc: "战略高地：处于高地作战受击伤害 -1（最低 1 点）；敌方亦常在此架设拒鹿或箭塔。" },
+  e_land: { name: "敌方土地",     thumb: "assets/board-tex.jpg",   desc: "中场常规接敌地形，双方主力在此交锋，敌方可在此修筑前线拒鹿与箭塔。" },
+  river:  { name: "汉水河流",     thumb: "assets/board-tex.jpg",   desc: "天然天堑：普通单位踏入河流即停步。晴天解除冲锋阻挡；雨天渡河减速禁突击；结冰冻成冰路畅行无阻。" },
+  p_land: { name: "我方土地",     thumb: "assets/board-tex.jpg",   desc: "我方前线接敌地形，可在「❖ 建设 ❖」中修筑拒鹿（阻挡）与箭塔（自动射击周围一圈）。" },
+  p_high: { name: "我方高地",     thumb: "assets/board-tex.jpg",   desc: "我方战略高地：我军在此作战受击伤害 -1（马谡在场强化为 -2）；亦可修建拒鹿与箭塔固守。" },
+  p_camp: { name: "我方营帐",     thumb: "assets/city-player.jpg", desc: "我方单位唯一部署行！选定民夫/偏将/英雄卡后点击此处部署，留军驻守可防止敌军直接攻城。" },
+  p_terr: { name: "我方内政领土", thumb: "assets/city-player.jpg", desc: "后方内政建设区，随主城 1/2/3 级逐行解锁，用于建造屯田、观星坛、兵营与势力奇观。" }
+};
+
+function extractGlossaryTerms(text, extraKeys = []) {
+  const found = [];
+  const src = String(text || "");
+  for (const k of extraKeys) {
+    if (GLOSSARY[k] && !found.includes(k)) found.push(k);
+  }
+  for (const k of Object.keys(GLOSSARY)) {
+    if (src.includes(k) && !found.includes(k)) {
+      found.push(k);
+      if (found.length >= 4) break;
+    }
+  }
+  return found.slice(0, 4).map(k => ({ term: k, def: GLOSSARY[k] }));
+}
+
 // Card & Unit artwork mapping to concept-art portraits
 function getArtForCard(card) {
   if (card.kind === "hero") {
@@ -1591,6 +1768,7 @@ const Game = (() => {
     onRender: () => {},
     onBanner: () => {},
     onTurnBanner: () => {},
+    onEnemyCard: () => Promise.resolve(),
     onResPulse: () => {},
     onImpact: () => {},
     onFloat: () => {},
@@ -3449,23 +3627,57 @@ const Game = (() => {
     hooks.onRender();
   }
 
+  function getIncomeBreakdown(side) {
+    const st = battle.sides[side];
+    const base = CITY_LEVELS[st.cityLv].tax;
+    const farms = allBuildings(side).filter(x => x.b.id === "farm").length;
+    const farmGold = farms * 5;
+    const mizhu = findDeputyOnBoard(side, "mizhu") ? 5 : 0;
+    const manchong = findDeputyOnBoard(side, "manchong") ? 5 : 0;
+    const jadePenalty = hasRelic(side, "jade_shard") ? -5 : 0;
+    const chengyuPenalty = findDeputyOnBoard(otherSide(side), "chengyu") ? -5 : 0;
+    const raw = base + farmGold + mizhu + manchong + jadePenalty + chengyuPenalty;
+    let mult = 1, wLabel = "无修正";
+    if (battle.weather === "rain") { mult = battle.weatherDoubledThisTurn ? 1.5 : 1.25; wLabel = battle.weatherDoubledThisTurn ? "雨天翻倍 ×1.5" : "雨天 ×1.25"; }
+    if (battle.weather === "snow") { mult = 0.75; wLabel = "雪天 ×0.75"; }
+    const total = Math.max(5, Math.floor(raw * mult));
+    return { base, farms, farmGold, deputyGold: mizhu + manchong, jadePenalty, chengyuPenalty, raw, mult, wLabel, total, cap: getGoldCap(side) };
+  }
+
+  function getFateBreakdown(side) {
+    const st = battle.sides[side];
+    const altars = allBuildings(side).filter(x => x.b.id === "altar").length;
+    const wonderWei = hasBuilding(side, "wonder_wei") ? 1 : 0;
+    const jadeRelic = hasRelic(side, "jade_shard") ? 1 : 0;
+    const luoyang = (st.isLuoyang && st.cityLv >= 4) ? 2 : 0;
+    const nextTurnNum = battle.turn + 1;
+    const cityGuarantee = (nextTurnNum % 2 === 1) ? 1 : 0;
+    const nextGain = altars + wonderWei + jadeRelic + luoyang + cityGuarantee;
+    return { altars, wonderWei, jadeRelic, luoyang, cityGuarantee, nextGain };
+  }
+
+  async function triggerEnemyCardShowcase(opts) {
+    if (!battle) return;
+    await hooks.onEnemyCard(opts);
+  }
+
   return {
     setHooks(h) { hooks = Object.assign(hooks, h); },
     startNewCampaign, getCampaign, getBattle, startBattle,
     startTurn, endPlayerTurn, switchWeather, changeWeatherByFate,
     hasRelic, isTerritoryRow, isTerritoryUnlocked, isFrontlineRow, isHighland, isRiverCell, isIced,
     campRow, dirOf, allUnits, allBuildings, findHeroOnBoard, findDeputyOnBoard, hasBuilding,
-    getGoldCap, getHandLimit, getEffectiveCardCost, getCityUpgradeCost,
+    getGoldCap, getHandLimit, getEffectiveCardCost, getCityUpgradeCost, getIncomeBreakdown, getFateBreakdown,
     canBuildAt, buildAt, upgradeCity, unlockTroopBranch, placeBuildingRaw,
     spawnUnit, playUnitCard, castTactic, useHeroSkill, discardHandIndex,
     dealDamageToUnit, dealDamageToBuilding, dealDamageToCity, setSurface,
-    addGold, addFate, addLog, drawCards, computeVisibility, sleep
+    addGold, addFate, addLog, drawCards, computeVisibility, sleep, triggerEnemyCardShowcase
   };
 })();
 
 
 // ===== ai.js =====
-// Stage-aware AI opponent for cardv1 Demo
+// Stage-aware AI opponent with cinematic high-tier card fly-in/fly-out showcases
 const AI = (() => {
   async function runEnemyTurn() {
     const b = Game.getBattle();
@@ -3473,28 +3685,34 @@ const AI = (() => {
     const est = b.sides.enemy;
     const style = b.stage.aiStyle || "yellow_turban";
 
-    // 1. Upgrade city if rich
+    // 1. Upgrade city if rich (showcase!)
     const upCost = Game.getCityUpgradeCost("enemy");
     if (upCost > 0 && est.gold >= upCost + 10 && b.turn >= 3) {
+      const nextLv = est.cityLv + 1;
+      await Game.triggerEnemyCardShowcase({
+        badge: "敌方升级主城",
+        title: `${nextLv}级 · ${CITY_LEVELS[nextLv].name}`,
+        art: "assets/city-enemy.jpg",
+        cost: `${upCost}金`, costType: "gold",
+        stats: `收税 ${CITY_LEVELS[nextLv].tax}/回合`,
+        desc: `敌方主城扩建为 ${nextLv} 级【${CITY_LEVELS[nextLv].name}】，解锁更深内政领土与高阶兵种！`,
+        fxType: "hero", targetR: 1, targetC: 2
+      });
       Game.upgradeCity("enemy");
-      await Game.sleep(220);
+      await Game.sleep(200);
     }
 
     // 2. Economy & Defense Buildings
     const farms = Game.allBuildings("enemy").filter(x => x.b.id === "farm").length;
     if (farms < 2 && est.gold >= 25 && b.turn <= 5) {
       const spot = findEmptyEnemyTerritory(b);
-      if (spot) { Game.buildAt("enemy", "farm", spot.r, spot.c); await Game.sleep(180); }
+      if (spot) { Game.buildAt("enemy", "farm", spot.r, spot.c); await Game.sleep(160); }
     }
 
-    // Build barricade/tower on threatened lanes where player units are advancing
     const threats = [];
     for (let c = 0; c < COLS; c++) {
       const pUnits = Game.allUnits("player").filter(x => x.c === c);
-      if (pUnits.length > 0) {
-        const minR = Math.min(...pUnits.map(x => x.r));
-        threats.push({ c, minR });
-      }
+      if (pUnits.length > 0) threats.push({ c, minR: Math.min(...pUnits.map(x => x.r)) });
     }
     threats.sort((a, b2) => a.minR - b2.minR);
 
@@ -3504,88 +3722,154 @@ const AI = (() => {
         const bId = (style === "boss_shu" || est.gold >= 25) ? "tower" : "barricade";
         if (Game.canBuildAt("enemy", bId, 4, tc)) {
           Game.buildAt("enemy", bId, 4, tc);
-          await Game.sleep(180);
+          await Game.sleep(160);
         }
       }
     }
 
-    // 3. Summon Stage Hero when Fate >= cost & not on board
+    // 3. Summon Stage Boss Hero (with dramatic fly-in/fly-out card reveal!)
     const heroId = b.stage.enemyHero;
     if (heroId && !Game.findHeroOnBoard("enemy", heroId)) {
       const hDef = HEROES[heroId];
-      const needFate = Math.min(hDef.cost, 3); // ensure enemy hero shows up reliably in demo!
+      const needFate = Math.min(hDef.cost, 3);
       if (est.fate >= needFate && b.turn >= 2) {
         const col = pickBestSpawnCol(b, threats);
         if (col !== null) {
           est.fate -= needFate;
           const rush = heroId === "lvbu";
           const stance = (heroId === "zhangbao") ? "defend" : "attack";
+          const art = heroId === "lvbu" ? "assets/card-wei-hero.jpg" : (heroId === "caocao" ? "assets/hero-wei.jpg" : (heroId === "liubei" ? "assets/card-shu-hero.jpg" : "assets/card-civil.jpg"));
+          await Game.triggerEnemyCardShowcase({
+            badge: "敌方主将驾临",
+            title: hDef.titles[1],
+            art,
+            cost: `${needFate}命`, costType: "fate",
+            stats: `⚔${hDef.stars[1].atk}  ♥${hDef.stars[1].hp} · 步${hDef.speed}`,
+            desc: hDef.desc,
+            fxType: "hero", targetR: 3, targetC: col
+          });
           Game.spawnUnit("enemy", 3, col, { kind: "hero", refId: heroId, stance, rush });
           Game.addLog(`🔥 敌方主将【${hDef.titles[1]}】登场（道${col + 1}）！`, "bad");
-          await Game.sleep(260);
+          await Game.sleep(200);
         }
       }
     }
 
-    // 4. Deploy troops along camp row (r = 3)
+    // 4. Deploy troops along camp row (2-tier Three Kingdoms Elites trigger fly-in card reveal!)
     let spawnAttempts = 0;
     while (est.gold >= 10 && spawnAttempts < 3) {
       spawnAttempts++;
       const col = pickBestSpawnCol(b, threats);
       if (col === null) break;
       const troopId = pickEnemyTroop(b, style, est);
-      const cost = TROOPS[troopId].tier >= 2 ? 15 : 10;
+      const tr = TROOPS[troopId];
+      const cost = tr.tier >= 2 ? 15 : 10;
       if (est.gold < cost) break;
       est.gold -= cost;
       const stance = (troopId === "archer" || troopId === "liannu") && Math.random() < 0.3 ? "defend" : "attack";
+      if (tr.tier >= 2) {
+        await Game.triggerEnemyCardShowcase({
+          badge: "敌方 2 级三国名兵",
+          title: tr.name,
+          art: getArtForUnit({ kind: "troop", branch: tr.branch }),
+          cost: `${cost}金`, costType: "gold",
+          stats: `⚔${tr.atk}  ♥${tr.hp} · 射${tr.range} 步${tr.speed}`,
+          desc: tr.desc,
+          fxType: "elite", targetR: 3, targetC: col
+        });
+      }
       Game.spawnUnit("enemy", 3, col, { kind: "troop", refId: troopId, stance, ready: true });
-      Game.addLog(`敌方部署【${TROOPS[troopId].name}】（道${col + 1}）`, "");
-      await Game.sleep(160);
+      Game.addLog(`敌方部署【${tr.name}】（道${col + 1}）`, "");
+      await Game.sleep(150);
     }
 
-    // 5. Occasional Boss Tactic
-    if (b.turn >= 4 && est.fate >= 2 && b.turn % 3 === 1 && Game.allUnits("player").length >= 2) {
+    // 5. High-Tier Enemy Tactic with Full Fly-In / Element VFX / Fly-Out Showcase!
+    const playerUnits = Game.allUnits("player");
+    if (b.turn >= 2 && est.fate >= 2 && (b.turn === 2 || b.turn % 2 === 0) && playerUnits.length >= 1) {
       est.fate -= 2;
-      if (style === "boss_wei" || style === "lvbu") {
-        // Fire frontline row 7
-        const pMid = Game.allUnits("player")[0];
-        const rr = pMid.r, cc = pMid.c;
-        SFX.fire();
-        for (let dc = -1; dc <= 1; dc++) {
-          const nc = cc + dc;
-          if (nc >= 0 && nc < COLS) {
-            Game.setSurface(rr, nc, "fire", 2, "enemy");
-            if (b.board[rr][nc].unit && b.board[rr][nc].unit.side === "player") {
-              Game.dealDamageToUnit(rr, nc, 2, { isFire: true });
-            }
+      await castEnemySignatureTactic(b, style, playerUnits);
+    }
+  }
+
+  async function castEnemySignatureTactic(b, style, playerUnits) {
+    const pick = playerUnits[0];
+    if (style === "boss_wei" || style === "lvbu") {
+      // 《火烧连营》
+      await Game.triggerEnemyCardShowcase({
+        badge: "敌方超自然锦囊",
+        title: "火烧连营",
+        art: "assets/card-tactic.jpg",
+        cost: "2命", costType: "fate",
+        stats: "横排 3 格 · 2点火焰伤",
+        desc: "点燃目标横排 3 格为【着火】地表（持续 2 回合），立即对单位造成 2 点火伤（木工事 4 伤）！",
+        fxType: "fire", targetR: pick.r, targetC: pick.c
+      });
+      SFX.fire();
+      for (let dc = -1; dc <= 1; dc++) {
+        const nc = pick.c + dc;
+        if (nc >= 0 && nc < COLS) {
+          Game.setSurface(pick.r, nc, "fire", 2, "enemy");
+          if (b.board[pick.r][nc].unit && b.board[pick.r][nc].unit.side === "player") {
+            Game.dealDamageToUnit(pick.r, nc, 2, { isFire: true });
+          }
+          const bl = b.board[pick.r][nc].bldg;
+          if (bl && bl.side === "player") {
+            Game.dealDamageToBuilding(pick.r, nc, (bl.id === "barricade" || bl.id === "tower") ? 4 : 2, null, true);
           }
         }
-        Game.addLog(`🔥 敌方施放火计《火烧连营》灼烧我军！`, "bad");
-      } else {
-        // Arrow volley 1 dmg
-        SFX.arrow();
-        Game.allUnits("player").forEach(({ r, c }) => Game.dealDamageToUnit(r, c, 1, { isRanged: true }));
-        Game.addLog(`🏹 敌方发动齐射，对我方全军造成 1 点远程伤害！`, "bad");
       }
-      await Game.sleep(220);
+      Game.addLog(`🔥 敌方施放《火烧连营》焚烧我方道 ${pick.c + 1} 周边！`, "bad");
+    } else if (b.weather === "snow" || (style === "boss_shu" && b.turn % 4 === 0)) {
+      // 《冰封千里》
+      await Game.triggerEnemyCardShowcase({
+        badge: "敌方超自然锦囊",
+        title: "冰封千里",
+        art: "assets/card-civil.jpg",
+        cost: "2命", costType: "fate",
+        stats: "横排 3 格 · 冻结停步",
+        desc: "将目标横排 3 格冻成【结冰】地表（2 回合），冻结格内我方单位使其下回合无法移动！",
+        fxType: "ice", targetR: pick.r, targetC: pick.c
+      });
+      SFX.ice();
+      for (let dc = -1; dc <= 1; dc++) {
+        const nc = pick.c + dc;
+        if (nc >= 0 && nc < COLS) {
+          Game.setSurface(pick.r, nc, "ice", 2, "enemy");
+          if (b.board[pick.r][nc].unit && b.board[pick.r][nc].unit.side === "player") {
+            b.board[pick.r][nc].unit.frozenTurns = 1;
+          }
+        }
+      }
+      Game.addLog(`❄️ 敌方施放《冰封千里》冻结我方前排！`, "bad");
+    } else {
+      // 《万箭齐发》
+      const dmg = b.weather === "sunny" ? 2 : 1;
+      await Game.triggerEnemyCardShowcase({
+        badge: "敌方高级锦囊",
+        title: "万箭齐发",
+        art: "assets/card-tactic.jpg",
+        cost: "20金", costType: "gold",
+        stats: `全场远程 · ${dmg} 伤`,
+        desc: `漫天箭雨覆盖我方半场！对场上所有我方单位造成 ${dmg} 点远程伤害（可被《草船借箭》吸收）。`,
+        fxType: "arrows", targetR: pick.r, targetC: pick.c
+      });
+      SFX.arrow();
+      Game.allUnits("player").forEach(({ r, c }) => Game.dealDamageToUnit(r, c, dmg, { isRanged: true }));
+      Game.addLog(`🏹 敌方打出《万箭齐发》，对我方全军造成 ${dmg} 点远程伤害！`, "bad");
     }
+    await Game.sleep(200);
   }
 
   function findEmptyEnemyTerritory(b) {
     for (let r = 2; r >= 0; r--) {
       if (!Game.isTerritoryUnlocked("enemy", r)) continue;
-      for (let c = 0; c < COLS; c++) {
-        if (!b.board[r][c].bldg) return { r, c };
-      }
+      for (let c = 0; c < COLS; c++) if (!b.board[r][c].bldg) return { r, c };
     }
     return null;
   }
 
   function pickBestSpawnCol(b, threats) {
-    // First defend threatened lane if empty camp
-    for (const t of threats) {
-      if (!b.board[3][t.c].unit) return t.c;
-    }
+    for (const t of threats) if (!b.board[3][t.c].unit) return t.c;
     const open = [];
     for (let c = 0; c < COLS; c++) if (!b.board[3][c].unit) open.push(c);
     if (open.length === 0) return null;
@@ -3598,19 +3882,18 @@ const AI = (() => {
       return ["swordsman", "spearman", "archer"][Math.floor(Math.random() * 3)];
     }
     if (style === "lvbu") {
-      if (b.turn >= 4 && est.gold >= 15) return Math.random() < 0.5 ? "hubao" : "cavalry";
+      if (b.turn >= 3 && est.gold >= 15) return Math.random() < 0.5 ? "hubao" : "cavalry";
       return ["swordsman", "cavalry", "archer"][Math.floor(Math.random() * 3)];
     }
     if (style === "boss_wei") {
-      if (b.turn >= 4 && est.gold >= 15) return ["hubao", "xianzhen", "qingzhou", "pili"][Math.floor(Math.random() * 4)];
+      if (b.turn >= 3 && est.gold >= 15) return ["hubao", "xianzhen", "qingzhou", "pili"][Math.floor(Math.random() * 4)];
       return ["swordsman", "cavalry", "spearman"][Math.floor(Math.random() * 3)];
     }
-    // boss_shu
-    if (b.turn >= 4 && est.gold >= 15) return ["baier", "liannu", "tengjia", "wudang"][Math.floor(Math.random() * 4)];
+    if (b.turn >= 3 && est.gold >= 15) return ["baier", "liannu", "tengjia", "wudang"][Math.floor(Math.random() * 4)];
     return ["spearman", "archer", "swordsman"][Math.floor(Math.random() * 3)];
   }
 
-  return { runEnemyTurn };
+  return { runEnemyTurn, castEnemySignatureTactic };
 })();
 
 
@@ -3620,6 +3903,7 @@ const UI = (() => {
   let selectedFaction = "shu";
   let deployStance = "attack";
   let actionMode = null; // null | { type:"card", idx, card, step, picked1 } | { type:"build", bldgId } | { type:"heroSkill" } | { type:"discard", need }
+  let pinnedTip = null;
   let bannerTimer = null;
   let toastTimer = null;
 
@@ -3642,6 +3926,7 @@ const UI = (() => {
       onRender: renderBattle,
       onBanner: (t, s) => showTurnBanner(t, s, "hero"),
       onTurnBanner: (t, s, tone) => showTurnBanner(t, s, tone),
+      onEnemyCard: playEnemyCardShowcase,
       onResPulse: pulseResource,
       onImpact: spawnImpact,
       onFloat: spawnFloat,
@@ -3650,6 +3935,7 @@ const UI = (() => {
       onBattleEnd: showBattleResult
     });
 
+    bindStaticTipTriggers();
     $("avatar-shu").innerHTML = AVATARS.shu;
     $("avatar-wei").innerHTML = AVATARS.wei;
     updateFactionSelection();
@@ -3658,7 +3944,7 @@ const UI = (() => {
 
   function showScreen(name) {
     closeModal();
-    hidePreview();
+    hidePreview(true);
     document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
     $("screen-" + name).classList.add("active");
     if (name === "map") renderMapScreen();
@@ -3739,7 +4025,6 @@ const UI = (() => {
       el.className = `hex-node ${isCur ? "current" : (isVis ? "visited" : (isReach ? "reachable" : "locked"))} ${isBoss ? "boss" : ""}`;
       el.style.left = n.x + "%";
       el.style.top = n.y + "%";
-      el.title = `${n.label} — ${n.sub}`;
       el.innerHTML = `
         <div class="hex-shape">
           <svg class="hex-svg" viewBox="0 0 60 68">
@@ -3749,17 +4034,46 @@ const UI = (() => {
         </div>
         <div class="hex-lbl">${isVis && !isCur ? "✓ " : ""}${n.label}</div>
       `;
+      const tipObj = buildHexNodeTip(n, isCur, isVis, isReach);
+      el.onmouseenter = () => showPreview(tipObj, false);
+      el.onmouseleave = () => hidePreview(false);
       if (isReach) {
-        el.onclick = () => enterRouteNode(n);
+        el.onclick = () => { hidePreview(true); enterRouteNode(n); };
+      } else {
+        el.onclick = () => showPreview(tipObj, true);
       }
       layer.appendChild(el);
     });
 
-    // Relics strip
-    $("map-relics").innerHTML = camp.relics.map(id => {
+    // Relics strip with Unified Antique Tips (no ugly native title!)
+    const relicsBox = $("map-relics");
+    relicsBox.innerHTML = "";
+    camp.relics.forEach(id => {
       const r = RELICS[id];
-      return `<span class="relic-chip ${r.rarity}" title="${r.desc}">💎 ${r.name}</span>`;
-    }).join("");
+      const sp = document.createElement("span");
+      sp.className = `relic-chip ${r.rarity}`;
+      sp.textContent = `💎 ${r.name}`;
+      const rTip = { icon: "💎", title: r.name, cost: r.cat, meta: `奇物 · ${r.rarity === "legendary" ? "传说" : (r.rarity === "rare" ? "稀有" : "普通")}`, desc: r.desc };
+      sp.onmouseenter = () => showPreview(rTip, false);
+      sp.onmouseleave = () => hidePreview(false);
+      sp.onclick = () => showPreview(rTip, true);
+      relicsBox.appendChild(sp);
+    });
+  }
+
+  function buildHexNodeTip(n, isCur, isVis, isReach) {
+    const stateTxt = isCur ? "当前所在位置" : (isVis ? "已通关节点" : (isReach ? "✨ 点击即可沿虚线前往" : "需先抵达前置节点"));
+    const iconMap = { fire: "🔥", bag: "💰", march: "⏩", hat: "🧙", heart: "❤️", quest: "❓", target: "🎯", boss: "💀" };
+    let desc = n.sub;
+    let thumb = null;
+    if (n.type === "battle" && n.stage) {
+      desc = `${n.stage.desc}\n敌方主将：${n.stage.enemyName} · 主城 ${n.stage.cityHp} 血 · 开局天气：${WEATHER_INFO[n.stage.startWeather || "sunny"].name}天`;
+      thumb = n.stage.enemyHero === "lvbu" ? "assets/card-wei-hero.jpg" : "assets/hero-wei.jpg";
+    } else if (n.type === "supply") desc = "从 3 件跨关生效的【奇物】中任选 1 件带入后续所有战役。";
+    else if (n.type === "forge") desc = "锻造并解锁 1 枚 2 级三国名兵【兵种兵符】，并额外获得 1 张民夫卡。";
+    else if (n.type === "camp") desc = "大军休整：自由编辑出战卡组，或直接获取屯田/兵营强力奇物。";
+    else desc = "三国名将支线奇遇：在专属传说奇物、偏将+超自然大计、观星秘术间择一！";
+    return { thumb, icon: iconMap[n.icon] || "🗺️", title: n.label, cost: n.sub, meta: `游历节点 · ${stateTxt}`, desc };
   }
 
   function enterRouteNode(node) {
@@ -4015,12 +4329,26 @@ const UI = (() => {
       meta: `${hDef.titles[u.star]} · 在场技能`,
       desc: hDef.skillDesc[u.star]
     });
-    btn.onmouseleave = hidePreview;
+    btn.onmouseleave = () => hidePreview(false);
   }
 
   function toggleHeroSkill() {
-    if (actionMode && actionMode.type === "heroSkill") cancelAction();
-    else { actionMode = { type: "heroSkill" }; SFX.card(); renderBattle(); }
+    if (actionMode && actionMode.type === "heroSkill") { cancelAction(); return; }
+    const heroEntry = Game.findHeroOnBoard("player");
+    if (!heroEntry) return;
+    const u = heroEntry.u;
+    const hDef = HEROES[u.refId];
+    const cost = (u.refId === "caocao" && u.star >= 3) ? 0 : 1;
+    actionMode = { type: "heroSkill" };
+    showPreview({
+      thumb: getArtForUnit(u),
+      title: `${"★".repeat(u.star)} ${hDef.skillName[u.star]}`,
+      cost: `${cost} 天命`,
+      meta: `${hDef.titles[u.star]} · 英雄在场技能`,
+      desc: hDef.skillDesc[u.star]
+    }, true);
+    SFX.card();
+    renderBattle();
   }
 
   function isCellValidTarget(r, c) {
@@ -4142,7 +4470,7 @@ const UI = (() => {
         }
 
         div.onmouseenter = () => previewCell(r, c, visible);
-        div.onmouseleave = hidePreview;
+        div.onmouseleave = () => hidePreview(false);
         div.onclick = () => onCellClick(r, c);
         grid.appendChild(div);
       }
@@ -4191,12 +4519,8 @@ const UI = (() => {
           </div>
         </div>
       `;
-      div.onmouseenter = () => showPreview({
-        thumb: art, title: meta.name,
-        cost: `${effCost}${meta.costType === "fate" ? " 天命" : " 金"}`,
-        meta: `${meta.typeLabel} · ${meta.stats}`, desc: meta.desc
-      });
-      div.onmouseleave = () => { if (!actionMode) hidePreview(); };
+      div.onmouseenter = () => showPreview(buildCardTip(card, effCost), false);
+      div.onmouseleave = () => hidePreview(false);
       div.onclick = () => onCardClick(idx, div);
       zone.appendChild(div);
     });
@@ -4237,12 +4561,14 @@ const UI = (() => {
 
     if (card.kind === "tactic") {
       const tgt = TACTICS[card.refId].target;
-      if (tgt === "none") { actionMode = null; hidePreview(); Game.castTactic("player", idx, {}); return; }
+      if (tgt === "none") { actionMode = null; hidePreview(true); Game.castTactic("player", idx, {}); return; }
       if (tgt === "modal_choice" && card.refId === "maiguan") { openMaiguanModal(idx); return; }
     }
 
     actionMode = { type: "card", idx, card, step: 1, picked1: null };
     SFX.card();
+    // Pin selected card Tips so it NEVER disappears while picking a target!
+    showPreview(buildCardTip(card, effCost), true);
     renderBattle();
   }
 
@@ -4251,12 +4577,10 @@ const UI = (() => {
     if (!b || b.busy || b.phase !== "player" || b.winner) return;
 
     if (!actionMode) {
-      // Tap a unit/building on phone to inspect it briefly!
+      // Tap ANY cell (unit, building, or terrain/surface) to pin its Antique Tips with ✕ button!
       const vis = Game.computeVisibility();
-      if (vis[r][c] && (b.board[r][c].unit || b.board[r][c].bldg)) {
-        previewCell(r, c, true);
-        setTimeout(() => { if (!actionMode) hidePreview(); }, 2600);
-      }
+      const tip = buildCellTip(r, c, vis[r][c]);
+      if (tip) showPreview(tip, true);
       return;
     }
 
@@ -4268,6 +4592,7 @@ const UI = (() => {
     if (actionMode.type === "build") {
       Game.buildAt("player", actionMode.bldgId, r, c);
       actionMode = null;
+      hidePreview(true);
       renderBattle();
       return;
     }
@@ -4275,13 +4600,14 @@ const UI = (() => {
     if (actionMode.type === "heroSkill") {
       Game.useHeroSkill(r, c);
       actionMode = null;
+      hidePreview(true);
       renderBattle();
       return;
     }
 
     if (actionMode.type === "card") {
       const { idx, card } = actionMode;
-      hidePreview();
+      hidePreview(true);
       if (card.kind === "minfu") {
         if (b.sides.player.unlockedTroops.length === 0) {
           actionMode = null;
@@ -4324,7 +4650,7 @@ const UI = (() => {
     const b = Game.getBattle();
     if (!b || b.busy || b.phase !== "player" || b.winner) return;
     actionMode = null;
-    hidePreview();
+    hidePreview(true);
     const pst = b.sides.player;
     const excess = pst.hand.length - Game.getHandLimit("player");
     if (excess > 0) {
@@ -4339,7 +4665,7 @@ const UI = (() => {
 
   function cancelAction() {
     actionMode = null;
-    hidePreview();
+    hidePreview(true);
     renderBattle();
   }
 
@@ -4398,6 +4724,8 @@ const UI = (() => {
         const id = el.dataset.pickBldg;
         closeModal(); // AUTO-CLOSE immediately so board is 100% visible!
         actionMode = { type: "build", bldgId: id };
+        const def = BUILDINGS[id];
+        showPreview({ icon: def.icon, title: `建造 · ${def.name}`, cost: `${def.cost} 金`, meta: `${def.zone === "territory" ? "后方领土区" : "前线工事区"} · 生命 ${def.hp}`, desc: def.desc }, true);
         SFX.card();
         renderBattle();
       };
@@ -4494,14 +4822,21 @@ const UI = (() => {
   function openRelicsModal() {
     const b = Game.getBattle();
     if (!b) return;
-    openModal(`💎 已生效奇物（${b.relics.length} 件）`, `
+    openModal(`💎 已生效奇物（${b.relics.length} 件 · 悬停或点击查词条）`, `
       <div class="choice-grid">
-        ${b.relics.map(id => {
+        ${b.relics.map((id, i) => {
           const r = RELICS[id];
-          return `<div class="choice-card"><h4><span>${r.name}</span><span style="color:var(--gold-text);font-size:11px">${r.cat}</span></h4><p>${r.desc}</p></div>`;
+          return `<div class="choice-card" data-rl-tip="${id}"><h4><span>💎 ${r.name}</span><span style="color:var(--gold-text);font-size:11px">${r.cat}</span></h4><p>${r.desc}</p></div>`;
         }).join("")}
       </div>
     `);
+    document.querySelectorAll("[data-rl-tip]").forEach(el => {
+      const r = RELICS[el.dataset.rlTip];
+      const tip = { icon: "💎", title: r.name, cost: r.cat, meta: `奇物 · ${r.rarity === "legendary" ? "传说" : (r.rarity === "rare" ? "稀有" : "普通")}`, desc: r.desc };
+      el.onmouseenter = () => showPreview(tip, false);
+      el.onmouseleave = () => hidePreview(false);
+      el.onclick = () => showPreview(tip, true);
+    });
   }
 
   function openLogModal() {
@@ -4528,6 +4863,7 @@ const UI = (() => {
           <button class="btn btn-xs btn-primary" id="ch-f">+3 天命</button>
           <button class="btn btn-xs" id="ch-d">抽 2 牌</button>
           <button class="btn btn-xs" id="ch-w">切换天气</button>
+          <button class="btn btn-xs btn-jade" id="ch-demo-ec">🔥 演示敌方出牌动画</button>
           <button class="btn btn-xs btn-crimson" id="ch-win">直接破敌城</button>
         </div>
       </div>
@@ -4540,6 +4876,18 @@ const UI = (() => {
     $("ch-f").onclick = () => { Game.addFate("player", 3); renderBattle(); closeModal(); };
     $("ch-d").onclick = () => { Game.drawCards("player", 2); renderBattle(); closeModal(); };
     $("ch-w").onclick = () => { Game.switchWeather(WEATHER_ORDER[(WEATHER_ORDER.indexOf(b.weather) + 1) % 4]); renderBattle(); closeModal(); };
+    $("ch-demo-ec").onclick = () => {
+      closeModal();
+      playEnemyCardShowcase({
+        badge: "敌方超自然锦囊",
+        title: "火烧连营",
+        art: "assets/card-tactic.jpg",
+        cost: "2命", costType: "fate",
+        stats: "横排 3 格 · 2点火伤",
+        desc: "点燃横排 3 格为【着火】地表（持续 3 回合），立即对单位造成 2 点火伤（木质工事 4 伤）！",
+        fxType: "fire", targetR: 7, targetC: 2
+      });
+    };
     $("ch-win").onclick = () => { closeModal(); Game.dealDamageToCity("enemy", 999, null); };
   }
 
@@ -4650,50 +4998,283 @@ const UI = (() => {
     `);
   }
 
-  // ===== Previews, Prompts, Banners & Visual FX =====
-  function previewCell(r, c, visible) {
-    const b = Game.getBattle();
-    if (!visible) return;
-    const cell = b.board[r][c];
-    if (cell.unit) {
-      const u = cell.unit;
-      const desc = u.kind === "troop" ? TROOPS[u.refId].desc : (u.kind === "hero" ? HEROES[u.refId].desc : (u.kind === "deputy" ? DEPUTIES[u.refId].desc : "假兵疑阵"));
-      showPreview({
-        thumb: getArtForUnit(u),
-        title: `${u.name}${u.kind === "hero" ? " " + "★".repeat(u.star) : ""}`,
-        cost: `⚔${u.atk + (u.tempAtk || 0)}  ♥${u.hp}/${u.maxHp}`,
-        meta: `${u.side === "player" ? "我方" : "敌方"} · ${u.stance === "defend" ? "驻守" : "出击"} · 射${u.range} 步${u.speed}${u.ready ? " · 整备中" : ""}`,
-        desc
-      });
-    } else if (cell.bldg) {
-      const bl = cell.bldg;
-      showPreview({
-        thumb: "assets/city-player.jpg",
-        title: `${bl.icon} ${bl.name}`,
-        cost: `♥${bl.hp}/${bl.maxHp}`,
-        meta: `${bl.side === "player" ? "我方" : "敌方"}建筑 · ${ROW_LABELS[r]}`,
-        desc: BUILDINGS[bl.id].desc
-      });
+  // ===== Unified Antique Tips & Auto-Glossary Engine =====
+  function bindStaticTipTriggers() {
+    const wp = $("weather-pill");
+    if (wp) {
+      wp.onmouseenter = () => { const t = buildWeatherTip(); if (t) showPreview(t, false); };
+      wp.onmouseleave = () => hidePreview(false);
+    }
+    const pg = $("pill-gold");
+    if (pg) {
+      pg.style.cursor = "pointer";
+      pg.onmouseenter = () => { const t = buildGoldTip(); if (t) showPreview(t, false); };
+      pg.onmouseleave = () => hidePreview(false);
+      pg.onclick = () => { const t = buildGoldTip(); if (t) showPreview(t, true); };
+    }
+    const pf = $("pill-fate");
+    if (pf) {
+      pf.style.cursor = "pointer";
+      pf.onmouseenter = () => { const t = buildFateTip(); if (t) showPreview(t, false); };
+      pf.onmouseleave = () => hidePreview(false);
+      pf.onclick = () => { const t = buildFateTip(); if (t) showPreview(t, true); };
     }
   }
 
-  function showPreview({ thumb, title, cost, meta, desc }) {
-    if (actionMode) return; // Don't stack over targeting prompt bar
-    $("hp-thumb").innerHTML = `<img src="${thumb}" alt="" />`;
-    $("hp-title").textContent = title;
-    $("hp-cost").textContent = cost;
-    $("hp-meta").textContent = meta;
-    $("hp-desc").textContent = desc;
-    $("hover-preview").classList.add("show");
+  function buildCardTip(card, effCost) {
+    const meta = getCardMeta(card);
+    return {
+      thumb: getArtForCard(card),
+      title: meta.name,
+      cost: `${effCost}${meta.costType === "fate" ? " 天命" : " 金"}`,
+      meta: `${meta.typeLabel} · ${meta.stats}`,
+      desc: meta.desc
+    };
   }
 
-  function hidePreview() {
-    $("hover-preview").classList.remove("show");
+  function buildWeatherTip() {
+    const b = Game.getBattle();
+    if (!b) return null;
+    const wi = WEATHER_INFO[b.weather];
+    const nwi = WEATHER_INFO[b.nextWeather];
+    return {
+      icon: wi.icon,
+      title: `当前天气 · ${wi.name}天${b.weatherDoubledThisTurn ? "（×2）" : ""}`,
+      cost: `${b.weatherCountdown}回合后转${nwi.name}`,
+      meta: `延迟公开天象 · 点击顶部胶囊可花 3 天命改天`,
+      desc: `【${wi.name}天生效】${wi.desc}\n【下阶段预告 · ${nwi.name}天】${nwi.desc}`
+    };
+  }
+
+  function buildGoldTip() {
+    const b = Game.getBattle();
+    if (!b) return null;
+    const g = Game.getIncomeBreakdown("player");
+    const lines = [
+      `基础收税（${b.sides.player.cityLv}级主城）：+${g.base} 金`,
+      g.farms > 0 ? `屯田产出（${g.farms}座）：+${g.farmGold} 金` : null,
+      g.deputyGold > 0 ? `偏将生财：+${g.deputyGold} 金` : null,
+      g.jadePenalty < 0 ? `玉玺残片代价：${g.jadePenalty} 金` : null,
+      g.chengyuPenalty < 0 ? `敌方程昱断粮：${g.chengyuPenalty} 金` : null,
+      `天气修正（${g.wLabel}）→ 下回合预计收税：+${g.total} 金`
+    ].filter(Boolean).join("\n");
+    return {
+      icon: "💰",
+      title: "金钱明细",
+      cost: `${b.sides.player.gold} / ${g.cap}`,
+      meta: "局内基础资源 · 跨回合留存（超上限截断）",
+      desc: lines
+    };
+  }
+
+  function buildFateTip() {
+    const b = Game.getBattle();
+    if (!b) return null;
+    const f = Game.getFateBreakdown("player");
+    const lines = [
+      `主城保底（每2回合+1）：下回合 ${f.cityGuarantee > 0 ? "+1" : "+0"}`,
+      f.altars > 0 ? `观星坛（${f.altars}座）：+${f.altars}/回合` : "观星坛：0（建造观星坛 20金 → 每回合 +1 天命）",
+      f.wonderWei > 0 ? `铜雀台奇观：+1/回合` : null,
+      f.jadeRelic > 0 ? `玉玺残片：+1/回合` : null,
+      f.luoyang > 0 ? `4级帝都洛阳：+2/回合` : null,
+      `下回合预计天命增量：+${f.nextGain}`
+    ].filter(Boolean).join("\n");
+    return {
+      icon: "🔮",
+      title: "天命明细",
+      cost: `${b.sides.player.fate} / 10`,
+      meta: "高级稀缺资源 · 召唤英雄 / 在场技 / 超自然大计",
+      desc: lines,
+      extraTerms: ["天命"]
+    };
+  }
+
+  function buildCellTip(r, c, visible) {
+    const b = Game.getBattle();
+    if (!b) return null;
+    if (!visible) {
+      return {
+        icon: "🌫️",
+        title: `战争迷雾（道 ${c + 1}）`,
+        cost: "雾天遮蔽",
+        meta: ROW_LABELS[r],
+        desc: "雾天隐藏了己方视野外的敌方棋子与建筑。派出单位靠近、使用无当飞军/程昱或涉水浮桥可扩大视野。"
+      };
+    }
+    const cell = b.board[r][c];
+    const rt = ROW_TYPES[r];
+    const tInfo = TERRAIN_INFO[rt];
+    const surfDesc = cell.surface
+      ? (cell.surface.type === "fire" ? `\n🔥【着火地表】（余${cell.surface.turns}回合）：经过或回合末受1伤（木工事2伤）。`
+        : (cell.surface.type === "ice" ? `\n❄️【结冰地表】（余${cell.surface.turns}回合）：河流变冰路，敌军冻结停步。`
+        : `\n🌊【水淹河流】（余${cell.surface.turns}回合）：临时河流地形。`))
+      : "";
+
+    if (cell.unit) {
+      const u = cell.unit;
+      const desc = u.kind === "troop" ? TROOPS[u.refId].desc : (u.kind === "hero" ? HEROES[u.refId].desc : (u.kind === "deputy" ? DEPUTIES[u.refId].desc : "假兵疑阵：阻挡敌军1次推进，雾天被碎反炸2伤。"));
+      const flags = [];
+      if (u.ready) flags.push("整备");
+      if (u.sworn) flags.push("结义");
+      if (u.chainedTo) flags.push("连环");
+      if (u.revive) flags.push("续命");
+      if (u.isSiege) flags.push("攻城");
+      if (Game.isHighland(r)) flags.push("高地");
+      if (Game.isRiverCell(r, c)) flags.push("河流");
+      const bldgNote = cell.bldg ? `\n脚下建筑：${cell.bldg.icon}${cell.bldg.name}（♥${cell.bldg.hp}/${cell.bldg.maxHp}）` : "";
+      return {
+        thumb: getArtForUnit(u),
+        title: `${u.name}${u.kind === "hero" ? " " + "★".repeat(u.star) : ""}`,
+        cost: `⚔${u.atk + (u.tempAtk || 0)}  ♥${u.hp}/${u.maxHp}`,
+        meta: `${u.side === "player" ? "我方" : "敌方"} · 道${c + 1} ${ROW_LABELS[r]} · ${u.stance === "defend" ? "驻守" : "出击"} · 射${u.range} 步${u.speed}`,
+        desc: desc + bldgNote + surfDesc,
+        extraTerms: flags
+      };
+    }
+    if (cell.bldg) {
+      const bl = cell.bldg;
+      return {
+        icon: bl.icon,
+        title: bl.name,
+        cost: `♥${bl.hp}/${bl.maxHp}`,
+        meta: `${bl.side === "player" ? "我方" : "敌方"}建筑 · 道${c + 1} ${ROW_LABELS[r]}`,
+        desc: BUILDINGS[bl.id].desc + surfDesc
+      };
+    }
+    const locked = (Game.isTerritoryRow("player", r) && !Game.isTerritoryUnlocked("player", r)) ||
+                   (Game.isTerritoryRow("enemy", r) && !Game.isTerritoryUnlocked("enemy", r));
+    return {
+      thumb: tInfo.thumb,
+      title: `${tInfo.name}（道 ${c + 1}）`,
+      cost: locked ? "🔒 未解锁" : "空地",
+      meta: ROW_LABELS[r],
+      desc: (locked ? "升级主城（2级郡城/3级王都）后解锁本行内政领土。\n" : "") + tInfo.desc + surfDesc
+    };
+  }
+
+  function previewCell(r, c, visible) {
+    const tip = buildCellTip(r, c, visible);
+    if (tip) showPreview(tip, false);
+  }
+
+  function showPreview(tip, pin = false) {
+    if (!tip) return;
+    if (pin) pinnedTip = tip;
+    renderTipDom(tip, !!pinnedTip);
+  }
+
+  function renderTipDom(tip, isPinned) {
+    const box = $("hover-preview");
+    $("hp-thumb").innerHTML = tip.thumb ? `<img src="${tip.thumb}" alt="" />` : (tip.icon || "📜");
+    $("hp-title").textContent = tip.title || "";
+    $("hp-cost").textContent = tip.cost || "";
+    $("hp-meta").textContent = tip.meta || "";
+    $("hp-desc").textContent = tip.desc || "";
+
+    const terms = extractGlossaryTerms(`${tip.title || ""} ${tip.meta || ""} ${tip.desc || ""}`, tip.extraTerms || []);
+    const tagsEl = $("hp-tags");
+    if (terms.length > 0) {
+      tagsEl.style.display = "flex";
+      tagsEl.innerHTML = terms.map(t => `<div class="hp-tag"><strong>【${t.term}】</strong>${t.def}</div>`).join("");
+    } else {
+      tagsEl.style.display = "none";
+      tagsEl.innerHTML = "";
+    }
+
+    const promptBar = $("prompt-bar");
+    const promptActive = promptBar.classList.contains("show") || !!actionMode;
+    box.classList.toggle("below-prompt", promptActive);
+    box.classList.toggle("pinned", isPinned);
+    box.classList.add("show");
+    if (window.innerWidth <= 1080) {
+      if (promptActive) {
+        const pbr = promptBar.getBoundingClientRect();
+        box.style.top = (Math.max(82, Math.ceil(pbr.bottom) + 8)) + "px";
+      } else {
+        box.style.top = "";
+      }
+    } else {
+      box.style.top = "";
+    }
+  }
+
+  function hidePreview(force = false) {
+    if (force) {
+      pinnedTip = null;
+      $("hover-preview").classList.remove("show", "pinned");
+      return;
+    }
+    if (pinnedTip) {
+      renderTipDom(pinnedTip, true);
+    } else {
+      $("hover-preview").classList.remove("show", "pinned");
+    }
+  }
+
+  // ===== Cinematic Enemy High-Tier Card Fly-In / Element VFX / Fly-Out Showcase =====
+  async function playEnemyCardShowcase(opts) {
+    const stage = $("enemy-showcase");
+    const actor = $("ec-actor");
+    const vfx = $("ec-vfx");
+    const gem = $("ec-gem");
+    if (!stage || !actor) return;
+
+    const fxType = opts.fxType || "hero";
+    stage.className = `enemy-showcase open fx-${fxType}`;
+    $("ec-badge").textContent = `⚔️ ${opts.badge || "敌方打出高级卡牌"}`;
+    $("ec-img").src = opts.art || "assets/card-tactic.jpg";
+    $("ec-title").textContent = opts.title || "";
+    $("ec-stats").textContent = opts.stats || "";
+    $("ec-cost").textContent = opts.cost || "";
+    $("ec-desc").textContent = opts.desc || "";
+    gem.className = `ec-gem ${opts.costType === "gold" ? "gold" : "fate"}`;
+    vfx.className = `ec-vfx ${fxType}`;
+
+    // Reset to start position near opponent's hand at top
+    actor.style.transform = "";
+    actor.className = "ec-actor phase-start";
+    void actor.offsetWidth;
+
+    if (fxType === "fire") SFX.fire();
+    else if (fxType === "ice") SFX.ice();
+    else if (fxType === "arrows") SFX.arrow();
+    else SFX.levelUp();
+
+    // Phase 1: Fly IN from opponent's hand to center stage!
+    actor.className = "ec-actor phase-center";
+    await Game.sleep(1150);
+
+    // Phase 2: Fly OUT directly toward the target cell (targetR, targetC) on the 5x13 board!
+    let dx = 0, dy = 160;
+    const grid = $("board-grid");
+    const targetCell = (grid && opts.targetR !== undefined)
+      ? grid.querySelector(`.cell[data-r="${opts.targetR}"][data-c="${opts.targetC}"]`)
+      : null;
+    if (targetCell) {
+      const rect = targetCell.getBoundingClientRect();
+      dx = Math.round(rect.left + rect.width / 2 - window.innerWidth / 2);
+      dy = Math.round(rect.top + rect.height / 2 - window.innerHeight / 2);
+    }
+    actor.className = "ec-actor phase-flyout";
+    actor.style.transform = `translate(${dx}px, ${dy}px) scale(0.24) rotate(8deg)`;
+    await Game.sleep(360);
+
+    stage.classList.remove("open");
+    actor.style.transform = "";
+    if (opts.targetR !== undefined && opts.targetC !== undefined) {
+      spawnImpact(opts.targetR, opts.targetC, fxType === "fire" ? "fire" : "hit");
+      spawnFloat(opts.targetR, opts.targetC, `敌·${opts.title}`, "#ffcf70");
+    }
   }
 
   function updatePromptBar() {
     const bar = $("prompt-bar");
-    if (!actionMode) { bar.classList.remove("show"); return; }
+    const tipBox = $("hover-preview");
+    if (!actionMode) {
+      bar.classList.remove("show");
+      if (tipBox) tipBox.classList.remove("below-prompt");
+      return;
+    }
     let msg = "";
     if (actionMode.type === "build") msg = `🏗️ 建造【${BUILDINGS[actionMode.bldgId].name}】：点击棋盘金色高亮格`;
     else if (actionMode.type === "heroSkill") msg = `🌟 发动英雄技能：点击棋盘金色目标格`;
@@ -4708,6 +5289,15 @@ const UI = (() => {
     }
     $("prompt-text").textContent = msg;
     bar.classList.add("show");
+    if (tipBox) {
+      tipBox.classList.add("below-prompt");
+      if (window.innerWidth <= 1080) {
+        const pbr = bar.getBoundingClientRect();
+        tipBox.style.top = (Math.max(82, Math.ceil(pbr.bottom) + 8)) + "px";
+      } else {
+        tipBox.style.top = "";
+      }
+    }
   }
 
   function showToast(msg) {
@@ -4810,6 +5400,7 @@ const UI = (() => {
   return {
     init, showScreen, selectFaction, launchGame, backToMapOrTitle, openDeckEditor,
     cancelAction, setStance, onEndTurnClick, onPlayerCityClick, toggleHeroSkill,
+    hidePreview, playEnemyCardShowcase,
     openBuildModal, openBarracksModal, openWeatherModal, openRelicsModal, openLogModal, openMenuModal, openRulesModal, closeModal
   };
 })();
