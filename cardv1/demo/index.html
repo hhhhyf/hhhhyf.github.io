@@ -19,7 +19,7 @@
   --ink-dim: #cab697;
   --serif: "KaiTi", "STKaiti", "Songti SC", "SimSun", Georgia, serif;
   --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
-  --tilt: 18deg;
+  --tilt: 24deg;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -285,15 +285,12 @@ html, body {
 .table-stage {
   position: relative;
   height: 100%;
-  width: min(100vw, calc((100dvh - 40px) * 0.66));
+  width: min(100vw, calc((100dvh - 40px) * 0.6667));
+  max-width: 100vw;
   min-width: min(100vw, 350px);
-  --board-left: 11%;
-  --board-width: 78%;
-  --board-top: 25.5%;
-  --board-height: 61.5%;
   display: flex; flex-direction: column;
   background:
-    linear-gradient(180deg, rgba(10,7,5,0.02) 0%, rgba(10,7,5,0.04) 62%, rgba(10,7,5,0.15) 100%),
+    linear-gradient(180deg, rgba(10,7,5,0.02) 0%, rgba(10,7,5,0.04) 62%, rgba(10,7,5,0.18) 100%),
     url("assets/battle-room.webp") center top / 100% 100% no-repeat, #18100b;
   box-shadow: 0 0 90px rgba(0,0,0,0.94), 0 0 0 1px rgba(200,159,84,0.34);
   overflow: visible;
@@ -368,12 +365,13 @@ html, body {
   box-shadow: inset 0 0 10px rgba(108,200,255,0.42);
 }
 
-/* --- ROW 1: Female Opponent Header (Flex Fixed Ratio) --- */
+/* --- ROW 1: Female Opponent Header --- */
 .stage-top {
-  position: relative; z-index: 12;
-  height: 25.5%; min-height: 112px; flex-shrink: 0;
+  position: relative; z-index: 16;
+  height: 28.5%; min-height: 100px; flex-shrink: 0;
   display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
-  padding: 6px 10px 4px;
+  padding: 6px 10px 2px;
+  pointer-events: none;
 }
 .opp-quote {
   position: absolute; left: 10px; top: 8px; max-width: 48%;
@@ -383,39 +381,44 @@ html, body {
   pointer-events: none;
 }
 .city-enemy-plaque {
-  width: 78%; max-width: 390px;
+  width: 58%; max-width: 320px;
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  padding: 4px 10px; border-radius: 8px;
-  background: linear-gradient(90deg, rgba(102,24,18,0.78), rgba(54,14,12,0.82));
-  border: 1px solid rgba(230,145,120,0.72); box-shadow: 0 4px 16px rgba(0,0,0,0.75);
-  font-size: 11px; font-weight: 800; color: #ffe7df;
+  padding: 3px 9px; border-radius: 7px;
+  background: linear-gradient(90deg, rgba(102,24,18,0.84), rgba(54,14,12,0.88));
+  border: 1px solid rgba(230,145,120,0.78); box-shadow: 0 4px 16px rgba(0,0,0,0.75);
+  font-size: 10.5px; font-weight: 800; color: #ffe7df;
+  pointer-events: auto;
 }
 
-/* --- ROW 2: Live 3D 5×13 Sandtable (Flex 1 - Never Overlaps Anything!) --- */
+/* --- ROW 2: Live 3D 5×13 Sandtable (Directly calibrated to battle-room.webp wooden board frame!) --- */
 .stage-board-zone {
-  position: relative; z-index: 10;
+  position: static;
   flex: 1; min-height: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 2px 12px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 0 10px 2px;
+  pointer-events: none;
 }
 .sandtable-3d-wrap {
-  position: relative;
-  width: var(--board-width); max-width: none;
-  height: var(--board-height);
   position: absolute;
-  left: var(--board-left); top: var(--board-top);
-  perspective: none;
-  perspective-origin: center;
+  left: 12.6%;
+  width: 74.8%;
+  bottom: 16.8%;
+  height: 98.5%;
+  perspective: calc((100dvh - 40px) * 0.545);
+  perspective-origin: 50% 100%;
+  z-index: 10;
+  pointer-events: none;
 }
 .sandtable-3d-plane {
   position: relative; width: 100%; height: 100%;
-  transform: none;
+  transform: rotateX(var(--tilt));
+  transform-origin: 50% 100%;
   transform-style: preserve-3d;
   border: 0;
   border-radius: 0;
-  box-shadow: inset 0 0 18px rgba(0,0,0,0.22);
   background: transparent;
   overflow: visible;
+  pointer-events: auto;
 }
 
 /* Subtle left rim terrain tags */
@@ -435,10 +438,7 @@ html, body {
 .board-grid {
   position: absolute; inset: 0;
   display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(13, 1fr);
-  transform: perspective(900px) rotateX(7deg) scaleY(1.03);
-  transform-origin: center top;
   transform-style: preserve-3d;
-  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
 }
 .cell {
   position: relative;
@@ -656,12 +656,13 @@ html, body {
 
 /* Player City Bar directly beneath 3D board */
 .city-player-plaque {
-  width: 84%; max-width: 440px; margin-top: 4px; z-index: 16; cursor: pointer;
+  position: relative; z-index: 25;
+  width: 74%; max-width: 380px; cursor: pointer; pointer-events: auto;
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  padding: 3px 10px; border-radius: 8px;
+  padding: 2px 10px; border-radius: 7px;
   background: linear-gradient(90deg, rgba(22,68,52,0.94), rgba(14,40,32,0.96));
   border: 1.5px solid #7fe8c2; box-shadow: 0 4px 14px rgba(0,0,0,0.72);
-  font-size: 11px; font-weight: 800; color: #e5fff5;
+  font-size: 10.5px; font-weight: 800; color: #e5fff5;
 }
 .city-player-plaque.luoyang {
   background: linear-gradient(90deg, rgba(154,104,20,0.95), rgba(84,52,12,0.97));
@@ -677,8 +678,9 @@ html, body {
 
 /* Floating Hearthstone-style Hero Skill Orb on right rim of board */
 .hero-orb-wrap {
-  position: absolute; right: 6px; bottom: 36px; z-index: 22;
+  position: absolute; right: 6px; bottom: 18.5%; z-index: 24;
   display: none; flex-direction: column; align-items: center; gap: 3px;
+  pointer-events: auto;
 }
 .hero-orb-wrap.show { display: flex; }
 .hero-orb {
@@ -708,10 +710,10 @@ html, body {
 /* --- ROW 3: Dedicated Non-Overlapping Action Bar (ALWAYS TAPPABLE!) --- */
 .stage-action-bar {
   position: relative; z-index: 32;
-  height: 46px; flex-shrink: 0;
+  height: 40px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center; gap: 7px;
   padding: 0 6px;
-  background: linear-gradient(180deg, rgba(22,14,10,0.30), rgba(14,9,6,0.88));
+  background: linear-gradient(180deg, rgba(22,14,10,0.18), rgba(14,9,6,0.78));
 }
 .plaque-btn {
   min-width: 106px; height: 36px; padding: 0 14px;
@@ -757,11 +759,11 @@ html, body {
 /* --- ROW 4: Dedicated Unclipped Collectible Card Hand Dock --- */
 .stage-hand-dock {
   position: relative; z-index: 26;
-  height: 146px; flex-shrink: 0;
+  height: 116px; flex-shrink: 0;
   display: flex; align-items: flex-end; justify-content: center;
-  padding: 0 8px 6px;
-  background: linear-gradient(180deg, rgba(16,10,7,0.38), rgba(10,6,4,0.91));
-  border-top: 1px solid rgba(200,159,84,0.28);
+  padding: 0 8px 4px;
+  background: linear-gradient(180deg, rgba(16,10,7,0.28), rgba(10,6,4,0.88));
+  border-top: 1px solid rgba(200,159,84,0.26);
   overflow: visible;
 }
 .hand-zone {
@@ -771,7 +773,7 @@ html, body {
 
 /* Real Collectible Illustrated Three Kingdoms Cards (Clean Artwork, Zero Cluttered Paragraph!) */
 .card {
-  width: 96px; min-width: 96px; height: 132px;
+  width: 86px; min-width: 86px; height: 110px;
   margin-left: -14px;
   border-radius: 9px; overflow: hidden;
   border: 2px solid #d9b262;
@@ -1069,22 +1071,25 @@ html, body {
 .log-item.bad  { border-left-color: #d94b3d; color: #ffd0cb; }
 .log-item.hero { border-left-color: #f5ca5c; color: #ffecb3; background: rgba(245,202,92,0.1); }
 
-/* Mobile compact adjustments (zero overlap guaranteed!) */
+/* Mobile compact adjustments (keeps exact 3D board alignment with battle-room.webp & zero horizontal clipping!) */
 @media (max-width: 560px) {
   .faction-grid { grid-template-columns: 1fr; }
-  .table-stage { --board-left: 4%; --board-width: 92%; --board-top: 21.5%; --board-height: 65.5%; }
-  .stage-top { height: 21.5%; min-height: 92px; }
+  .topbar { padding: 0 6px; gap: 4px; }
+  .topbar .tb-group { gap: 4px; }
+  .topbar .btn-xs { padding: 2px 6px; font-size: 10.5px; }
+  .table-stage { overflow-x: clip; }
   .opp-quote { display: none; }
-  .sandtable-3d-wrap { width: 100%; height: 100%; position: absolute; inset: 0; }
-  .rim-labels { left: -27px; width: 25px; font-size: 7.5px; }
-  .stage-hand-dock { height: 132px; padding-bottom: 10px; }
-  .card { width: 80px; min-width: 80px; height: 114px; }
-  .card-name { font-size: 11px; }
-  .plaque-btn { min-width: 82px; height: 34px; font-size: 14.5px; padding: 0 9px; letter-spacing: 1.5px; }
-  .res-pill { padding: 3px 6px; font-size: 10.5px; }
-  .stance-mini button { padding: 4px 5px; font-size: 10px; }
-  .city-enemy-plaque, .city-player-plaque { width: 92%; font-size: 10px; }
-  .city-hp-bar { width: 70px; }
+  .rim-labels { left: -25px; width: 23px; font-size: 7.5px; }
+  .stage-action-bar { gap: 4px; padding: 0 4px; }
+  .stage-hand-dock { height: 106px; padding-bottom: 6px; }
+  .card { width: 74px; min-width: 74px; height: 98px; }
+  .card-name { font-size: 10.5px; }
+  .plaque-btn { min-width: 68px; height: 32px; font-size: 13px; padding: 0 8px; letter-spacing: 1px; gap: 3px; }
+  .res-pill { padding: 3px 5px; font-size: 10px; }
+  .stance-mini button { padding: 3px 4px; font-size: 9.5px; }
+  .city-enemy-plaque { width: 66%; font-size: 9.5px; padding: 2px 6px; }
+  .city-player-plaque { width: 95%; max-width: 100%; font-size: 9.5px; padding: 2px 6px; gap: 4px; }
+  .city-hp-bar { width: 60px; }
   .unit-medallion { width: 25px; height: 25px; }
   .unit-token.is-hero .unit-medallion { width: 30px; height: 30px; }
   .unit-pedestal { width: 32px; height: 9px; }
