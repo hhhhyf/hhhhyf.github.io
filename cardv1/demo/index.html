@@ -572,6 +572,25 @@ html, body {
   pointer-events: none;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
 }
+
+.unit-stance-btn {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  z-index: 8;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(255, 224, 122, 0.72);
+  border-radius: 50%;
+  background: rgba(25, 27, 34, 0.86);
+  color: #ffe27a;
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.unit-stance-btn:hover { transform: scale(1.08); }
 /* Glowing circular tabletop pedestal */
 .unit-pedestal {
   position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
@@ -1092,7 +1111,7 @@ html, body {
             </div>
           </div>
           <div class="faction-desc">
-            打出民夫攒【民心】、发动【仁德提拔】原地跳科技进化，配合《桃园结义》跨道共享增益，3★终结技铺满 5 道空营帐全军突击！
+            打出民夫攒【民心】、发动【仁德提拔】原地跳科技进化，配合《桃园结义》跨道共享增益，3★终结技每张民夫额外召唤 1 名 +1/+1 突击义兵！
           </div>
         </div>
 
@@ -1628,7 +1647,7 @@ const ROW_LABELS = [
 
 const WEATHER_INFO = {
   sunny: { id: "sunny", name: "晴", icon: "☀️", cls: "w-sunny", desc: "远程伤害 +1；河流不再阻挡冲锋。" },
-  rain:  { id: "rain",  name: "雨", icon: "🌧️", cls: "w-rain",  desc: "金钱获取 +25%；渡河减速且禁止突击；熄灭着火。" },
+  rain:  { id: "rain",  name: "雨", icon: "🌧️", cls: "w-rain",  desc: "金钱获取 +20%；渡河减速且禁止突击；熄灭着火。" },
   snow:  { id: "snow",  name: "雪", icon: "❄️", cls: "w-snow",  desc: "金钱获取 -25%；远程单位与箭塔攻击增加 1 回合冷却。" },
   fog:   { id: "fog",   name: "雾", icon: "🌫️", cls: "w-fog",   desc: "战场视野收缩：仅保留己方领土与单位周围 1 格视野。" }
 };
@@ -1636,17 +1655,17 @@ const WEATHER_ORDER = ["sunny", "rain", "fog", "snow"];
 
 // Halved Economy: tighter gold pacing so every coin counts!
 const CITY_LEVELS = {
-  1: { name: "营寨",     tax: 10, cap: 20,  upgradeCost: 15, barracksCap: 1, maxBuildings: 6 },
-  2: { name: "郡城",     tax: 15, cap: 35,  upgradeCost: 25, barracksCap: 2, maxBuildings: 10 },
-  3: { name: "王都",     tax: 22, cap: 60,  upgradeCost: 0,  barracksCap: 2, maxBuildings: 15 },
-  4: { name: "帝都洛阳", tax: 45, cap: 120, upgradeCost: 0,  barracksCap: 2, maxBuildings: 15 }
+  1: { name: "营寨",     tax: 8, cap: 18, upgradeCost: 15, barracksCap: 1, maxBuildings: 6 },
+  2: { name: "郡城",     tax: 12, cap: 28, upgradeCost: 25, barracksCap: 2, maxBuildings: 10 },
+  3: { name: "王都",     tax: 18, cap: 42, upgradeCost: 0, barracksCap: 2, maxBuildings: 15 },
+  4: { name: "帝都洛阳", tax: 30, cap: 72, upgradeCost: 0,  barracksCap: 2, maxBuildings: 15 }
 };
 
 // ===== Buildings (Each troop type has its OWN single-route Barracks!) =====
 const BUILDINGS = {
   farm: {
     id: "farm", name: "屯田", zone: "territory", cost: 8, hp: 10, icon: "🌾",
-    desc: "内政经济：每回合开始提供 +3 金（受雨/雪修正）。"
+    desc: "内政经济：每回合开始提供 +2 金（受雨/雪修正）。"
   },
   altar: {
     id: "altar", name: "观星坛", zone: "territory", cost: 10, hp: 10, icon: "🔮",
@@ -1753,12 +1772,12 @@ const HEROES = {
     skillDesc: {
       1: "【1天命】回复1名己方单位4血并将其【提拔】1阶（民夫→1级→2级名兵；英雄/满阶改获+2/+2）。",
       2: "【1天命】同1星；若目标处于【结义】中，所有结义成员同步回4血并提拔！",
-      3: "【1天命·终结】提拔目标（结义全员同步提拔，满阶改+2/+3），并令己方全体永久+2攻！"
+      3: "【1天命·终结】提拔目标（结义全员同步提拔，满阶改+2/+3），并令己方全体本回合+1攻！"
     },
     derivativeCard: "taoyuan",
-    desc: "文官·步兵。打出民夫+1民心且下张民夫-2金；2★新民夫额外+1/+2；3★打出民夫直接铺满全5道空营帐并全员+2/+3突击！首次登场洗入《桃园结义》。"
+    desc: "文官·步兵。打出民夫+1民心且下张民夫-2金；2★新民夫额外+1/+1；3★每张民夫额外召唤1名+1/+1突击义兵，不再铺满全场。首次登场洗入《桃园结义》。"
   },
-  caocao: {
+    caocao: {
     id: "caocao", name: "曹操", faction: "wei", role: "martial", cost: 5, costType: "fate",
     range: 1, speed: 2, isMelee: true, isCav: true,
     titles: { 1: "刺董校尉·曹操", 2: "挟天子令·曹操", 3: "魏武挥鞭·曹操" },
@@ -1802,7 +1821,7 @@ const DEPUTIES = {
   mizhu: {
     id: "mizhu", name: "糜竺", faction: "shu", role: "civil", cost: 10, costType: "gold",
     atk: 2, hp: 6, range: 2, speed: 1, isMelee: false,
-    desc: "①每回合+3金 ②金钱上限+10。羁绊（蜀英雄）：首张民夫-2金；【刘备彩蛋】登场检索《桃园结义》。"
+    desc: "①每回合+2金 ②金钱上限+10。羁绊（蜀英雄）：首张民夫-2金；【刘备彩蛋】登场检索《桃园结义》。"
   },
   liaohua: {
     id: "liaohua", name: "廖化", faction: "shu", role: "martial", cost: 10, costType: "gold",
@@ -1833,7 +1852,7 @@ const DEPUTIES = {
   manchong: {
     id: "manchong", name: "满宠", faction: "wei", role: "civil", cost: 10, costType: "gold",
     atk: 3, hp: 6, range: 2, speed: 1, isMelee: false,
-    desc: "①每回合+3金 ②拆敌建筑额外+3金。羁绊（魏英雄）：拆领土建筑+2伤；【曹操彩蛋】曹操屠城回1天命。"
+    desc: "①每回合+2金 ②拆敌建筑额外+3金。羁绊（魏英雄）：拆领土建筑+2伤；【曹操彩蛋】曹操屠城回1天命。"
   },
   yujin: {
     id: "yujin", name: "于禁", faction: "wei", role: "martial", cost: 10, costType: "gold",
@@ -1920,7 +1939,7 @@ function makeCardInstance(kind, refId, extra = {}) {
 
 function createStarterDeck(faction) {
   const list = [];
-  for (let i = 0; i < 6; i++) list.push(makeCardInstance("minfu", "minfu"));
+  for (let i = 0; i < 3; i++) list.push(makeCardInstance("minfu", "minfu"));
   if (faction === "shu") {
     list.push(makeCardInstance("hero", "liubei"));
     list.push(makeCardInstance("deputy", "chendao"));
@@ -2041,7 +2060,7 @@ function createCampaignGraph(playerFaction) {
     nodeType: "battle", id: "skirmish", title: "粮道遭遇战", enemyName: "西凉先锋 · 华雄", enemyHero: "zhangbao",
     cityHp: 45, startWeather: "rain",
     quote: "「尔等速速留下粮草，否则踏平尔营！」",
-    desc: "雨天遭遇战：经济收税 +25%，渡河减速，适合体验雨天运营与兵营训练。",
+    desc: "雨天遭遇战：经济收税 +20%，渡河减速，适合体验雨天运营与兵营训练。",
     initBuildings: [{ r: 2, c: 1, id: "farm" }, { r: 4, c: 2, id: "barricade" }],
     initUnits: [{ r: 3, c: 3, kind: "troop", refId: "swordsman", stance: "attack" }],
     aiStyle: "yellow_turban"
@@ -2270,6 +2289,7 @@ const Game = (() => {
 
   function campRow(side) { return side === "player" ? 9 : 3; }
   function dirOf(side) { return side === "player" ? -1 : 1; }
+  function territoryCellKey(r, c) { return `${r}_${c}`; }
 
   function isHighland(r) { return r === 4 || r === 8; }
   function isRiverCell(r, c) {
@@ -2342,6 +2362,58 @@ const Game = (() => {
     return lim;
   }
 
+  const MINFU_SUPPLY_BY_CITY = { 1: 3, 2: 4, 3: 5, 4: 6 };
+
+  function getMinfuSupply(side) {
+    const st = battle.sides[side];
+    return MINFU_SUPPLY_BY_CITY[st.cityLv] || MINFU_SUPPLY_BY_CITY[1];
+  }
+
+  function countMinfuCards(side) {
+    const st = battle.sides[side];
+    const piles = [...st.hand, ...st.drawPile, ...st.discardPile];
+    const inPlay = allUnits(side).filter(x => x.u.sourceCard && x.u.sourceCard.kind === "minfu").length;
+    return piles.filter(card => card.kind === "minfu").length + inPlay;
+  }
+
+  function getMinfuSupplyStatus(side) {
+    return { current: countMinfuCards(side), cap: getMinfuSupply(side) };
+  }
+
+  function addMinfuSupply(side) {
+    const st = battle.sides[side];
+    const target = getMinfuSupply(side);
+    let added = 0;
+    while (countMinfuCards(side) < target) {
+      st.drawPile.push(makeCardInstance("minfu", "minfu"));
+      added += 1;
+    }
+    return added;
+  }
+
+  function takeMinfuCard(side) {
+    const st = battle.sides[side];
+    const piles = [st.hand, st.drawPile, st.discardPile];
+    for (const pile of piles) {
+      const idx = pile.findIndex(card => card.kind === "minfu");
+      if (idx >= 0) return pile.splice(idx, 1)[0];
+    }
+    return null;
+  }
+
+  function addHeroDerivativeCard(side, heroId, toHand = false) {
+    const hDef = HEROES[heroId];
+    const st = battle.sides[side];
+    const ht = st.heroTask[heroId];
+    if (!hDef || !hDef.derivativeCard || !ht || ht.derivativeAdded) return false;
+    ht.derivativeAdded = true;
+    const card = makeCardInstance("tactic", hDef.derivativeCard);
+    if (toHand) st.hand.push(card);
+    else st.drawPile.push(card);
+    addLog(`📜 ${side === "player" ? "专属" : "敌方专属"}衍生卡《${TACTICS[hDef.derivativeCard].name}》已${toHand ? "加入手牌" : "洗入牌库"}！`, "hero");
+    return true;
+  }
+
   function addLog(text, tone = "") {
     if (!battle) return;
     battle.logs.unshift({ turn: battle.turn, text, tone });
@@ -2349,23 +2421,25 @@ const Game = (() => {
   }
 
   function addGold(side, amt, reason = "") {
-    if (amt <= 0) return;
+    if (amt <= 0) return { gained: 0, overflow: 0 };
     const st = battle.sides[side];
     const cap = getGoldCap(side);
-    const total = st.gold + amt;
-    if (total > cap) {
-      const overflow = total - cap;
-      st.gold = cap;
+    const gained = Math.max(0, Math.min(amt, cap - st.gold));
+    const overflow = amt - gained;
+    st.gold += gained;
+    if (overflow > 0) {
       if (hasRelic(side, "plunder_bag") && overflow >= 8) {
         const gainFate = Math.floor(overflow / 8);
         st.fate = Math.min(10, st.fate + gainFate);
         addLog(`黄金劫掠袋将溢出 ${overflow} 金转化为 +${gainFate} 天命！`, "good");
       }
-    } else {
-      st.gold = total;
     }
-    if (reason) addLog(`${side === "player" ? "我方" : "敌方"} ${reason} +${amt}金`, side === "player" ? "good" : "");
-    if (side === "player") hooks.onResPulse("gold", `+${amt}`);
+    if (reason) {
+      const suffix = overflow > 0 ? `（实际 +${gained}，溢出 ${overflow}）` : "";
+      addLog(`${side === "player" ? "我方" : "敌方"} ${reason} +${gained}金${suffix}`, side === "player" ? "good" : "");
+    }
+    if (side === "player" && gained > 0) hooks.onResPulse("gold", `+${gained}`);
+    return { gained, overflow };
   }
 
   function addFate(side, amt) {
@@ -2460,7 +2534,7 @@ const Game = (() => {
           tacticsPlayedThisBattle: 0, tacticsPlayedThisTurn: 0,
           heroSummonedThisBattle: false, heroSkillUsedThisTurn: false,
           caochuanPending: 0, caochuanFull: false,
-          emptyLaneShields: [],
+          emptyLaneShields: [], demolishedThisTurn: false,
           heroTask: {
             liubei: { progress: 0, star: 1, derivativeAdded: false },
             caocao: { progress: 0, star: 1, derivativeAdded: false, suppressedCells: [], xiandaoReady: false }
@@ -2475,7 +2549,7 @@ const Game = (() => {
           tacticsPlayedThisBattle: 0, tacticsPlayedThisTurn: 0,
           heroSummonedThisBattle: false, heroSkillUsedThisTurn: false,
           caochuanPending: 0, caochuanFull: false,
-          emptyLaneShields: [],
+          emptyLaneShields: [], demolishedThisTurn: false,
           heroTask: {
             liubei: { progress: 0, star: 1, derivativeAdded: false },
             caocao: { progress: 0, star: 1, derivativeAdded: false, suppressedCells: [], xiandaoReady: false }
@@ -2497,6 +2571,9 @@ const Game = (() => {
       placeBuildingRaw("player", 10, 4, "barracks_sword");
     }
     if (hasRelic("player", "eight_stones")) placeBuildingRaw("player", 8, 2, "barricade");
+
+    addMinfuSupply("player");
+    addMinfuSupply("enemy");
 
     // Draw opening hand (4 cards); 传国点将令 guarantees hero in opening hand
     if (hasRelic("player", "summon_token")) {
@@ -2539,6 +2616,7 @@ const Game = (() => {
     st.tacticsPlayedThisTurn = 0;
     st.heroSkillUsedThisTurn = false;
     st.emptyLaneShields = [];
+    st.demolishedThisTurn = false;
     if (side === "player") {
       st.caochuanFull = false;
     }
@@ -2570,14 +2648,14 @@ const Game = (() => {
     if (hasRelic(side, "jade_shard")) rawIncome -= 3;
     if (findDeputyOnBoard(otherSide(side), "chengyu")) rawIncome -= 3;
     const farms = allBuildings(side).filter(x => x.b.id === "farm").length;
-    rawIncome += farms * 3;
-    if (findDeputyOnBoard(side, "mizhu")) rawIncome += 3;
-    if (findDeputyOnBoard(side, "manchong")) rawIncome += 3;
+    rawIncome += farms * 2;
+    if (findDeputyOnBoard(side, "mizhu")) rawIncome += 2;
+    if (findDeputyOnBoard(side, "manchong")) rawIncome += 2;
     let mult = 1;
-    if (battle.weather === "rain") mult = battle.weatherDoubledThisTurn ? 1.5 : 1.25;
+    if (battle.weather === "rain") mult = battle.weatherDoubledThisTurn ? 1.4 : 1.2;
     if (battle.weather === "snow") mult = 0.75;
     const finalGold = Math.max(3, Math.floor(rawIncome * mult));
-    addGold(side, finalGold);
+    const goldResult = addGold(side, finalGold);
 
     // 2. Fate gain
     let fateGain = 0;
@@ -2615,9 +2693,9 @@ const Game = (() => {
     }
 
     if (side === "player") {
-      addLog(`—— 第 ${battle.turn} 回合：收税 +${finalGold}金${fateGain > 0 ? `，天命 +${fateGain}` : ""} ——`, "");
+      addLog(`—— 第 ${battle.turn} 回合：收税实际 +${goldResult.gained}金${goldResult.overflow > 0 ? `（溢出 ${goldResult.overflow}）` : ""}${fateGain > 0 ? `，天命 +${fateGain}` : ""} ——`, "");
       const wName = WEATHER_INFO[battle.weather].icon + WEATHER_INFO[battle.weather].name;
-      hooks.onTurnBanner(`第 ${battle.turn} 回合 · 我方行动`, `收税 +${finalGold}金${fateGain > 0 ? ` · 天命 +${fateGain}` : ""} · 天气 ${wName}`, "player");
+      hooks.onTurnBanner(`第 ${battle.turn} 回合 · 我方行动`, `收税实际 +${goldResult.gained}${goldResult.overflow > 0 ? ` · 溢出 ${goldResult.overflow}` : ""}${fateGain > 0 ? ` · 天命 +${fateGain}` : ""} · 天气 ${wName}`, "player");
     } else {
       hooks.onTurnBanner(`敌方回合 · ${battle.stage.enemyName}`, `敌军正在调兵遣将…`, "enemy");
     }
@@ -2668,7 +2746,7 @@ const Game = (() => {
     const st = battle.sides.player;
     const already = st.hand.some(c => c.kind === "train" && c.refId === bldg.troopId);
     if (already) return;
-    st.hand.push(makeCardInstance("train", bldg.troopId, { fromBarracks: bldg.id }));
+    st.hand.push(makeCardInstance("train", bldg.troopId, { fromBarracks: bldg.uid }));
     if (logIt) addLog(`⛺ 【${bldg.name}】提供免费《训练·${TROOPS[bldg.troopId].name}》卡！`, "good");
   }
 
@@ -2680,8 +2758,8 @@ const Game = (() => {
       maxHp += 3;
     }
     const obj = {
-      id: bldgId, name: def.name, icon: def.icon, side,
-      hp: maxHp, maxHp, cost: def.cost, cd: 0
+      uid: uid("b"), id: bldgId, name: def.name, icon: def.icon, side,
+      hp: maxHp, maxHp, cost: def.cost, investedCost: def.cost, cd: 0
     };
     if (def.isBarracks) {
       obj.isBarracks = true;
@@ -2730,6 +2808,31 @@ const Game = (() => {
     return true;
   }
 
+  function getDemolishRefund(side, r, c) {
+    const b = battle.board[r][c].bldg;
+    if (!b || b.side !== side) return 0;
+    return Math.max(1, Math.floor((b.investedCost || b.cost || 0) * 0.5));
+  }
+
+  function demolishAt(side, r, c) {
+    if (!battle || battle.busy || battle.phase !== side) return false;
+    const st = battle.sides[side];
+    const cell = battle.board[r][c];
+    const b = cell.bldg;
+    if (!b || b.side !== side || cell.unit || st.demolishedThisTurn) return false;
+    const refund = getDemolishRefund(side, r, c);
+    if (b.isBarracks) {
+      st.hand = st.hand.filter(card => card.fromBarracks !== b.uid);
+    }
+    cell.bldg = null;
+    st.demolishedThisTurn = true;
+    addGold(side, refund, `拆除【${b.name}】回收`);
+    addLog(`${side === "player" ? "我方" : "敌方"} 拆除【${b.name}】，回收 ${refund} 金。`, side === "player" ? "good" : "");
+    hooks.onFloat(r, c, `拆除 +${refund}金`, "#ffe394");
+    hooks.onRender();
+    return true;
+  }
+
   function getBarracksUpgradeInfo(side, r, c) {
     const b = battle.board[r][c].bldg;
     if (!b || b.side !== side || !b.isBarracks || b.level >= 2) return null;
@@ -2755,6 +2858,7 @@ const Game = (() => {
     info.b.name = info.t2Name;
     info.b.maxHp += 4;
     info.b.hp += 4;
+    info.b.investedCost = (info.b.investedCost || info.b.cost || 0) + info.cost;
     SFX.levelUp();
     addLog(`⛺ 兵营升至 2 级【${info.t2Name}】！提供 2 级名兵训练卡《训练·${info.t2Troop.name}》(${info.t2Troop.atk}/${info.t2Troop.hp})！`, "hero");
     if (side === "player") {
@@ -2797,6 +2901,8 @@ const Game = (() => {
       addLog(`${side === "player" ? "我方" : "敌方"} 主城升级为 ${st.cityLv} 级【${lvInfo.name}】（收税 ${lvInfo.tax}/回合，解锁新领土行）！`, "hero");
       if (side === "player") hooks.onBanner(`主城升级 · ${lvInfo.name}`, `收税 ${lvInfo.tax}/回合 · 金钱上限 ${lvInfo.cap}`);
     }
+    const addedMinfu = addMinfuSupply(side);
+    if (addedMinfu > 0) addLog(`主城扩建后新增 ${addedMinfu} 张民夫卡（当前 ${getMinfuSupply(side)} 张上限）。`, "good");
     hooks.onRender();
     return true;
   }
@@ -2896,6 +3002,19 @@ const Game = (() => {
     return u;
   }
 
+  function setUnitStance(side, r, c, stance) {
+    if (!battle || battle.busy || battle.phase !== side) return false;
+    if (stance !== "attack" && stance !== "defend") return false;
+    const u = battle.board[r][c].unit;
+    if (!u || u.side !== side || u.isDecoy || u.stance === stance) return false;
+    u.stance = stance;
+    if (stance === "attack" && u.ready && battle.turn > 0) u.ready = false;
+    addLog(`${side === "player" ? "我方" : "敌方"}【${u.name}】切换为${stance === "attack" ? "出击" : "驻守"}姿态。`, side === "player" ? "good" : "");
+    hooks.onFloat(r, c, stance === "attack" ? "⚔️ 出击" : "🛡️ 驻守", stance === "attack" ? "#ffd86b" : "#9ed7ff");
+    hooks.onRender();
+    return true;
+  }
+
   function promoteSingleUnit(u, r, c, extraBuffIfMax = false) {
     const side = u.side;
     const fac = battle.sides[side].faction;
@@ -2961,8 +3080,8 @@ const Game = (() => {
         hooks.onFloat(heroEntry.r, heroEntry.c, "★★ 仁德新野!", "#ffe373");
       }
       SFX.levelUp();
-      addLog(`🌟 【刘备】民心达成，升至 2 星「仁德新野·刘备」(6/16)！新民夫登场额外 +1/+2！`, "hero");
-      hooks.onBanner("★★ 刘备升星 · 仁德新野", "面板升至 6/16 · 打出民夫额外 +1/+2");
+      addLog(`🌟 【刘备】民心达成，升至 2 星「仁德新野·刘备」(6/16)！新民夫登场额外 +1/+1！`, "hero");
+      hooks.onBanner("★★ 刘备升星 · 仁德新野", "面板升至 6/16 · 打出民夫额外 +1/+1");
       if (findDeputyOnBoard(side, "fazheng")) destroyRandomEnemyFrontline(side);
     }
     if (ht.star === 2 && ht.progress >= need3) {
@@ -2973,8 +3092,8 @@ const Game = (() => {
         hooks.onFloat(heroEntry.r, heroEntry.c, "★★★ 荆州称霸!", "#ffd24d");
       }
       SFX.levelUp();
-      addLog(`👑 【刘备】升至终结 3 星「荆州称霸·刘备」(9/24)！打出民夫将铺满所有空营帐并全员 +2/+3 突击！`, "hero");
-      hooks.onBanner("★★★ 终结形态 · 荆州称霸", "9/24 终结女皇 · 打出民夫铺满全5道并获 +2/+3 突击！");
+      addLog(`👑 【刘备】升至终结 3 星「荆州称霸·刘备」(9/24)！每张民夫额外召唤 1 名 +1/+1 突击义兵！`, "hero");
+      hooks.onBanner("★★★ 终结形态 · 荆州称霸", "9/24 · 每张民夫额外召唤 1 名 +1/+1 突击义兵");
       if (findDeputyOnBoard(side, "fazheng")) destroyRandomEnemyFrontline(side);
     }
   }
@@ -3188,8 +3307,8 @@ const Game = (() => {
         battle.sides.player.drawPile.push(cardCopy);
         addLog(`廖化【百战先锋】阵亡洗回牌库顶，下次仅需 5 金！`, "hero");
       } else {
-        if (u.sourceCard && deadSide === "player") {
-          battle.sides.player.discardPile.push(u.sourceCard);
+        if (u.sourceCard) {
+          battle.sides[deadSide].discardPile.push(u.sourceCard);
         }
         if (u.kind === "troop" || u.kind === "deputy") {
           battle.sides[deadSide].graveyard.push({ kind: u.kind, refId: u.refId, name: u.name });
@@ -3243,7 +3362,7 @@ const Game = (() => {
       if (attacker && attacker.refId === "lejin") {
         attacker.hp = Math.min(attacker.maxHp, attacker.hp + 4);
         if (findHeroOnBoard(killerSide, "caocao")) {
-          advanceCaoCaoTask(killerSide, "suppress_terr", `bldg_${r}_${c}`);
+          advanceCaoCaoTask(killerSide, "suppress_terr", territoryCellKey(r, c));
         }
       }
     }
@@ -3345,8 +3464,8 @@ const Game = (() => {
 
       const lb = findHeroOnBoard(side, "liubei");
       const lbStar = lb ? lb.u.star : 0;
-      const bonusAtk = lbStar >= 3 ? 2 : (lbStar >= 2 ? 1 : 0);
-      const bonusHp = lbStar >= 3 ? 3 : (lbStar >= 2 ? 2 : 0);
+      const bonusAtk = lbStar >= 2 ? 1 : 0;
+      const bonusHp = lbStar >= 2 ? 1 : 0;
       const rush = lbStar >= 3;
 
       spawnUnit(side, r, c, { kind: "troop", refId: ref, stance, bonusAtk, bonusHp, rush, sourceCard: card });
@@ -3358,13 +3477,12 @@ const Game = (() => {
         st.minfuDiscountNext = 1;
         advanceLiuBeiTask(side, 1);
         if (lbStar >= 3) {
-          for (let col = 0; col < COLS; col++) {
-            if (!battle.board[r][col].unit) {
-              spawnUnit(side, r, col, { kind: "troop", refId: ref, stance: "attack", bonusAtk: 2, bonusHp: 3, rush: true });
-              hooks.onFloat(r, col, "昭烈义兵!", "#ffd86b");
-            }
+          const extraCol = [...Array(COLS).keys()].find(col => !battle.board[r][col].unit);
+          if (extraCol !== undefined) {
+            spawnUnit(side, r, extraCol, { kind: "troop", refId: ref, stance: "attack", bonusAtk: 1, bonusHp: 1, rush: true });
+            hooks.onFloat(r, extraCol, "昭烈义兵!", "#ffd86b");
           }
-          addLog(`👑 刘备 3 星【汉室昭烈】触发！全 5 道空营帐招满【${TROOPS[ref].name}】并获 +2/+3 突击！`, "hero");
+          addLog(`👑 刘备 3 星【汉室昭烈】触发！额外召唤 1 名【${TROOPS[ref].name}】义兵并获得 +1/+1 突击。`, "hero");
         }
       }
     } else if (card.kind === "hero") {
@@ -3373,12 +3491,9 @@ const Game = (() => {
       addLog(`🌟 英雄【${HEROES[card.refId].titles[u.star]}】驾临沙场（道${c + 1}）！`, "hero");
       hooks.onBanner(`英雄登场 · ${HEROES[card.refId].titles[u.star]}`, HEROES[card.refId].desc.slice(0, 42) + "…");
       const hDef = HEROES[card.refId];
-      const ht = st.heroTask[card.refId];
-      if (hDef.derivativeCard && ht && !ht.derivativeAdded) {
-        ht.derivativeAdded = true;
-        st.drawPile.push(makeCardInstance("tactic", hDef.derivativeCard));
+      if (hDef.derivativeCard) {
+        addHeroDerivativeCard(side, card.refId, false);
         st.drawPile = shuffle(st.drawPile);
-        addLog(`📜 专属衍生卡《${TACTICS[hDef.derivativeCard].name}》已洗入牌库！`, "hero");
       }
     } else if (card.kind === "deputy") {
       spawnUnit(side, r, c, { kind: "deputy", refId: card.refId, stance, sourceCard: card });
@@ -3741,18 +3856,18 @@ const Game = (() => {
   }
 
   // Hero Active Skill
-  function useHeroSkill(targetR, targetC) {
-    if (battle.busy || battle.phase !== "player") return false;
-    const st = battle.sides.player;
+  function useHeroSkillForSide(side, targetR, targetC) {
+    if (battle.busy || battle.phase !== side) return false;
+    const st = battle.sides[side];
     if (st.heroSkillUsedThisTurn) return false;
-    const heroEntry = findHeroOnBoard("player");
+    const heroEntry = findHeroOnBoard(side);
     if (!heroEntry) return false;
     const h = heroEntry.u;
 
     if (h.refId === "liubei") {
       if (st.fate < 1) return false;
       const target = battle.board[targetR][targetC].unit;
-      if (!target || target.side !== "player") return false;
+      if (!target || target.side !== side) return false;
       st.fate -= 1;
       st.heroSkillUsedThisTurn = true;
       SFX.levelUp();
@@ -3764,11 +3879,11 @@ const Game = (() => {
         addLog(`🌟 刘备发动【仁德提拔+】回4血并提拔 ${target.name}${target.sworn ? "（结义全员同步！）" : ""}！`, "hero");
       } else {
         healAndPromoteWithSworn(target, targetR, targetC, 4, true, true);
-        allUnits("player").forEach(({ u, r, c }) => {
-          u.atk += 2;
-          hooks.onFloat(r, c, "北伐 +2攻!", "#ffd86b");
+        allUnits(side).forEach(({ u, r, c }) => {
+          u.tempAtk = (u.tempAtk || 0) + 1;
+          hooks.onFloat(r, c, "北伐 +1攻!", "#ffd86b");
         });
-        addLog(`👑 刘备 3 星发动【携民北伐】！全军永久 +2 攻并提拔！`, "hero");
+        addLog(`👑 刘备 3 星发动【携民北伐】！全军本回合 +1 攻并提拔！`, "hero");
       }
       hooks.onRender();
       return true;
@@ -3778,12 +3893,12 @@ const Game = (() => {
       if (h.star === 1) {
         if (st.fate < 1) return false;
         const target = battle.board[targetR][targetC].unit;
-        if (!target || target.side !== "enemy") return false;
-        const allowDep = hasRelic("player", "seven_star") && target.kind === "deputy";
+        if (!target || target.side !== otherSide(side)) return false;
+        const allowDep = hasRelic(side, "seven_star") && target.kind === "deputy";
         if (target.kind !== "hero" && !allowDep) return false;
         st.fate -= 1;
         st.heroSkillUsedThisTurn = true;
-        const dmg = hasRelic("player", "seven_star") ? 8 : 6;
+        const dmg = hasRelic(side, "seven_star") ? 8 : 6;
         SFX.hit();
         dealDamageToUnit(targetR, targetC, dmg, { attacker: h });
         addLog(`🗡️ 曹操发动【献刀】刺杀 ${target.name} 造成 ${dmg} 点伤害！`, "hero");
@@ -3794,25 +3909,26 @@ const Game = (() => {
         const cost = h.star >= 3 ? 0 : 1;
         if (st.fate < cost) return false;
         const b = battle.board[targetR][targetC].bldg;
-        if (!b || b.side !== "enemy") return false;
+        if (!b || b.side !== otherSide(side)) return false;
         const dist = Math.abs(targetR - heroEntry.r) + Math.abs(targetC - heroEntry.c);
         if (dist > 1) return false;
         st.fate -= cost;
         st.heroSkillUsedThisTurn = true;
         battle.board[targetR][targetC].bldg = null;
-        addGold("player", b.cost, `曹操屠城【${b.name}】`);
-        if (hasRelic("player", "seven_star")) addFate("player", 1);
-        if (findDeputyOnBoard("player", "manchong")) {
-          addFate("player", 1);
+        addGold(side, b.cost, `曹操屠城【${b.name}】`);
+        if (hasRelic(side, "seven_star")) addFate(side, 1);
+        if (findDeputyOnBoard(side, "manchong")) {
+          addFate(side, 1);
           addLog("满宠羁绊：曹操屠城额外回复 +1 天命！", "hero");
         }
-        const yj = findDeputyOnBoard("player", "yujin");
-        if (yj && !battle.board[7][yj.c].bldg) {
-          placeBuildingRaw("player", 7, yj.c, "tower");
+        const yj = findDeputyOnBoard(side, "yujin");
+        const towerRow = side === "player" ? 7 : 5;
+        if (yj && !battle.board[towerRow][yj.c].bldg) {
+          placeBuildingRaw(side, towerRow, yj.c, "tower");
           addLog("于禁彩蛋：曹操屠城免费在道 " + (yj.c + 1) + " 架设箭塔！", "hero");
         }
-        if (isTerritoryRow("enemy", targetR)) {
-          advanceCaoCaoTask("player", "suppress_terr", `tucheng_${targetR}_${targetC}`);
+        if (isTerritoryRow(otherSide(side), targetR)) {
+          advanceCaoCaoTask(side, "suppress_terr", territoryCellKey(targetR, targetC));
         }
         hooks.onFloat(targetR, targetC, `🔥屠城 +${b.cost}金!`, "#ff9955");
         SFX.fire();
@@ -3821,6 +3937,10 @@ const Game = (() => {
       }
     }
     return false;
+  }
+
+  function useHeroSkill(targetR, targetC) {
+    return useHeroSkillForSide("player", targetR, targetC);
   }
 
   // ===== Step-by-Step Animated Auto Action Phase =====
@@ -3968,7 +4088,7 @@ const Game = (() => {
 
         // Cao Cao stepping into enemy territory counts towards 2-star task!
         if (u.refId === "caocao" && isTerritoryRow(opp, curR)) {
-          advanceCaoCaoTask(side, "suppress_terr", `step_${curR}_${col}`);
+          advanceCaoCaoTask(side, "suppress_terr", territoryCellKey(curR, col));
         }
 
         hooks.onRender();
@@ -4149,17 +4269,19 @@ const Game = (() => {
     const st = battle.sides[side];
     const base = CITY_LEVELS[st.cityLv].tax;
     const farms = allBuildings(side).filter(x => x.b.id === "farm").length;
-    const farmGold = farms * 3;
-    const mizhu = findDeputyOnBoard(side, "mizhu") ? 3 : 0;
-    const manchong = findDeputyOnBoard(side, "manchong") ? 3 : 0;
+    const farmGold = farms * 2;
+    const mizhu = findDeputyOnBoard(side, "mizhu") ? 2 : 0;
+    const manchong = findDeputyOnBoard(side, "manchong") ? 2 : 0;
     const jadePenalty = hasRelic(side, "jade_shard") ? -3 : 0;
     const chengyuPenalty = findDeputyOnBoard(otherSide(side), "chengyu") ? -3 : 0;
     const raw = base + farmGold + mizhu + manchong + jadePenalty + chengyuPenalty;
     let mult = 1, wLabel = "无修正";
-    if (battle.weather === "rain") { mult = battle.weatherDoubledThisTurn ? 1.5 : 1.25; wLabel = battle.weatherDoubledThisTurn ? "雨天翻倍 ×1.5" : "雨天 ×1.25"; }
+    if (battle.weather === "rain") { mult = battle.weatherDoubledThisTurn ? 1.4 : 1.2; wLabel = battle.weatherDoubledThisTurn ? "雨天强化 ×1.4" : "雨天 ×1.2"; }
     if (battle.weather === "snow") { mult = 0.75; wLabel = "雪天 ×0.75"; }
     const total = Math.max(3, Math.floor(raw * mult));
-    return { base, farms, farmGold, deputyGold: mizhu + manchong, jadePenalty, chengyuPenalty, raw, mult, wLabel, total, cap: getGoldCap(side) };
+    const cap = getGoldCap(side);
+    const current = st.gold;
+    return { base, farms, farmGold, deputyGold: mizhu + manchong, jadePenalty, chengyuPenalty, raw, mult, wLabel, total, actual: Math.max(0, Math.min(total, cap - current)), overflow: Math.max(0, current + total - cap), cap, current };
   }
 
   function getFateBreakdown(side) {
@@ -4185,10 +4307,10 @@ const Game = (() => {
     startTurn, endPlayerTurn, switchWeather, changeWeatherByFate,
     hasRelic, isTerritoryRow, isTerritoryUnlocked, isFrontlineRow, isHighland, isRiverCell, isIced,
     campRow, dirOf, allUnits, allBuildings, findHeroOnBoard, findDeputyOnBoard, hasBuilding,
-    getGoldCap, getHandLimit, getEffectiveCardCost, getCityUpgradeCost, getIncomeBreakdown, getFateBreakdown,
-    canBuildAt, buildAt, upgradeCity, placeBuildingRaw,
+    getGoldCap, getHandLimit, getMinfuSupply, getMinfuSupplyStatus, getEffectiveCardCost, getCityUpgradeCost, getIncomeBreakdown, getFateBreakdown,
+    canBuildAt, buildAt, getDemolishRefund, demolishAt, upgradeCity, placeBuildingRaw,
     grantTrainCardForBarracks, getBarracksUpgradeInfo, upgradeBarracksAt, canTrainTarget, playTrainCard,
-    spawnUnit, playUnitCard, castTactic, useHeroSkill, discardHandIndex,
+    spawnUnit, setUnitStance, takeMinfuCard, addHeroDerivativeCard, advanceLiuBeiTask, playUnitCard, castTactic, useHeroSkill, useHeroSkillForSide, discardHandIndex,
     dealDamageToUnit, dealDamageToBuilding, dealDamageToCity, setSurface,
     addGold, addFate, addLog, drawCards, computeVisibility, sleep, triggerEnemyCardShowcase
   };
@@ -4267,7 +4389,9 @@ const AI = (() => {
             desc: hDef.desc,
             fxType: "hero", targetR: 3, targetC: col
           });
-          Game.spawnUnit("enemy", 3, col, { kind: "hero", refId: heroId, stance, rush });
+          const heroCard = makeCardInstance("hero", heroId);
+          Game.spawnUnit("enemy", 3, col, { kind: "hero", refId: heroId, stance, rush, sourceCard: heroCard });
+          Game.addHeroDerivativeCard("enemy", heroId, true);
           Game.addLog(`🔥 敌方主将【${hDef.titles[1]}】登场（道${col + 1}）！`, "bad");
           await Game.sleep(200);
         }
@@ -4284,6 +4408,11 @@ const AI = (() => {
       const tr = TROOPS[troopId];
       const cost = tr.tier >= 2 ? 8 : 5;
       if (est.gold < cost) break;
+      const minfuCard = Game.takeMinfuCard("enemy");
+      if (!minfuCard) {
+        Game.addLog(`敌方民夫卡已用尽（${Game.getMinfuSupply("enemy")} 张供应），本回合停止继续出兵。`, "");
+        break;
+      }
       est.gold -= cost;
       const stance = (troopId === "archer" || troopId === "liannu") && Math.random() < 0.3 ? "defend" : "attack";
       if (tr.tier >= 2) {
@@ -4297,16 +4426,81 @@ const AI = (() => {
           fxType: "elite", targetR: 3, targetC: col
         });
       }
-      Game.spawnUnit("enemy", 3, col, { kind: "troop", refId: troopId, stance, ready: true });
+      const lb = Game.findHeroOnBoard("enemy", "liubei");
+      const lbStar = lb ? lb.u.star : 0;
+      const bonus = lbStar >= 2 ? 1 : 0;
+      const spawned = Game.spawnUnit("enemy", 3, col, {
+        kind: "troop", refId: troopId, stance, ready: true, sourceCard: minfuCard,
+        bonusAtk: bonus, bonusHp: bonus, rush: lbStar >= 3
+      });
+      if (!spawned) {
+        est.gold += cost;
+        est.discardPile.push(minfuCard);
+        Game.addLog(`敌方部署【${tr.name}】失败，民夫卡与 ${cost} 金已返还。`, "");
+        continue;
+      }
+      if (lb) {
+        Game.advanceLiuBeiTask("enemy", 1);
+        if (lbStar >= 3) {
+          const extraCol = pickBestSpawnCol(b, threats);
+          if (extraCol !== null) {
+            const extra = Game.spawnUnit("enemy", 3, extraCol, {
+              kind: "troop", refId: troopId, stance: "attack", ready: true,
+              bonusAtk: 1, bonusHp: 1, rush: true
+            });
+            if (extra) Game.addLog(`👑 敌方刘备 3 星额外召唤【${tr.name}】义兵（道${extraCol + 1}）。`, "bad");
+          }
+        }
+      }
       Game.addLog(`敌方部署【${tr.name}】（道${col + 1}）`, "");
       await Game.sleep(150);
     }
+
+    await runEnemyHeroActions(b);
 
     // 5. High-Tier Enemy Tactic with Full Fly-In / Element VFX / Fly-Out Showcase!
     const playerUnits = Game.allUnits("player");
     if (b.turn >= 2 && est.fate >= 2 && (b.turn === 2 || b.turn % 2 === 0) && playerUnits.length >= 1) {
       est.fate -= 2;
       await castEnemySignatureTactic(b, style, playerUnits);
+    }
+  }
+
+  async function runEnemyHeroActions(b) {
+    const heroEntry = Game.findHeroOnBoard("enemy");
+    if (!heroEntry) return;
+    const hero = heroEntry.u;
+    let target = null;
+
+    if (hero.refId === "liubei") {
+      const friendly = Game.allUnits("enemy")
+        .filter(x => x.u.id !== hero.id && (x.u.kind === "troop" || x.u.kind === "deputy"))
+        .sort((a, b2) => (a.u.tier || 0) - (b2.u.tier || 0));
+      target = friendly[0] || null;
+    } else if (hero.refId === "caocao") {
+      if (hero.star === 1) {
+        target = Game.allUnits("player").find(x => x.u.kind === "hero") || null;
+      } else {
+        target = Game.allBuildings("player")
+          .filter(x => Math.abs(x.r - heroEntry.r) + Math.abs(x.c - heroEntry.c) <= 1)
+          .sort((a, b2) => (a.b.cost || 0) - (b2.b.cost || 0))[0] || null;
+      }
+    }
+
+    if (target && Game.useHeroSkillForSide("enemy", target.r, target.c)) {
+      await Game.sleep(180);
+    }
+
+    const derivativeIdx = b.sides.enemy.hand.findIndex(card => card.kind === "tactic" &&
+      HEROES[hero.refId] && card.refId === HEROES[hero.refId].derivativeCard);
+    if (derivativeIdx >= 0) {
+      const card = b.sides.enemy.hand[derivativeIdx];
+      const tactic = TACTICS[card.refId];
+      const cost = Game.getEffectiveCardCost("enemy", card);
+      if (tactic && b.sides.enemy.gold >= cost) {
+        await Game.castTactic("enemy", derivativeIdx, {});
+        Game.addLog(`📜 敌方英雄使用衍生卡《${tactic.name}》！`, "bad");
+      }
     }
   }
 
@@ -4812,7 +5006,8 @@ const UI = (() => {
     // Resources
     $("res-gold").textContent = `${pst.gold}/${Game.getGoldCap("player")}`;
     $("res-fate").textContent = `${pst.fate}/10`;
-    $("res-piles").textContent = `牌库${pst.drawPile.length} · 手牌${pst.hand.length}/${Game.getHandLimit("player")}`;
+    const minfuSupply = Game.getMinfuSupplyStatus("player");
+    $("res-piles").textContent = `牌库${pst.drawPile.length} · 手牌${pst.hand.length}/${Game.getHandLimit("player")} · 民夫卡${minfuSupply.current}/${minfuSupply.cap}`;
 
     // Stance & Action Plaques
     $("stance-attack").classList.toggle("active", deployStance === "attack");
@@ -4967,10 +5162,11 @@ const UI = (() => {
         if (actionMode && actionMode.type === "buildMode") {
           const isTerrSpot = Game.isTerritoryRow("player", r) && Game.isTerritoryUnlocked("player", r) && !cell.bldg;
           const isFrontSpot = Game.isFrontlineRow("player", r) && !cell.bldg && (!cell.unit || cell.unit.side === "player");
-          const isBarTech = cell.bldg && cell.bldg.side === "player" && cell.bldg.isBarracks && cell.bldg.level < 2;
+           const isBarTech = cell.bldg && cell.bldg.side === "player" && cell.bldg.isBarracks && cell.bldg.level < 2;
           if (isTerrSpot) { cls += " build-terr"; buildTagHtml = `<span class="build-tag">内政</span>`; }
           else if (isFrontSpot) { cls += " build-front"; buildTagHtml = `<span class="build-tag front">工事</span>`; }
-          else if (isBarTech) { cls += " build-tech"; buildTagHtml = `<span class="build-tag tech">升2级</span>`; }
+           else if (isBarTech) { cls += " build-tech"; buildTagHtml = `<span class="build-tag tech">升2级</span>`; }
+           else if (cell.bldg && cell.bldg.side === "player") { cls += " build-tech"; buildTagHtml = `<span class="build-tag tech">管理</span>`; }
           if (actionMode.pickedCell && actionMode.pickedCell.r === r && actionMode.pickedCell.c === c) cls += " build-picked";
         } else {
           if (isCellValidTarget(r, c)) cls += " target-valid";
@@ -5023,6 +5219,19 @@ const UI = (() => {
                 <div class="unit-nametag">${u.name}</div>
               </div>
             `;
+            if (cell.unit.side === "player") {
+              const stanceBtn = document.createElement("button");
+              stanceBtn.className = "unit-stance-btn";
+              stanceBtn.type = "button";
+              stanceBtn.textContent = cell.unit.stance === "defend" ? "⚔" : "🛡";
+              stanceBtn.title = cell.unit.stance === "defend" ? "切换为出击" : "切换为驻守";
+              stanceBtn.onclick = event => {
+                event.stopPropagation();
+                const next = cell.unit.stance === "defend" ? "attack" : "defend";
+                if (Game.setUnitStance("player", r, c, next)) renderBattle();
+              };
+              div.appendChild(stanceBtn);
+            }
           }
         }
 
@@ -5144,6 +5353,18 @@ const UI = (() => {
 
     if (actionMode.type === "buildMode") {
       const cell = b.board[r][c];
+      if (cell.bldg && cell.bldg.side === "player") {
+        if (cell.unit) {
+          showToast("建筑上有单位，请先让单位离开后再拆除");
+          return;
+        }
+        actionMode.pickedCell = { r, c };
+        renderBattle();
+        const cellEl = $("board-grid").querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+        if (cell.bldg.isBarracks && cell.bldg.level < 2) openBarracksUpgradeBubble(r, c, cellEl ? cellEl.getBoundingClientRect() : null);
+        else openBuildingManageBubble(r, c, cellEl ? cellEl.getBoundingClientRect() : null);
+        return;
+      }
       if (cell.bldg && cell.bldg.side === "player" && cell.bldg.isBarracks) {
         if (cell.bldg.level >= 2) {
           showToast(`【${cell.bldg.name}】已是满级 2 级专精兵营（每回合自动提供训练卡）`);
@@ -5175,10 +5396,13 @@ const UI = (() => {
     }
 
     if (actionMode.type === "heroSkill") {
-      Game.useHeroSkill(r, c);
-      actionMode = null;
-      hidePreview(true);
-      renderBattle();
+      if (Game.useHeroSkill(r, c)) {
+        actionMode = null;
+        hidePreview(true);
+        renderBattle();
+      } else {
+        showToast("技能目标不合法：曹操屠城只能选相邻敌方建筑，刘备只能选己方单位");
+      }
       return;
     }
 
@@ -5365,16 +5589,45 @@ const UI = (() => {
     positionBubbleNear(anchorRect);
   }
 
+  function openBuildingManageBubble(r, c, anchorRect) {
+    const b = Game.getBattle();
+    const bl = b.board[r][c].bldg;
+    if (!bl || bl.side !== "player") return;
+    const refund = Game.getDemolishRefund("player", r, c);
+    $("bb-title").textContent = `🏗️ 建筑管理 · 道 ${c + 1}`;
+    $("bb-list").innerHTML = `
+      <button class="bb-item" id="bb-demolish">
+        <div class="bb-item-top"><span>🪓 拆除【${bl.name}】</span><span class="bb-item-cost">回收 ${refund} 金</span></div>
+        <div class="bb-item-sub">每回合最多拆除 1 座；建筑格必须没有己方单位。</div>
+      </button>
+    `;
+    $("bb-demolish").onclick = () => {
+      if (Game.demolishAt("player", r, c)) {
+        $("build-bubble").classList.remove("open");
+        actionMode = { type: "buildMode", pickedCell: null };
+        renderBattle();
+      } else {
+        showToast("当前不能拆除：本回合已拆过，或建筑格仍有单位");
+      }
+    };
+    positionBubbleNear(anchorRect);
+  }
+
   function openBarracksUpgradeBubble(r, c, anchorRect) {
     const info = Game.getBarracksUpgradeInfo("player", r, c);
     if (!info) return;
     const tr = info.t2Troop;
     $("bb-title").textContent = `⛺ 升级专精兵营 · 道 ${c + 1}`;
     const listEl = $("bb-list");
+    const refund = Game.getDemolishRefund("player", r, c);
     listEl.innerHTML = `
       <button class="bb-item" id="bb-up-bar" ${info.can ? "" : "disabled"}>
         <div class="bb-item-top"><span>⭐ 升2级【${info.t2Name}】</span><span class="bb-item-cost">${info.cost} 金</span></div>
         <div class="bb-item-sub">${info.needCity ? "🔒 需先升级 2 级郡城" : `训练卡升级为【${tr.name}】(${tr.atk}/${tr.hp}) · ${tr.desc}`}</div>
+      </button>
+      <button class="bb-item" id="bb-demolish">
+        <div class="bb-item-top"><span>🪓 拆除【${info.b.name}】</span><span class="bb-item-cost">回收 ${refund} 金</span></div>
+        <div class="bb-item-sub">每回合最多拆除 1 座；建筑格必须没有己方单位。</div>
       </button>
     `;
     $("bb-up-bar").onclick = () => {
@@ -5382,6 +5635,15 @@ const UI = (() => {
         $("build-bubble").classList.remove("open");
         actionMode = { type: "buildMode", pickedCell: null };
         renderBattle();
+      }
+    };
+    $("bb-demolish").onclick = () => {
+      if (Game.demolishAt("player", r, c)) {
+        $("build-bubble").classList.remove("open");
+        actionMode = { type: "buildMode", pickedCell: null };
+        renderBattle();
+      } else {
+        showToast("当前不能拆除：本回合已拆过，或建筑格仍有单位");
       }
     };
     positionBubbleNear(anchorRect);
@@ -5617,8 +5879,8 @@ const UI = (() => {
       <div style="font-size:13px;line-height:1.7;color:#ece0c9">
         <p><strong>1. 出牌部署：</strong>点击底部手牌 → 点击棋盘金色营帐格部署；点击 <strong>❖ 建设 ❖</strong> 可升级主城、造屯田/观星坛/兵营/拒鹿/箭塔；点击 <strong>❖ 进攻 ❖</strong> 全军自动推进交战！</p>
         <p><strong>2. 5×13 沙盘：</strong>单位沿道推进，击穿营帐后可踏入敌方领土拆建筑并攻破主城；高地减伤 -1；河流默认停步。</p>
-        <p><strong>3. 英雄 1→3★：</strong>刘备靠民夫攒【民心】3→2★ / 7→3★（铺满 5 道突击）；曹操靠 1★【献刀】伤敌英雄 → 2★【屠城】压制敌领土 → 3★【迁都洛阳】翻倍回满血并开 4 级帝都！</p>
-        <p><strong>4. 公开天气：</strong>晴（远程+1、解禁渡河）/ 雨（金钱+25%、灭火）/ 雪（金钱-25%、远程冷却+1）/ 雾（战争迷雾），点击顶部天气胶囊可花 3 天命改天。</p>
+        <p><strong>3. 英雄 1→3★：</strong>刘备靠民夫攒【民心】3→2★ / 7→3★（3★每张民夫额外召唤 1 名+1/+1突击义兵）；曹操靠 1★【献刀】伤敌英雄 → 2★【屠城】压制敌领土 → 3★【迁都洛阳】翻倍回满血并开 4 级帝都！</p>
+        <p><strong>4. 公开天气：</strong>晴（远程+1、解禁渡河）/ 雨（金钱+20%、灭火）/ 雪（金钱-25%、远程冷却+1）/ 雾（战争迷雾），点击顶部天气胶囊可花 3 天命改天。</p>
       </div>
     `);
   }
@@ -5681,7 +5943,7 @@ const UI = (() => {
       g.deputyGold > 0 ? `偏将生财：+${g.deputyGold} 金` : null,
       g.jadePenalty < 0 ? `玉玺残片代价：${g.jadePenalty} 金` : null,
       g.chengyuPenalty < 0 ? `敌方程昱断粮：${g.chengyuPenalty} 金` : null,
-      `天气修正（${g.wLabel}）→ 下回合预计收税：+${g.total} 金`
+      `天气修正（${g.wLabel}）→ 毛收益 +${g.total} 金，按当前上限实际到账 +${g.actual} 金${g.overflow > 0 ? `（溢出 ${g.overflow}）` : ""}`
     ].filter(Boolean).join("\n");
     return {
       icon: "💰",
