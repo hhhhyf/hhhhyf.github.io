@@ -2,832 +2,828 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>cardv1 · 烛光沙盘 · 三国策略卡牌 Demo</title>
   <style>:root {
-  --bg-desk: #0f0a07;
-  --bg-panel: rgba(24, 17, 13, 0.88);
-  --border-gold: #9a743c;
-  --border-bright: #e8c578;
-  --text-main: #f6ead4;
-  --text-dim: #cbb899;
-  --text-muted: #937f63;
-  --gold: #f5ca5c;
-  --fate: #c39bff;
-  --crimson: #d94b3d;
-  --jade: #3eb489;
-  --tilt: 21deg;
+  --lacquer-dark: #160f0b;
+  --lacquer-panel: rgba(25, 17, 12, 0.94);
+  --jade-top: #265947;
+  --jade-bot: #133126;
+  --crimson-top: #8f281f;
+  --crimson-bot: #4b110c;
+  --gold-line: #c89f54;
+  --gold-bright: #f5d88b;
+  --gold-text: #f7df9d;
+  --fate-color: #cda6ff;
+  --ink-light: #f6ead4;
+  --ink-dim: #cab697;
+  --serif: "KaiTi", "STKaiti", "Songti SC", "SimSun", Georgia, serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --tilt: 18deg;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
-  margin: 0; padding: 0; height: 100%; width: 100%;
+  margin: 0; padding: 0; width: 100%; height: 100%;
   background:
-    radial-gradient(ellipse at 50% 35%, rgba(160, 92, 34, 0.16), transparent 62%),
-    radial-gradient(ellipse at 15% 50%, rgba(180, 95, 25, 0.1), transparent 48%),
-    radial-gradient(ellipse at 85% 50%, rgba(140, 55, 32, 0.1), transparent 48%),
-    #0c0806;
-  color: var(--text-main);
-  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    radial-gradient(ellipse at 50% 35%, rgba(168, 96, 36, 0.18), transparent 60%),
+    #0b0705;
+  color: var(--ink-light);
+  font-family: var(--sans);
   overflow: hidden;
   user-select: none;
 }
 
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: rgba(0,0,0,0.22); }
-::-webkit-scrollbar-thumb { background: rgba(196,152,82,0.48); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: rgba(200,159,84,0.48); border-radius: 3px; }
 
-/* ===== Screen Shell ===== */
 .screen { position: fixed; inset: 0; display: none; flex-direction: column; overflow: hidden; }
 .screen.active { display: flex; }
 
-/* ===== Buttons ===== */
+/* ===== Imperial Antique Buttons ===== */
 .btn {
-  border: 1px solid var(--border-gold);
-  background: linear-gradient(180deg, #3a2a1e, #221710);
-  color: var(--text-main); border-radius: 8px;
-  padding: 7px 14px; font-size: 12.5px; font-weight: 600;
-  cursor: pointer; transition: all 0.14s ease; display: inline-flex; align-items: center; gap: 5px;
+  border: 1.5px solid var(--gold-line);
+  background: linear-gradient(180deg, #372518, #1d130c);
+  color: var(--ink-light); border-radius: 8px;
+  padding: 7px 14px; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: transform 0.13s, filter 0.13s, border-color 0.13s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  white-space: nowrap;
 }
-.btn:hover:not(:disabled) { border-color: var(--border-bright); filter: brightness(1.14); transform: translateY(-1px); }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn:hover:not(:disabled) { border-color: var(--gold-bright); filter: brightness(1.14); transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
 .btn-primary {
-  background: linear-gradient(180deg, #cb963c, #8a5b1a);
-  border-color: #f7da8e; color: #1b1106; font-weight: 800;
-  box-shadow: 0 4px 18px rgba(203,150,60,0.38);
+  background: linear-gradient(180deg, #cfa049, #87591a);
+  border-color: #fae09b; color: #1a1005; font-weight: 800;
+  box-shadow: 0 4px 16px rgba(207,160,73,0.36);
 }
 .btn-jade {
-  background: linear-gradient(180deg, #2d7d60, #194d3a);
-  border-color: #82e8c1; color: #effff8; font-weight: 700;
+  background: linear-gradient(180deg, var(--jade-top), var(--jade-bot));
+  border-color: #96e9c8; color: #effef7;
 }
 .btn-crimson {
-  background: linear-gradient(180deg, #ba3a2e, #791d16);
-  border-color: #f39386; color: #fff4ee; font-weight: 700;
+  background: linear-gradient(180deg, var(--crimson-top), var(--crimson-bot));
+  border-color: #f39a8c; color: #fff3ee;
 }
-.btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 6px; }
-.btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 5px; }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
 
-/* ===== 1. Title / Faction Screen (Candlelight Room Backdrop) ===== */
+/* ===== 1. Title Screen ===== */
 #screen-title {
-  align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
+  align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
   background:
-    linear-gradient(180deg, rgba(12,8,6,0.68), rgba(12,8,6,0.88)),
-    url("assets/room-bg.jpg") center 22% / cover no-repeat;
+    linear-gradient(180deg, rgba(12,8,5,0.62), rgba(12,8,5,0.88)),
+    url("assets/room-bg.jpg") center 20% / cover no-repeat;
 }
 .title-card {
-  max-width: 960px; width: 100%;
-  background: linear-gradient(160deg, rgba(30,21,15,0.92), rgba(16,11,8,0.96));
+  max-width: 880px; width: 100%;
+  background: linear-gradient(165deg, rgba(31,21,14,0.93), rgba(16,11,8,0.96));
   backdrop-filter: blur(8px);
-  border: 1.5px solid var(--border-bright);
-  border-radius: 16px;
-  box-shadow: 0 28px 90px rgba(0,0,0,0.82), inset 0 0 42px rgba(245,202,92,0.08);
-  padding: 26px 30px;
+  border: 1.5px solid var(--gold-bright);
+  border-radius: 16px; padding: 24px 26px;
+  box-shadow: 0 26px 80px rgba(0,0,0,0.84), inset 0 0 38px rgba(245,216,139,0.08);
 }
 .title-header { text-align: center; margin-bottom: 18px; }
 .title-badge {
-  display: inline-block; padding: 3px 13px; border-radius: 99px;
-  border: 1px solid rgba(232,197,120,0.55); background: rgba(232,197,120,0.12);
-  color: var(--gold); font-size: 11.5px; letter-spacing: 2px; margin-bottom: 8px;
+  display: inline-block; padding: 3px 14px; border-radius: 99px;
+  border: 1px solid rgba(245,216,139,0.5); background: rgba(245,216,139,0.1);
+  color: var(--gold-text); font-size: 11.5px; letter-spacing: 2px; margin-bottom: 8px;
 }
 .title-header h1 {
-  margin: 0; font-size: 32px; letter-spacing: 3px;
-  background: linear-gradient(180deg, #fff5d6, #d9a44b);
+  margin: 0; font-family: var(--serif); font-size: 32px; letter-spacing: 4px;
+  background: linear-gradient(180deg, #fff6db, #d49f46);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
-.title-header p { margin: 8px 0 0; color: var(--text-dim); font-size: 13px; }
+.title-header p { margin: 8px 0 0; color: var(--ink-dim); font-size: 13px; }
 
-.faction-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+.faction-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
 .faction-box {
-  border-radius: 12px; padding: 16px 18px;
-  border: 1.5px solid rgba(154,116,60,0.5);
-  background: rgba(20,14,11,0.82); cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  border-radius: 12px; padding: 15px 16px;
+  border: 1.5px solid rgba(200,159,84,0.45);
+  background: rgba(19,13,9,0.84); cursor: pointer; transition: all 0.15s ease;
 }
-.faction-box:hover { transform: translateY(-3px); border-color: var(--border-bright); }
+.faction-box:hover { border-color: var(--gold-bright); transform: translateY(-2px); }
 .faction-box.selected {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 1px var(--gold), 0 12px 32px rgba(245,202,92,0.22);
-  background: linear-gradient(165deg, rgba(48,34,22,0.92), rgba(22,16,12,0.94));
+  border-color: var(--gold-bright);
+  background: linear-gradient(160deg, rgba(50,35,21,0.94), rgba(22,15,10,0.96));
+  box-shadow: 0 0 0 1px var(--gold-bright), 0 10px 28px rgba(245,216,139,0.22);
 }
-.faction-top { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.faction-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .faction-avatar {
-  width: 72px; height: 72px; border-radius: 12px; flex-shrink: 0;
-  border: 2px solid var(--border-bright); overflow: hidden;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.65);
+  width: 68px; height: 68px; border-radius: 12px; flex-shrink: 0;
+  border: 2px solid var(--gold-bright); overflow: hidden; box-shadow: 0 6px 16px rgba(0,0,0,0.65);
 }
 .faction-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
-.faction-name { font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-.tag-shu { background: rgba(61,154,108,0.24); color: #87ecc0; border: 1px solid rgba(61,154,108,0.58); font-size: 11px; padding: 2px 7px; border-radius: 4px; }
-.tag-wei { background: rgba(75,123,213,0.24); color: #a7c8ff; border: 1px solid rgba(75,123,213,0.58); font-size: 11px; padding: 2px 7px; border-radius: 4px; }
-.faction-sub { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
-.faction-desc { font-size: 12.5px; line-height: 1.6; color: #e2d3ba; margin: 8px 0 10px; }
-.faction-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.pill {
-  font-size: 11px; padding: 2.5px 8px; border-radius: 99px;
-  background: rgba(255,255,255,0.06); border: 1px solid rgba(232,197,120,0.26); color: #efdfc0;
-}
+.faction-name { font-family: var(--serif); font-size: 21px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.tag-shu { font-family: var(--sans); background: rgba(48,142,100,0.26); color: #8af0c4; border: 1px solid rgba(100,220,165,0.5); font-size: 11px; padding: 2px 7px; border-radius: 5px; }
+.tag-wei { font-family: var(--sans); background: rgba(65,114,205,0.26); color: #a7caff; border: 1px solid rgba(120,168,245,0.5); font-size: 11px; padding: 2px 7px; border-radius: 5px; }
+.faction-sub { font-size: 12px; color: var(--ink-dim); margin-top: 3px; }
+.faction-desc { font-size: 12.5px; line-height: 1.58; color: #e5d5bc; margin: 6px 0 0; }
+
 .mode-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding-top: 14px; border-top: 1px solid rgba(154,116,60,0.38); flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+  padding-top: 14px; border-top: 1px solid rgba(200,159,84,0.34);
 }
-.mode-opts { display: flex; gap: 10px; flex-wrap: wrap; }
 
-/* ===== 2. Campaign Map Screen ===== */
+/* ===== 2. Parchment Branching Hex Route Map (Matches Reference Image!) ===== */
 #screen-map {
-  align-items: center; justify-content: flex-start; padding: 24px; overflow-y: auto;
-  background:
-    linear-gradient(180deg, rgba(14,10,7,0.78), rgba(10,7,5,0.92)),
-    url("assets/room-bg.jpg") center 20% / cover no-repeat;
+  background: #140e0a;
+  flex-direction: column;
 }
-.map-shell {
-  max-width: 1020px; width: 100%;
-  background: rgba(24,17,13,0.93); backdrop-filter: blur(8px);
-  border: 1.5px solid var(--border-gold); border-radius: 14px; padding: 22px 26px;
-  box-shadow: 0 24px 70px rgba(0,0,0,0.78);
+.map-topbar {
+  height: 48px; flex-shrink: 0; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: linear-gradient(180deg, #271a11, #18100a);
+  border-bottom: 1.5px solid var(--gold-line);
 }
-.map-header {
-  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-  padding-bottom: 14px; border-bottom: 1px solid rgba(154,116,60,0.38); margin-bottom: 18px;
-}
-.map-nodes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
-.map-node {
-  border-radius: 12px; padding: 14px; border: 1.5px solid rgba(154,116,60,0.4);
-  background: rgba(24,18,14,0.88); transition: all 0.16s ease;
-}
-.map-node.available { border-color: var(--gold); cursor: pointer; box-shadow: 0 0 22px rgba(245,202,92,0.22); }
-.map-node.available:hover { transform: translateY(-3px); background: rgba(46,33,22,0.94); }
-.map-node.done { opacity: 0.56; border-color: var(--jade); }
-.map-node.locked { opacity: 0.42; }
-.map-node-tag { font-size: 11px; color: var(--gold); font-weight: 700; margin-bottom: 4px; }
-.map-node-title { font-size: 15.5px; font-weight: 800; margin-bottom: 6px; }
-.map-node-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
-.map-inventory { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.inv-panel {
-  background: rgba(16,12,9,0.78); border: 1px solid rgba(154,116,60,0.34);
-  border-radius: 10px; padding: 12px 14px;
-}
-.inv-panel h3 { margin: 0 0 8px; font-size: 13px; color: var(--gold); }
+.map-title-txt { font-family: var(--serif); font-size: 19px; font-weight: 900; color: var(--gold-text); letter-spacing: 2px; }
 
-/* ===== 3. Candlelight Tabletop Battle Scene ===== */
-#screen-battle { display: none; flex-direction: column; height: 100vh; width: 100vw; position: relative; }
+.parchment-stage {
+  flex: 1; min-height: 0; position: relative;
+  overflow: auto; display: flex; align-items: center; justify-content: center;
+  padding: 18px;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(92,56,24,0.25), rgba(14,9,6,0.96) 75%);
+}
+.parchment-scroll {
+  position: relative;
+  width: min(1040px, 100%);
+  min-width: 780px;
+  aspect-ratio: 16 / 8.8;
+  border-radius: 12px;
+  /* Warm vintage two-page parchment matching reference image */
+  background:
+    linear-gradient(90deg, rgba(112,78,40,0.0) 45%, rgba(92,62,30,0.18) 49.5%, rgba(60,38,18,0.28) 50%, rgba(112,78,40,0.06) 51.5%, rgba(112,78,40,0.0) 56%),
+    radial-gradient(circle at 22% 35%, rgba(255,248,230,0.45), transparent 55%),
+    radial-gradient(circle at 78% 60%, rgba(248,230,196,0.35), transparent 58%),
+    linear-gradient(135deg, #f3dfb9 0%, #ead1a5 48%, #e4c694 100%);
+  border: 3px solid #7d5b33;
+  box-shadow:
+    0 0 0 1.5px #d4b06a,
+    0 24px 70px rgba(0,0,0,0.78),
+    inset 0 0 65px rgba(102,68,32,0.32);
+  overflow: hidden;
+}
+/* Subtle antique ink watermark drawings in background */
+.parchment-bg-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; opacity: 0.14;
+}
+.map-edges-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 2;
+}
+.map-edge {
+  stroke: #7a6042; stroke-width: 2.6; stroke-dasharray: 9 8; stroke-linecap: round; fill: none; opacity: 0.72;
+}
+.map-edge.traveled { stroke: #a83324; stroke-width: 3.4; stroke-dasharray: none; opacity: 0.95; }
+.map-edge.reachable { stroke: #b86c16; stroke-width: 3.2; stroke-dasharray: 8 6; opacity: 1; animation: dashMove 1.2s linear infinite; }
+@keyframes dashMove { to { stroke-dashoffset: -28; } }
+
+/* Hexagonal Nodes matching reference image */
+.hex-node {
+  position: absolute; z-index: 4;
+  transform: translate(-50%, -50%);
+  width: 64px; height: 72px;
+  cursor: default;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.hex-shape {
+  width: 58px; height: 66px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  filter: drop-shadow(0 4px 7px rgba(68,44,20,0.38));
+}
+.hex-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hex-poly { fill: #b89872; stroke: #6e5235; stroke-width: 2.6; transition: fill 0.15s, stroke 0.15s; }
+.hex-icon { position: relative; z-index: 2; width: 28px; height: 28px; fill: #fffaf0; }
+
+.hex-node.reachable { cursor: pointer; z-index: 6; }
+.hex-node.reachable .hex-poly { fill: #b66828; stroke: #fff0b8; stroke-width: 3.4; }
+.hex-node.reachable:hover { transform: translate(-50%, -54%) scale(1.12); }
+.hex-node.reachable::before {
+  content: ""; position: absolute; inset: -6px; border-radius: 50%;
+  border: 2.5px solid rgba(196,102,22,0.75);
+  animation: hexPulse 1.5s ease-out infinite;
+}
+@keyframes hexPulse {
+  0% { transform: scale(0.86); opacity: 0.9; }
+  100% { transform: scale(1.26); opacity: 0; }
+}
+.hex-node.visited .hex-poly { fill: #4a785c; stroke: #274a35; }
+.hex-node.current .hex-poly { fill: #9e2d22; stroke: #ffe488; stroke-width: 3.6; }
+.hex-node.boss .hex-poly { fill: #7c241d; stroke: #3d110d; }
+.hex-node.boss.reachable .hex-poly { fill: #b4281d; stroke: #ffe58f; }
+.hex-node.locked { opacity: 0.62; }
+
+.hex-lbl {
+  margin-top: 2px; padding: 1px 6px; border-radius: 4px;
+  background: rgba(54,35,18,0.82); color: #fdf0d5;
+  font-size: 10.5px; font-weight: 700; white-space: nowrap;
+  pointer-events: none;
+}
+.hex-node.reachable .hex-lbl { background: #8f2d1e; color: #ffefb8; box-shadow: 0 2px 8px rgba(0,0,0,0.45); }
+
+.map-footer-bar {
+  flex-shrink: 0; padding: 8px 16px;
+  background: linear-gradient(180deg, #1b120c, #120c08);
+  border-top: 1px solid rgba(200,159,84,0.4);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  font-size: 12px;
+}
+.map-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--ink-dim); font-size: 11.5px; }
+.relic-chip {
+  font-size: 11px; padding: 2.5px 8px; border-radius: 99px;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(200,159,84,0.5); color: #f6e6c8;
+  cursor: pointer; white-space: nowrap;
+}
+.relic-chip.rare { border-color: #78b3ff; color: #cfe2ff; }
+.relic-chip.legendary { border-color: #f6c24c; color: #ffeba8; background: rgba(246,194,76,0.14); }
+
+/* ===== 3. CLEAN NON-OVERLAPPING CANDLELIGHT TABLETOP BATTLE SCENE ===== */
+#screen-battle { display: none; flex-direction: column; height: 100dvh; width: 100vw; position: relative; }
 #screen-battle.active { display: flex; }
 
+/* Minimal Imperial Top Strip */
 .topbar {
-  height: 40px; flex-shrink: 0; padding: 0 12px;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  background: linear-gradient(180deg, rgba(22,15,11,0.96), rgba(14,10,8,0.88));
-  border-bottom: 1px solid rgba(154,116,60,0.48);
-  z-index: 40; white-space: nowrap; overflow: hidden;
+  height: 40px; flex-shrink: 0; padding: 0 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  background: linear-gradient(180deg, rgba(24,16,11,0.97), rgba(14,10,7,0.92));
+  border-bottom: 1px solid rgba(200,159,84,0.45);
+  z-index: 40; white-space: nowrap;
 }
-.topbar-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.topbar .btn { white-space: nowrap; flex-shrink: 0; }
-.brand-mini { font-weight: 800; font-size: 13.5px; color: var(--gold); letter-spacing: 1px; }
+.tb-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .turn-pill {
-  padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
-  background: rgba(245,202,92,0.14); border: 1px solid rgba(245,202,92,0.48); color: #ffe59e;
+  padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
+  background: rgba(245,216,139,0.14); border: 1px solid rgba(245,216,139,0.5); color: var(--gold-text);
 }
-.weather-bar {
-  display: flex; align-items: center; gap: 7px; padding: 2px 10px;
-  border-radius: 99px; background: rgba(14,10,8,0.85);
-  border: 1px solid rgba(154,116,60,0.48); font-size: 11.5px;
+.weather-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 99px; cursor: pointer;
+  background: rgba(20,14,10,0.88); border: 1px solid rgba(200,159,84,0.55);
+  font-size: 11.5px; font-weight: 700; color: var(--ink-light);
 }
-.w-cur { font-weight: 800; }
-.w-sunny { color: #ffd66b; }
-.w-rain { color: #79ccff; }
-.w-snow { color: #dff2ff; }
-.w-fog { color: #cbbde0; }
-.w-next { color: var(--text-dim); border-left: 1px solid rgba(255,255,255,0.15); padding-left: 7px; }
+.weather-pill:hover { border-color: var(--gold-bright); }
+.w-sunny { color: #ffd96e; }
+.w-rain  { color: #7ccdff; }
+.w-snow  { color: #e2f5ff; }
+.w-fog   { color: #cfc0e6; }
 
-.sandbox-bar {
-  display: none; gap: 6px; padding: 4px 12px; background: rgba(42,22,15,0.96);
-  border-bottom: 1px solid rgba(245,202,92,0.38); flex-wrap: wrap; align-items: center; font-size: 11.5px; z-index: 39;
-}
-.sandbox-bar.open { display: flex; }
-
-/* Ambient 3-Zone Room Layout: Left Wing | Center 2:3 Concept Art Stage | Right Wing */
-.room-viewport {
+/* Centerpiece Tabletop Viewport (NO permanent cluttering sidebars!) */
+.battle-viewport {
   flex: 1; min-height: 0; position: relative;
   display: flex; align-items: stretch; justify-content: center;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 45%, rgba(168,94,35,0.22), rgba(12,8,6,0.98) 70%);
+    radial-gradient(circle at 50% 42%, rgba(182,102,38,0.22), rgba(10,7,5,0.98) 68%);
 }
 
-/* Side Wings (Desktop HUD beside the candlelight table, never blocking the art!) */
-.wing {
-  width: 268px; flex-shrink: 0; padding: 10px 10px 12px;
-  display: flex; flex-direction: column; gap: 8px;
-  z-index: 25; overflow-y: auto;
-}
-.wing-left { align-items: stretch; }
-.wing-right { align-items: stretch; }
-
-.panel-box {
-  background: var(--bg-panel); backdrop-filter: blur(6px);
-  border: 1px solid rgba(154,116,60,0.48); border-radius: 10px; padding: 9px 10px;
-  box-shadow: 0 8px 26px rgba(0,0,0,0.58);
-}
-.panel-title {
-  font-size: 12px; font-weight: 800; color: var(--gold);
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 6px; padding-bottom: 4px;
-  border-bottom: 1px solid rgba(154,116,60,0.28);
-}
-
-/* ===== CENTERPIECE: Concept Art Candlelight Study & 3D Sandtable ===== */
+/* Vertical Non-Overlapping Tabletop Stage */
 .table-stage {
   position: relative;
   height: 100%;
-  aspect-ratio: 2 / 3;
-  max-width: 100%;
-  flex-shrink: 0;
-  background: url("assets/room-bg.jpg") center top / 100% 100% no-repeat;
-  box-shadow: 0 0 80px rgba(0,0,0,0.92), 0 0 0 1px rgba(154,116,60,0.35);
-  overflow: hidden;
+  width: min(100vw, calc((100dvh - 40px) * 0.66));
+  min-width: min(100vw, 350px);
+  display: flex; flex-direction: column;
+  background: url("assets/room-bg.jpg") center top / 100% auto no-repeat, #18100b;
+  box-shadow: 0 0 90px rgba(0,0,0,0.94), 0 0 0 1px rgba(200,159,84,0.34);
+  overflow: visible;
 }
 
-/* Stage 2 Lv Bu alternate opponent backdrop overlay at top 27% */
+/* Ambient Candle Flicker & Weather FX */
 .boss-top-override {
-  position: absolute; left: 0; right: 0; top: 0; height: 28%;
+  position: absolute; left: 0; right: 0; top: 0; height: 26%;
   background: center top / cover no-repeat;
-  display: none; pointer-events: none; z-index: 2;
-  mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+  display: none; pointer-events: none; z-index: 1;
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
 }
 .boss-top-override.show { display: block; }
 
-/* Animated Candlelight Flicker over the real brass candle (x~13.5%, y~22%) */
 .candle-glow {
-  position: absolute; left: 3%; top: 10%; width: 22%; height: 24%;
-  pointer-events: none; z-index: 3; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,190,85,0.32), rgba(255,130,30,0.08) 52%, transparent 72%);
-  animation: candleFlicker 2.6s ease-in-out infinite alternate;
+  position: absolute; left: 2%; top: 8%; width: 22%; height: 22%;
+  pointer-events: none; z-index: 2; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,192,88,0.3), rgba(255,126,28,0.06) 54%, transparent 72%);
+  animation: candleFlicker 2.5s ease-in-out infinite alternate;
 }
-@keyframes candleFlicker {
-  0%   { opacity: 0.72; transform: scale(0.96); }
-  50%  { opacity: 1;    transform: scale(1.06); }
-  100% { opacity: 0.82; transform: scale(0.99); }
-}
+@keyframes candleFlicker { from { opacity: 0.7; transform: scale(0.96); } to { opacity: 1; transform: scale(1.06); } }
 
-/* Weather Atmosphere Overlay across the room & table */
-.weather-fx {
-  position: absolute; inset: 0; pointer-events: none; z-index: 6; opacity: 0; transition: opacity 0.5s ease;
-}
-.weather-fx.rain {
-  opacity: 0.34;
-  background-image: repeating-linear-gradient(108deg, transparent 0 18px, rgba(165,218,255,0.32) 18px 19.5px);
-  animation: rainFall 0.45s linear infinite;
-}
+.weather-fx { position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.45s; }
+.weather-fx.rain { opacity: 0.3; background-image: repeating-linear-gradient(108deg, transparent 0 18px, rgba(165,218,255,0.32) 18px 19.5px); animation: rainFall 0.45s linear infinite; }
 @keyframes rainFall { from { background-position: 0 0; } to { background-position: -32px 64px; } }
-.weather-fx.snow {
-  opacity: 0.42;
-  background-image:
-    radial-gradient(2px 2px at 20% 25%, #fff, transparent),
-    radial-gradient(2.5px 2.5px at 72% 40%, #dff4ff, transparent),
-    radial-gradient(2px 2px at 45% 70%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 85% 80%, #fff, transparent);
-  background-size: 160px 160px;
-  animation: snowFall 4s linear infinite;
-}
+.weather-fx.snow { opacity: 0.38; background-image: radial-gradient(2px 2px at 20% 25%, #fff, transparent), radial-gradient(2.5px 2.5px at 72% 40%, #dff4ff, transparent), radial-gradient(2px 2px at 45% 70%, #fff, transparent); background-size: 160px 160px; animation: snowFall 4s linear infinite; }
 @keyframes snowFall { from { background-position: 0 0; } to { background-position: 30px 160px; } }
-.weather-fx.fog {
-  opacity: 0.45;
-  background: radial-gradient(ellipse at 50% 52%, rgba(190,185,215,0.22), rgba(20,18,30,0.52));
-}
-.weather-fx.sunny {
-  opacity: 0.25;
-  background: radial-gradient(ellipse at 50% 42%, rgba(255,215,120,0.25), transparent 65%);
-}
+.weather-fx.fog { opacity: 0.42; background: radial-gradient(ellipse at 50% 48%, rgba(190,185,215,0.2), rgba(18,16,28,0.5)); }
+.weather-fx.sunny { opacity: 0.2; background: radial-gradient(ellipse at 50% 35%, rgba(255,216,120,0.25), transparent 64%); }
 
-/* Opponent Quote Bubble beside female opponent */
+/* --- ROW 1: Female Opponent Header (Flex Fixed Ratio) --- */
+.stage-top {
+  position: relative; z-index: 12;
+  height: 20.5%; min-height: 112px; flex-shrink: 0;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  padding: 6px 10px 4px;
+}
 .opp-quote {
-  position: absolute; left: 4%; top: 3%; max-width: 44%; z-index: 12;
-  background: rgba(20,14,11,0.82); backdrop-filter: blur(4px);
-  border: 1px solid rgba(232,197,120,0.5); border-radius: 10px 10px 10px 2px;
-  padding: 5px 9px; font-size: 11px; line-height: 1.4; color: #f6e7c9;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+  position: absolute; left: 10px; top: 8px; max-width: 48%;
+  background: rgba(20,13,9,0.78); backdrop-filter: blur(4px);
+  border: 1px solid rgba(232,197,120,0.48); border-radius: 10px 10px 10px 2px;
+  padding: 4px 8px; font-size: 10.5px; line-height: 1.35; color: #f6e7c9;
+  pointer-events: none;
 }
-
-/* Enemy Main City Gate Plaque at far rim of sandtable */
 .city-enemy-plaque {
-  position: absolute; left: 50%; top: 24.4%; transform: translateX(-50%);
-  width: 58%; z-index: 16;
+  width: 78%; max-width: 390px;
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   padding: 4px 10px; border-radius: 8px;
-  background:
-    linear-gradient(90deg, rgba(96,22,18,0.92), rgba(52,14,12,0.94)),
-    url("assets/city-enemy.jpg") center / cover;
-  border: 1.5px solid #e68c74;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.75);
-  font-size: 11px; font-weight: 700; color: #ffe7df;
+  background: linear-gradient(90deg, rgba(102,24,18,0.92), rgba(54,14,12,0.94));
+  border: 1.5px solid #e69178; box-shadow: 0 4px 16px rgba(0,0,0,0.75);
+  font-size: 11px; font-weight: 800; color: #ffe7df;
 }
 
-/* Player Main City Gate Plaque at near rim of sandtable */
-.city-player-plaque {
-  position: absolute; left: 50%; top: 75.8%; transform: translateX(-50%);
-  width: 82%; z-index: 18; cursor: pointer;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 4px 12px; border-radius: 8px;
-  background: linear-gradient(90deg, rgba(22,68,52,0.94), rgba(15,40,34,0.95));
-  border: 1.5px solid #79e5be;
-  box-shadow: 0 5px 18px rgba(0,0,0,0.75);
-  font-size: 11.5px; font-weight: 700; color: #e5fff5;
+/* --- ROW 2: Live 3D 5×13 Sandtable (Flex 1 - Never Overlaps Anything!) --- */
+.stage-board-zone {
+  position: relative; z-index: 10;
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 2px 12px 4px;
 }
-.city-player-plaque.luoyang {
-  background: linear-gradient(90deg, rgba(152,104,20,0.95), rgba(84,52,12,0.96));
-  border-color: #ffe285; color: #fff8de;
-}
-
-.city-hp-bar {
-  width: 96px; height: 11px; background: rgba(0,0,0,0.55);
-  border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.28);
-  position: relative; flex-shrink: 0;
-}
-.city-hp-fill { height: 100%; transition: width 0.25s ease; }
-.city-hp-text {
-  position: absolute; inset: 0; font-size: 9.5px; line-height: 10px;
-  text-align: center; color: #fff; text-shadow: 0 1px 2px #000;
-}
-
-/* ===== 3D PERSPECTIVE SANDTABLE BOARD ===== */
 .sandtable-3d-wrap {
-  position: absolute;
-  left: 50%; top: 27.3%;
-  width: 69%;
-  height: 49.4%;
-  transform: translateX(-50%);
-  perspective: 800px;
-  perspective-origin: 50% 8%;
-  z-index: 10;
-}
-
-.sandtable-3d-plane {
   position: relative;
-  width: 100%; height: 100%;
+  width: 82%; max-width: 430px;
+  height: calc(100% - 26px);
+  perspective: 920px;
+  perspective-origin: 50% 10%;
+}
+.sandtable-3d-plane {
+  position: relative; width: 100%; height: 100%;
   transform: rotateX(var(--tilt));
   transform-origin: 50% 0%;
   transform-style: preserve-3d;
-  border: 4px solid #4c331e;
+  border: 3.5px solid #4a301b;
   border-radius: 6px;
-  box-shadow:
-    0 0 0 1.5px #a87f44,
-    0 18px 34px rgba(0,0,0,0.85),
-    inset 0 0 22px rgba(0,0,0,0.55);
+  box-shadow: 0 0 0 1.5px #ba904c, 0 14px 28px rgba(0,0,0,0.85), inset 0 0 18px rgba(0,0,0,0.5);
   background: url("assets/board-tex.jpg") center / 100% 100% no-repeat;
 }
 
-/* Subtle left-rim row labels */
+/* Subtle left rim terrain tags */
 .rim-labels {
-  position: absolute; left: -38px; top: 0; bottom: 0; width: 35px;
+  position: absolute; left: -34px; top: 0; bottom: 0; width: 31px;
   display: grid; grid-template-rows: repeat(13, 1fr);
-  font-size: 9px; font-weight: 700; text-align: center; align-items: center;
-  pointer-events: none;
+  font-size: 8.5px; font-weight: 700; text-align: center; align-items: center; pointer-events: none;
 }
 .rim-lbl {
-  background: rgba(18,13,10,0.82); border: 1px solid rgba(204,162,92,0.45);
-  border-radius: 4px; padding: 1px 2px; color: #e8d5b0; line-height: 1.1;
+  background: rgba(18,12,9,0.84); border: 1px solid rgba(200,159,84,0.45);
+  border-radius: 3px; padding: 0.5px 1px; color: #eddab4; line-height: 1.05;
 }
-.rim-lbl.river { background: rgba(20,76,102,0.9); border-color: #79d2f2; color: #d8f6ff; }
-.rim-lbl.camp  { background: rgba(78,52,24,0.88); border-color: #e6bd70; color: #ffe8b0; }
-.rim-lbl.locked-row { opacity: 0.35; }
+.rim-lbl.river { background: rgba(18,74,102,0.92); border-color: #7bd6f5; color: #dcf8ff; }
+.rim-lbl.camp  { background: rgba(78,52,22,0.9); border-color: #ecc474; color: #ffebb8; }
+.rim-lbl.locked-row { opacity: 0.3; }
 
 .board-grid {
   position: relative; width: 100%; height: 100%;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  grid-template-rows: repeat(13, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(13, 1fr);
   transform-style: preserve-3d;
 }
-
 .cell {
   position: relative;
-  border: 0.5px solid rgba(235, 198, 120, 0.36);
-  cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
+  border: 0.5px solid rgba(235, 198, 120, 0.34);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
   transform-style: preserve-3d;
-  transition: background-color 0.12s, box-shadow 0.12s;
 }
-.cell:hover { background: rgba(255, 232, 165, 0.14); }
-.cell.locked {
-  background: rgba(10, 7, 6, 0.58);
-  cursor: default;
-}
-.cell.locked::after {
-  content: "🔒"; font-size: 9px; opacity: 0.45; position: absolute; right: 2px; top: 1px;
-}
+.cell:hover { background: rgba(255,235,170,0.16); }
+.cell.locked { background: rgba(10,7,6,0.58); cursor: default; }
+.cell.locked::after { content: "🔒"; font-size: 8px; opacity: 0.42; position: absolute; right: 2px; top: 1px; }
 
-/* Valid targets */
 .cell.target-valid {
-  background: rgba(255, 224, 110, 0.25);
-  box-shadow: inset 0 0 0 1.8px #ffe47a, 0 0 10px rgba(255, 224, 110, 0.65);
+  background: rgba(255,222,102,0.28);
+  box-shadow: inset 0 0 0 2px #ffe680, 0 0 12px rgba(255,224,110,0.75);
+  animation: targetPulse 1s ease-in-out infinite alternate;
   z-index: 4;
 }
-.cell.target-valid:hover { background: rgba(255, 234, 140, 0.4); }
-.cell.target-selected {
-  background: rgba(94, 255, 200, 0.28);
-  box-shadow: inset 0 0 0 2px #5effc8; z-index: 5;
-}
+@keyframes targetPulse { from { box-shadow: inset 0 0 0 1.8px #ffd95c, 0 0 6px rgba(255,217,92,0.5); } to { box-shadow: inset 0 0 0 2.5px #fff2ad, 0 0 14px rgba(255,235,140,0.92); } }
+.cell.target-selected { background: rgba(94,255,200,0.3); box-shadow: inset 0 0 0 2.2px #66ffd0; z-index: 5; }
 
-/* Dynamic surfaces on painted terrain */
-.surf-fire {
-  position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle at 50% 65%, rgba(255,112,20,0.68), rgba(204,35,10,0.32));
-  box-shadow: inset 0 0 10px rgba(255,140,35,0.95);
-  animation: firePulse 0.9s ease-in-out infinite alternate;
-}
-.surf-ice {
-  position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle, rgba(185,240,255,0.62), rgba(85,180,235,0.34));
-  box-shadow: inset 0 0 9px rgba(210,248,255,0.95);
-}
-.surf-flood {
-  position: absolute; inset: 0; pointer-events: none;
-  background: rgba(24,112,152,0.64);
-  box-shadow: inset 0 0 8px rgba(120,218,252,0.85);
-}
-.surf-badge {
-  position: absolute; top: 0; left: 2px; font-size: 9px; text-shadow: 0 1px 2px #000; z-index: 3; pointer-events: none;
-}
-.fog-mask {
-  position: absolute; inset: 0; z-index: 8; pointer-events: none;
-  background: radial-gradient(circle, rgba(32,30,44,0.88), rgba(16,15,24,0.94));
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11px; color: rgba(205,194,225,0.45);
-}
+/* Surfaces & Fog */
+.surf-fire { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 65%, rgba(255,112,20,0.68), rgba(204,35,10,0.32)); box-shadow: inset 0 0 9px rgba(255,140,35,0.95); animation: firePulse 0.9s infinite alternate; }
+@keyframes firePulse { from { opacity: 0.72; } to { opacity: 1; } }
+.surf-ice { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(185,240,255,0.62), rgba(85,180,235,0.34)); box-shadow: inset 0 0 9px rgba(210,248,255,0.95); }
+.surf-flood { position: absolute; inset: 0; pointer-events: none; background: rgba(24,112,152,0.64); }
+.surf-badge { position: absolute; top: 0; left: 2px; font-size: 8.5px; text-shadow: 0 1px 2px #000; z-index: 3; pointer-events: none; }
+.fog-mask { position: absolute; inset: 0; z-index: 8; pointer-events: none; background: radial-gradient(circle, rgba(30,28,42,0.88), rgba(14,13,22,0.94)); display: flex; align-items: center; justify-content: center; font-size: 11px; color: rgba(205,194,225,0.45); }
 
-/* Building Miniature Token on 3D Board */
+/* Compact Architectural Building Miniature (No Chunky Box!) */
 .bldg-token {
-  position: absolute; inset: 2px 3px;
-  border-radius: 5px;
-  display: flex; align-items: center; justify-content: center; gap: 2px;
-  font-size: 10px; font-weight: 800; pointer-events: none;
-  transform: rotateX(calc(var(--tilt) * -0.55)) translateY(-2px);
-  box-shadow: 0 3px 7px rgba(0,0,0,0.75);
+  position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%) rotateX(calc(var(--tilt) * -0.5));
+  padding: 1px 5px; border-radius: 5px;
+  display: inline-flex; align-items: center; gap: 2px;
+  font-size: 9.5px; font-weight: 800; pointer-events: none; white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.82);
 }
-.bldg-token.side-player {
-  background: linear-gradient(180deg, rgba(32,96,72,0.9), rgba(18,54,42,0.95));
-  border: 1px solid #82ecc2; color: #e2fff3;
-}
-.bldg-token.side-enemy {
-  background: linear-gradient(180deg, rgba(136,38,30,0.9), rgba(78,20,16,0.95));
-  border: 1px solid #f48c80; color: #ffe4e0;
-}
-.bldg-token.has-unit { opacity: 0.48; }
-.bldg-hp {
-  position: absolute; right: -2px; bottom: -2px; font-size: 8.5px;
-  background: #17100c; color: #ffd97d; border: 1px solid #a87f44; padding: 0 3px; border-radius: 4px;
-}
+.bldg-token.side-player { background: linear-gradient(180deg, rgba(28,88,66,0.95), rgba(14,48,36,0.97)); border: 1px solid #88efc6; color: #e6fff5; }
+.bldg-token.side-enemy  { background: linear-gradient(180deg, rgba(132,34,26,0.95), rgba(74,18,14,0.97)); border: 1px solid #f49286; color: #ffe6e2; }
+.bldg-token.has-unit { opacity: 0.45; }
+.bldg-hp { color: #ffdf82; font-size: 9px; margin-left: 1px; }
 
-/* ===== STANDING 3D MINIATURE FIGURINE UNITS ===== */
+/* ===== CONCEPT-ART STYLE CIRCULAR PEDESTAL FIGURINE UNITS (NO CHUNKY RECTANGLES, NO CLIPPING!) ===== */
 .unit-token {
-  position: relative; z-index: 6;
-  width: 92%; height: 118%;
+  position: relative;
+  width: 44px; height: 42px;
   transform: rotateX(calc(var(--tilt) * -1)) translateY(-5px);
   transform-origin: center bottom;
   pointer-events: none;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-  transition: transform 0.16s ease;
 }
-.unit-base {
-  position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
-  width: 82%; height: 9px; border-radius: 50%;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.85);
+/* Glowing circular tabletop pedestal */
+.unit-pedestal {
+  position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
+  width: 38px; height: 11px; border-radius: 50%;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.88);
 }
-.unit-token.side-player .unit-base { background: radial-gradient(ellipse, #7ef5c6, #1b694d 72%); border: 1px solid #a6ffe0; }
-.unit-token.side-player.faction-wei .unit-base { background: radial-gradient(ellipse, #8ac0ff, #1f4b8c 72%); border: 1px solid #b5d6ff; }
-.unit-token.side-enemy .unit-base { background: radial-gradient(ellipse, #ff8d80, #8a2018 72%); border: 1px solid #ffb3aa; }
-.unit-token.is-hero .unit-base {
-  background: radial-gradient(ellipse, #fff0a8, #c4851c 75%) !important;
-  border: 1.5px solid #fff5cc !important;
-  box-shadow: 0 0 12px rgba(255,215,102,0.85), 0 3px 8px rgba(0,0,0,0.85);
+.unit-token.side-player .unit-pedestal { background: radial-gradient(ellipse, #88f7ca, #186448 75%); border: 1.2px solid #b4ffe2; }
+.unit-token.side-player.faction-wei .unit-pedestal { background: radial-gradient(ellipse, #8ec4ff, #1c4a8f 75%); border: 1.2px solid #c0dcff; }
+.unit-token.side-enemy .unit-pedestal { background: radial-gradient(ellipse, #ff8f82, #8a1f17 75%); border: 1.2px solid #ffbab2; }
+.unit-token.is-hero .unit-pedestal {
+  width: 44px; height: 13px;
+  background: radial-gradient(ellipse, #fff3b0, #c88618 75%) !important;
+  border: 1.5px solid #fff8d6 !important;
+  box-shadow: 0 0 14px rgba(255,215,102,0.9), 0 3px 8px rgba(0,0,0,0.9);
 }
 
-.unit-standee {
+/* Upright Circular Miniature Portrait Medallion */
+.unit-medallion {
   position: relative; z-index: 2;
-  width: 100%; padding: 1.5px 3px 2px;
-  border-radius: 6px;
-  display: flex; align-items: center; gap: 3px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.78);
+  width: 30px; height: 30px; border-radius: 50%;
+  overflow: hidden; margin-bottom: 3px;
+  box-shadow: 0 3px 9px rgba(0,0,0,0.85);
+  background: #1a120c;
 }
-.unit-token.side-player .unit-standee {
-  background: linear-gradient(160deg, rgba(28,74,58,0.96), rgba(16,42,33,0.98));
-  border: 1.2px solid #75e6ba;
-}
-.unit-token.side-player.faction-wei .unit-standee {
-  background: linear-gradient(160deg, rgba(30,60,104,0.96), rgba(18,35,64,0.98));
-  border: 1.2px solid #88bbff;
-}
-.unit-token.side-enemy .unit-standee {
-  background: linear-gradient(160deg, rgba(114,34,28,0.96), rgba(66,18,15,0.98));
-  border: 1.2px solid #f48578;
-}
-.unit-token.is-hero .unit-standee {
-  border: 1.6px solid #ffd96a !important;
-  box-shadow: 0 0 12px rgba(255,217,106,0.55), 0 4px 10px rgba(0,0,0,0.82);
-}
+.unit-token.side-player .unit-medallion { border: 2px solid #82f0c4; }
+.unit-token.side-player.faction-wei .unit-medallion { border: 2px solid #8cc0ff; }
+.unit-token.side-enemy .unit-medallion { border: 2px solid #f48678; }
+.unit-token.is-hero .unit-medallion { width: 35px; height: 35px; border: 2.2px solid #ffe07a !important; box-shadow: 0 0 12px rgba(255,218,108,0.68); }
+.unit-medallion img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
 
-.unit-mini-port {
-  width: 21px; height: 21px; border-radius: 50%; flex-shrink: 0;
-  overflow: hidden; border: 1px solid rgba(255,228,150,0.75);
-  background: #1a120d;
+/* Thin HP bar above head (just like board-scene-hanshui-v2.png!) */
+.unit-hpbar {
+  position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+  width: 32px; height: 4px; border-radius: 3px; z-index: 4;
+  background: rgba(0,0,0,0.75); border: 0.5px solid rgba(255,255,255,0.3); overflow: hidden;
 }
-.unit-mini-port img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.unit-hpbar-fill { height: 100%; }
 
-.unit-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.unit-row1 { display: flex; align-items: center; justify-content: space-between; font-size: 9.5px; font-weight: 800; line-height: 1.05; }
-.unit-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.unit-stars { font-size: 8px; color: #ffe37a; letter-spacing: -1px; }
-.unit-row2 { display: flex; align-items: center; justify-content: space-between; font-size: 9.5px; font-weight: 900; line-height: 1; }
-.stat-atk { color: #ffd069; text-shadow: 0 1px 2px #000; }
-.stat-hp  { color: #9effbc; text-shadow: 0 1px 2px #000; }
-.stat-hp.damaged { color: #ff8c82; }
+/* Crisp corner stat orbs (ATK left / HP right) */
+.pip-atk, .pip-hp {
+  position: absolute; bottom: 1px; z-index: 5;
+  min-width: 15px; height: 15px; padding: 0 2px; border-radius: 50%;
+  font-size: 9px; font-weight: 900; line-height: 15px; text-align: center;
+  box-shadow: 0 1px 4px #000;
+}
+.pip-atk { left: -3px; background: linear-gradient(180deg, #e5a938, #945d12); color: #190e04; border: 1px solid #ffefb3; }
+.pip-hp  { right: -3px; background: linear-gradient(180deg, #329e6c, #175438); color: #fff; border: 1px solid #9ffad0; }
+.unit-token.side-enemy .pip-hp { background: linear-gradient(180deg, #cc3c2e, #781912); border-color: #ffb0a6; }
+.pip-hp.damaged { background: linear-gradient(180deg, #e04234, #7c1810) !important; }
 
+/* Tiny name tag under pedestal */
+.unit-nametag {
+  position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+  padding: 0 4px; border-radius: 3px; z-index: 4;
+  background: rgba(14,10,8,0.86); color: #f6e7c8;
+  font-size: 8px; font-weight: 700; white-space: nowrap; line-height: 11px;
+  border: 0.5px solid rgba(200,159,84,0.45);
+}
 .unit-flags {
-  position: absolute; top: -8px; right: -2px; display: flex; gap: 1px; font-size: 8.5px; z-index: 4;
+  position: absolute; top: -14px; right: -6px; display: flex; gap: 1px; font-size: 8px; z-index: 6;
 }
-.u-flag {
-  background: rgba(14,10,8,0.94); border: 1px solid rgba(255,255,255,0.32);
-  border-radius: 3px; padding: 0 2px; line-height: 11px;
-}
-.u-flag.sworn { border-color: #ff9eb5; color: #ffc6d4; }
-.u-flag.chained { border-color: #ff944d; color: #ffb98a; }
-.u-flag.ready { border-color: #9aa0a6; color: #d0d4d9; }
-.u-flag.revive { border-color: #ffe074; color: #ffe074; }
+.u-flag { background: rgba(14,10,8,0.92); border: 1px solid rgba(255,255,255,0.35); border-radius: 3px; padding: 0 2px; line-height: 10px; color: #ffe7a3; }
 
-/* Animations */
-@keyframes firePulse { from { opacity: 0.72; } to { opacity: 1; } }
-@keyframes lungeUp { 0%{transform:rotateX(calc(var(--tilt)*-1)) translateY(-5px)} 45%{transform:rotateX(calc(var(--tilt)*-1)) translateY(-17px) scale(1.08)} 100%{transform:rotateX(calc(var(--tilt)*-1)) translateY(-5px)} }
-@keyframes lungeDown { 0%{transform:rotateX(calc(var(--tilt)*-1)) translateY(-5px)} 45%{transform:rotateX(calc(var(--tilt)*-1)) translateY(7px) scale(1.08)} 100%{transform:rotateX(calc(var(--tilt)*-1)) translateY(-5px)} }
-@keyframes hitShake { 0%,100%{transform:rotateX(calc(var(--tilt)*-1)) translate(0,-5px)} 25%{transform:rotateX(calc(var(--tilt)*-1)) translate(-5px,-5px)} 75%{transform:rotateX(calc(var(--tilt)*-1)) translate(5px,-5px)} }
-.anim-lunge-up { animation: lungeUp 0.28s ease; }
-.anim-lunge-down { animation: lungeDown 0.28s ease; }
-.anim-hit { animation: hitShake 0.25s ease; filter: brightness(1.7); }
+/* Player City Bar directly beneath 3D board */
+.city-player-plaque {
+  width: 84%; max-width: 440px; margin-top: 4px; z-index: 16; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 3px 10px; border-radius: 8px;
+  background: linear-gradient(90deg, rgba(22,68,52,0.94), rgba(14,40,32,0.96));
+  border: 1.5px solid #7fe8c2; box-shadow: 0 4px 14px rgba(0,0,0,0.72);
+  font-size: 11px; font-weight: 800; color: #e5fff5;
+}
+.city-player-plaque.luoyang {
+  background: linear-gradient(90deg, rgba(154,104,20,0.95), rgba(84,52,12,0.97));
+  border-color: #ffe485; color: #fff8de;
+}
+.city-hp-bar {
+  width: 88px; height: 11px; background: rgba(0,0,0,0.55);
+  border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.28);
+  position: relative; flex-shrink: 0;
+}
+.city-hp-fill { height: 100%; transition: width 0.25s ease; }
+.city-hp-text { position: absolute; inset: 0; font-size: 9px; line-height: 10px; text-align: center; color: #fff; text-shadow: 0 1px 2px #000; }
 
-/* FX layer */
-.fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 25; overflow: visible; }
-.float-text {
-  position: absolute; font-size: 13px; font-weight: 900; pointer-events: none;
-  text-shadow: 0 2px 5px #000, 0 0 10px rgba(0,0,0,0.9);
-  animation: floatUp 0.95s ease-out forwards; white-space: nowrap;
-  transform: translate(-50%, -50%);
+/* Floating Hearthstone-style Hero Skill Orb on right rim of board */
+.hero-orb-wrap {
+  position: absolute; right: 6px; bottom: 36px; z-index: 22;
+  display: none; flex-direction: column; align-items: center; gap: 3px;
 }
-@keyframes floatUp {
-  0% { opacity: 1; transform: translate(-50%, -20%) scale(0.9); }
-  25% { opacity: 1; transform: translate(-50%, -80%) scale(1.14); }
-  100% { opacity: 0; transform: translate(-50%, -170%) scale(0.95); }
+.hero-orb-wrap.show { display: flex; }
+.hero-orb {
+  width: 56px; height: 56px; border-radius: 50%; cursor: pointer; position: relative;
+  border: 2.5px solid #ffe07a;
+  background: radial-gradient(circle at 35% 30%, #7d5320, #2c1908);
+  box-shadow: 0 0 18px rgba(255,212,96,0.55), 0 6px 16px rgba(0,0,0,0.85);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #fff2c4; font-family: var(--serif); font-size: 12px; font-weight: 900; text-align: center; line-height: 1.1;
+  transition: transform 0.14s, filter 0.14s;
 }
-.bolt {
-  position: absolute; width: 10px; height: 10px; border-radius: 50%;
-  background: radial-gradient(circle, #fff, #ffcf56 60%, rgba(255,140,40,0));
-  box-shadow: 0 0 12px #ffcf56; pointer-events: none; z-index: 26;
-  transform: translate(-50%, -50%); transition: left 0.22s linear, top 0.22s linear;
+.hero-orb:hover:not(:disabled) { transform: scale(1.08); filter: brightness(1.16); }
+.hero-orb:disabled { opacity: 0.48; filter: grayscale(0.5); cursor: not-allowed; }
+.hero-orb.active { border-color: #70f7c8; box-shadow: 0 0 22px rgba(112,247,200,0.85); }
+.hero-orb-cost {
+  position: absolute; top: -4px; right: -4px;
+  background: linear-gradient(180deg, #9866ef, #53269c); border: 1.2px solid #e6d6ff;
+  color: #fff; font-family: var(--sans); font-size: 10px; font-weight: 900;
+  padding: 1px 5px; border-radius: 99px;
+}
+.hero-orb-task {
+  font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 99px;
+  background: rgba(18,12,8,0.88); border: 1px solid rgba(245,216,139,0.5); color: #ffe89e;
+  white-space: nowrap;
 }
 
-/* ===== SIGNATURE CONCEPT ART ACTION PLAQUES: 「建设」 & 「进攻」 ===== */
-.table-action-row {
-  position: absolute; left: 50%; top: 79.8%; transform: translateX(-50%);
-  width: 96%; z-index: 24;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
+/* --- ROW 3: Dedicated Non-Overlapping Action Bar (ALWAYS TAPPABLE!) --- */
+.stage-action-bar {
+  position: relative; z-index: 32;
+  height: 46px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 0 6px;
+  background: linear-gradient(180deg, rgba(22,14,10,0.45), rgba(14,9,6,0.92));
 }
 .plaque-btn {
-  position: relative;
-  min-width: 122px; height: 36px; padding: 0 18px;
+  min-width: 106px; height: 36px; padding: 0 14px;
   border-radius: 99px; cursor: pointer;
-  font-family: "KaiTi", "STKaiti", "PingFang SC", serif;
-  font-size: 17px; font-weight: 900; letter-spacing: 3px;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  transition: all 0.15s ease;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.82), inset 0 1px 0 rgba(255,240,190,0.35);
+  font-family: var(--serif); font-size: 17px; font-weight: 900; letter-spacing: 3px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform 0.14s, filter 0.14s, box-shadow 0.14s;
+  box-shadow: 0 5px 16px rgba(0,0,0,0.82), inset 0 1px 0 rgba(255,240,190,0.38);
 }
-.plaque-btn:hover:not(:disabled) { transform: translateY(-2px) scale(1.03); filter: brightness(1.14); }
+.plaque-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.14); }
+.plaque-btn:active:not(:disabled) { transform: scale(0.96); }
 .plaque-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.plaque-build {
-  background: linear-gradient(180deg, #275345, #142f26);
-  border: 1.8px solid #d4b16a; color: #f6e0a4;
-}
-.plaque-build.open { box-shadow: 0 0 18px rgba(100,240,185,0.45), 0 6px 18px rgba(0,0,0,0.8); border-color: #82f0c6; }
-.plaque-attack {
-  background: linear-gradient(180deg, #8e281f, #4c110d);
-  border: 1.8px solid #e4b668; color: #ffebc0;
-}
-.plaque-orn { font-size: 11px; opacity: 0.85; letter-spacing: 0; }
+.plaque-build { background: linear-gradient(180deg, var(--jade-top), var(--jade-bot)); border: 1.8px solid #d9b56c; color: #f8e4ab; }
+.plaque-attack { background: linear-gradient(180deg, var(--crimson-top), var(--crimson-bot)); border: 1.8px solid #e6b86a; color: #ffedc4; }
+.plaque-orn { font-size: 10px; opacity: 0.85; letter-spacing: 0; }
 
 .res-pill {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 9px; border-radius: 99px;
-  background: rgba(18,13,10,0.88); border: 1px solid rgba(196,154,84,0.58);
-  font-size: 11.5px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.65);
+  position: relative;
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 4px 8px; border-radius: 99px;
+  background: rgba(18,12,9,0.92); border: 1.2px solid rgba(200,159,84,0.62);
+  font-size: 11.5px; font-weight: 800; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.65);
 }
+.res-pill.pulse { animation: resPop 0.45s ease; }
+@keyframes resPop { 0%{transform:scale(1)} 40%{transform:scale(1.22);border-color:#fff2a8} 100%{transform:scale(1)} }
+.res-delta {
+  position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+  font-size: 12px; font-weight: 900; color: #ffe782; text-shadow: 0 2px 4px #000;
+  pointer-events: none; animation: floatUp 0.9s ease-out forwards;
+}
+
 .stance-mini {
   display: inline-flex; border-radius: 99px; overflow: hidden;
-  border: 1px solid rgba(196,154,84,0.58); background: rgba(18,13,10,0.88);
+  border: 1.2px solid rgba(200,159,84,0.6); background: rgba(18,12,9,0.92);
 }
 .stance-mini button {
-  border: none; background: transparent; color: var(--text-dim);
-  padding: 4px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+  border: none; background: transparent; color: var(--ink-dim);
+  padding: 4px 6px; font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
 }
-.stance-mini button.active { background: rgba(212,158,62,0.34); color: #ffebb0; }
+.stance-mini button.active { background: rgba(212,158,62,0.38); color: #ffefb5; }
 
-/* ===== FANNED ILLUSTRATED HEROINE HAND (Bottom of Table Stage) ===== */
-.hand-fan-wrap {
-  position: absolute; left: 0; right: 0; bottom: 2px; height: 15.2%;
-  z-index: 28; display: flex; align-items: flex-end; justify-content: center;
-  padding: 0 8px 3px; pointer-events: none;
+/* --- ROW 4: Dedicated Unclipped Collectible Card Hand Dock --- */
+.stage-hand-dock {
+  position: relative; z-index: 26;
+  height: 146px; flex-shrink: 0;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 8px 6px;
+  background: linear-gradient(180deg, rgba(16,10,7,0.88), rgba(10,6,4,0.98));
+  border-top: 1px solid rgba(200,159,84,0.28);
+  overflow: visible;
 }
 .hand-zone {
   display: flex; align-items: flex-end; justify-content: center;
-  gap: 0; pointer-events: auto; max-width: 100%; padding: 0 12px;
+  max-width: 100%; padding: 0 8px; overflow: visible;
 }
+
+/* Real Collectible Illustrated Three Kingdoms Cards (Clean Artwork, Zero Cluttered Paragraph!) */
 .card {
-  width: 92px; min-width: 92px; height: 116px;
-  margin-left: -10px;
-  border-radius: 8px; overflow: hidden;
-  border: 2px solid #d4af64;
-  background: #1b130d;
+  width: 96px; min-width: 96px; height: 132px;
+  margin-left: -14px;
+  border-radius: 9px; overflow: hidden;
+  border: 2px solid #d9b262;
+  background: #1a110b;
   cursor: pointer; position: relative;
   transform: rotate(var(--fan-rot, 0deg)) translateY(var(--fan-y, 0px));
   transform-origin: center bottom;
-  transition: transform 0.16s cubic-bezier(.2,.8,.2,1), border-color 0.14s, box-shadow 0.14s;
-  box-shadow: 0 8px 22px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(255,235,175,0.35);
+  transition: transform 0.16s cubic-bezier(.2,.85,.25,1), border-color 0.14s, box-shadow 0.14s;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.86), inset 0 0 0 1px rgba(255,238,185,0.4);
 }
 .card:first-child { margin-left: 0; }
 .card:hover {
-  transform: rotate(0deg) translateY(-30px) scale(1.16) !important;
-  border-color: #fff0b3; z-index: 40;
-  box-shadow: 0 16px 36px rgba(0,0,0,0.92), 0 0 18px rgba(245,202,92,0.5);
+  transform: rotate(0deg) translateY(-22px) scale(1.12) !important;
+  border-color: #fff2b8; z-index: 40;
+  box-shadow: 0 16px 34px rgba(0,0,0,0.92), 0 0 18px rgba(245,216,139,0.55);
 }
 .card.selected {
-  transform: rotate(0deg) translateY(-34px) scale(1.16) !important;
-  border-color: #70f5c4; z-index: 42;
-  box-shadow: 0 0 22px rgba(112,245,196,0.65), 0 16px 36px rgba(0,0,0,0.92);
+  transform: rotate(0deg) translateY(-26px) scale(1.14) !important;
+  border-color: #74f8c9; z-index: 45;
+  box-shadow: 0 0 24px rgba(116,248,201,0.75), 0 16px 34px rgba(0,0,0,0.94);
 }
-.card.unplayable { filter: brightness(0.62) saturate(0.75); }
-.card.discard-mode { border-color: #ff6e62; box-shadow: 0 0 16px rgba(255,110,98,0.65); }
+.card.unplayable { filter: brightness(0.6) saturate(0.72); }
+.card.discard-mode { border-color: #ff6e62; box-shadow: 0 0 16px rgba(255,110,98,0.7); }
+.card.shake { animation: cardShake 0.34s ease; }
+@keyframes cardShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 50%{transform:translateX(7px)} 75%{transform:translateX(-4px)} }
 
-.card-art {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: center top;
-}
+.card-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+/* Clean gradient ONLY at the bottom 30% so artwork shines unobstructed! */
 .card-vignette {
   position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(14,10,8,0.52) 0%, rgba(14,10,8,0.06) 38%, rgba(12,8,6,0.92) 72%, rgba(10,7,5,0.97) 100%);
+  background: linear-gradient(180deg, rgba(12,8,6,0.22) 0%, transparent 25%, transparent 62%, rgba(12,8,6,0.94) 84%, rgba(8,5,4,0.99) 100%);
 }
-.card-cost-gem {
-  position: absolute; top: 4px; left: 4px; z-index: 3;
-  min-width: 24px; height: 20px; padding: 0 4px; border-radius: 5px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 10.5px; font-weight: 900;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.85);
+/* Diamond Gem Cost Badge (exact board-scene-hanshui-v2.png style!) */
+.card-gem {
+  position: absolute; top: 6px; left: 6px; z-index: 3;
+  width: 24px; height: 24px; transform: rotate(45deg);
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 7px rgba(0,0,0,0.9);
 }
-.card-cost-gem.gold { background: linear-gradient(180deg, #e5b343, #966316); color: #191005; border: 1px solid #fff0b3; }
-.card-cost-gem.fate { background: linear-gradient(180deg, #8e5ce6, #4b238c); color: #f6eeff; border: 1px solid #dfccff; }
+.card-gem span { transform: rotate(-45deg); font-size: 10.5px; font-weight: 900; line-height: 1; }
+.card-gem.gold { background: linear-gradient(135deg, #f3c85c, #996214); border: 1.5px solid #fff3c0; color: #190e04; }
+.card-gem.fate { background: linear-gradient(135deg, #9b6cf2, #4d2292); border: 1.5px solid #ebdcff; color: #fff; }
 
-.card-kind-tag {
-  position: absolute; top: 4px; right: 4px; z-index: 3;
-  font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 4px;
-  background: rgba(16,11,8,0.82); border: 1px solid rgba(232,197,120,0.45); color: #f3dfb6;
+.card-kind-pill {
+  position: absolute; top: 5px; right: 5px; z-index: 3;
+  font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+  background: rgba(16,11,8,0.82); border: 1px solid rgba(232,197,120,0.5); color: #f6e2b8;
 }
-.card-overlay-info {
+.card-plate {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
-  padding: 4px 5px 5px; display: flex; flex-direction: column; gap: 2px;
+  padding: 3px 5px 5px; text-align: center;
 }
-.card-title { font-size: 11px; font-weight: 900; color: #fff4d8; text-shadow: 0 1px 3px #000; text-align: center; }
-.card-mini-desc {
-  font-size: 8.5px; line-height: 1.22; color: #dfd0b4; text-align: center;
-  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-}
-.card-foot {
-  display: flex; justify-content: space-between; font-size: 9px; font-weight: 800;
-  color: #ffd97a; border-top: 1px solid rgba(232,197,120,0.25); padding-top: 2px;
+.card-name { font-family: var(--serif); font-size: 13px; font-weight: 900; color: #fff5db; text-shadow: 0 1px 3px #000; letter-spacing: 1px; }
+.card-stat-row {
+  margin-top: 2px; display: flex; justify-content: center; gap: 8px;
+  font-size: 10px; font-weight: 800; color: #ffd978;
 }
 
-/* Prompt Banner inside stage */
+/* Floating Non-Blocking Card/Unit Preview Tooltip (appears ONLY on hover or selection!) */
+.hover-preview {
+  position: fixed; left: 50%; top: 48px; transform: translateX(-50%);
+  z-index: 55; width: min(390px, 92vw); pointer-events: none;
+  background: rgba(20,14,10,0.95); backdrop-filter: blur(8px);
+  border: 1.5px solid var(--gold-bright); border-radius: 11px;
+  padding: 9px 12px; box-shadow: 0 12px 34px rgba(0,0,0,0.85);
+  display: none; gap: 10px; align-items: center;
+}
+.hover-preview.show { display: flex; }
+.hp-thumb { width: 48px; height: 58px; border-radius: 7px; overflow: hidden; border: 1.5px solid var(--gold-line); flex-shrink: 0; }
+.hp-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.hp-info { flex: 1; min-width: 0; }
+.hp-head { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 800; color: #ffe59c; }
+.hp-meta { font-size: 11px; color: var(--ink-dim); margin: 2px 0 3px; }
+.hp-desc { font-size: 11.5px; line-height: 1.45; color: #efe2ca; }
+
+/* Action Targeting Prompt Bar (with huge clear Cancel button!) */
 .prompt-bar {
-  position: absolute; top: 19%; left: 50%; transform: translateX(-50%);
-  z-index: 35; background: rgba(20,14,10,0.95);
-  border: 1.5px solid var(--gold); border-radius: 99px;
-  padding: 4px 12px; font-size: 11.5px; color: #ffebad;
-  display: none; align-items: center; gap: 8px;
-  box-shadow: 0 8px 26px rgba(0,0,0,0.85); white-space: nowrap;
+  position: fixed; left: 50%; top: 46px; transform: translateX(-50%);
+  z-index: 60; max-width: 94vw;
+  background: linear-gradient(180deg, rgba(46,31,18,0.97), rgba(24,15,10,0.98));
+  border: 1.8px solid #ffe285; border-radius: 99px;
+  padding: 6px 12px 6px 16px; font-size: 12.5px; font-weight: 700; color: #fff1c2;
+  display: none; align-items: center; gap: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.85);
 }
 .prompt-bar.show { display: flex; }
 
-/* Build & City Components inside Left Wing */
-.city-upgrade-box {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  padding: 6px 8px; border-radius: 7px; margin-bottom: 6px;
-  background: linear-gradient(135deg, rgba(66,47,26,0.65), rgba(31,22,15,0.88));
-  border: 1px solid rgba(232,197,120,0.45);
-}
-.build-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.build-btn {
-  text-align: left; padding: 5px 7px; border-radius: 7px;
-  border: 1px solid rgba(154,116,60,0.42);
-  background: rgba(32,23,17,0.9); color: var(--text-main);
-  cursor: pointer; transition: all 0.13s ease;
-}
-.build-btn:hover:not(:disabled) { border-color: var(--border-bright); background: rgba(54,39,28,0.96); }
-.build-btn.active { border-color: #6ef0bd; background: rgba(35,88,67,0.62); box-shadow: 0 0 12px rgba(62,180,137,0.35); }
-.build-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-.build-btn .b-name { font-size: 11px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 3px; }
-.build-btn .b-cost { color: var(--gold); font-size: 10.5px; white-space: nowrap; flex-shrink: 0; }
-.build-btn .b-desc { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
-
-.relic-list { display: flex; flex-wrap: wrap; gap: 4px; }
-.relic-chip {
-  font-size: 10.5px; padding: 2.5px 6px; border-radius: 5px;
-  background: rgba(255,255,255,0.06); border: 1px solid rgba(154,116,60,0.45); cursor: pointer;
-}
-.relic-chip:hover { border-color: var(--gold); }
-.relic-chip.rare { border-color: #6aa4ff; color: #c7ddff; }
-.relic-chip.legendary { border-color: #f4b942; color: #ffe7a3; background: rgba(244,185,66,0.14); }
-
-/* Right Inspector & Log */
-.guide-strip {
-  font-size: 11px; color: #f7e1ad; background: rgba(180,130,45,0.18);
-  border: 1px solid rgba(245,202,92,0.38); border-radius: 8px; padding: 6px 8px; line-height: 1.45;
-}
-.inspect-body { font-size: 11.5px; line-height: 1.5; color: #e8dac0; min-height: 120px; }
-.inspect-title { font-size: 13.5px; font-weight: 800; color: #ffe49c; margin-bottom: 4px; display: flex; justify-content: space-between; }
-.inspect-meta { font-size: 10.5px; color: var(--text-dim); margin-bottom: 5px; }
-.log-list {
-  flex: 1; min-height: 120px; overflow-y: auto;
-  font-size: 11px; line-height: 1.45; display: flex; flex-direction: column; gap: 3px;
-}
-.log-item { padding: 3px 6px; border-radius: 5px; background: rgba(255,255,255,0.03); border-left: 2px solid #9a743c; }
-.log-item.good { border-left-color: #3eb489; color: #c7f7e3; }
-.log-item.bad  { border-left-color: #d94b3d; color: #ffd0cb; }
-.log-item.hero { border-left-color: #f5ca5c; color: #ffecb3; background: rgba(245,202,92,0.09); }
-
-/* Big Hero Banner */
-.big-banner {
-  position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%) scale(0.88);
+/* Floating Toast Feedback (errors / tips) */
+.toast-msg {
+  position: fixed; left: 50%; bottom: 162px; transform: translateX(-50%) translateY(8px);
   z-index: 95; pointer-events: none; opacity: 0;
-  padding: 13px 30px; border-radius: 12px; text-align: center;
-  background: linear-gradient(135deg, rgba(46,30,14,0.96), rgba(20,13,9,0.97));
-  border: 2px solid #ffd86f; box-shadow: 0 0 42px rgba(255,204,77,0.48);
-  transition: all 0.22s ease;
+  background: rgba(132,30,22,0.95); border: 1.5px solid #ffaba0;
+  color: #fff3ef; padding: 6px 16px; border-radius: 99px;
+  font-size: 12.5px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,0.8);
+  transition: opacity 0.18s, transform 0.18s;
 }
-.big-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.big-banner h2 { margin: 0; font-size: 20px; color: #ffe58f; letter-spacing: 2px; }
-.big-banner p { margin: 4px 0 0; font-size: 12.5px; color: #f5e7cf; }
+.toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* Modals */
+/* Cinematic Turn & Hero Level-Up Banner */
+.turn-banner {
+  position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%) scale(0.86);
+  z-index: 88; pointer-events: none; opacity: 0;
+  padding: 12px 34px; border-radius: 12px; text-align: center;
+  background: linear-gradient(135deg, rgba(44,28,14,0.96), rgba(18,12,8,0.97));
+  border: 2px solid #ffd970; box-shadow: 0 0 46px rgba(255,204,77,0.45);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.turn-banner.enemy { border-color: #f38275; background: linear-gradient(135deg, rgba(78,20,16,0.96), rgba(26,10,9,0.97)); box-shadow: 0 0 46px rgba(217,75,61,0.45); }
+.turn-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.turn-banner h2 { margin: 0; font-family: var(--serif); font-size: 23px; color: #ffe99e; letter-spacing: 3px; }
+.turn-banner p { margin: 4px 0 0; font-size: 12.5px; color: #f5e6cc; }
+
+/* Board Visual FX */
+.fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 25; overflow: visible; }
+.float-text {
+  position: absolute; font-size: 13.5px; font-weight: 900; pointer-events: none;
+  text-shadow: 0 2px 5px #000, 0 0 10px rgba(0,0,0,0.95);
+  animation: floatUp 0.95s ease-out forwards; white-space: nowrap; transform: translate(-50%, -50%);
+}
+@keyframes floatUp { 0%{opacity:1;transform:translate(-50%,-15%) scale(0.9)} 25%{opacity:1;transform:translate(-50%,-75%) scale(1.16)} 100%{opacity:0;transform:translate(-50%,-165%) scale(0.95)} }
+.bolt {
+  position: absolute; width: 11px; height: 11px; border-radius: 50%;
+  background: radial-gradient(circle, #fff, #ffcf56 60%, rgba(255,140,40,0));
+  box-shadow: 0 0 14px #ffcf56; pointer-events: none; z-index: 26;
+  transform: translate(-50%, -50%); transition: left 0.22s linear, top 0.22s linear;
+}
+.impact-ring {
+  position: absolute; width: 16px; height: 16px; border-radius: 50%;
+  border: 2.5px solid #ffe482; transform: translate(-50%, -50%) scale(0.4);
+  pointer-events: none; animation: ringExpand 0.45s ease-out forwards;
+}
+.impact-ring.hit { border-color: #ff786b; }
+.impact-ring.fire { border-color: #ff9c3b; }
+@keyframes ringExpand { to { transform: translate(-50%, -50%) scale(3.1); opacity: 0; } }
+
+@keyframes lungeUp { 0%{transform:rotateX(calc(var(--tilt)*-1)) translateY(-5px)} 45%{transform:rotateX(calc(var(--tilt)*-1)) translateY(-18px) scale(1.1)} 100%{transform:rotateX(calc(var(--tilt)*-1)) translateY(-5px)} }
+@keyframes lungeDown { 0%{transform:rotateX(calc(var(--tilt)*-1)) translateY(-5px)} 45%{transform:rotateX(calc(var(--tilt)*-1)) translateY(8px) scale(1.1)} 100%{transform:rotateX(calc(var(--tilt)*-1)) translateY(-5px)} }
+@keyframes hitShake { 0%,100%{transform:rotateX(calc(var(--tilt)*-1)) translate(0,-5px)} 25%{transform:rotateX(calc(var(--tilt)*-1)) translate(-5px,-5px)} 75%{transform:rotateX(calc(var(--tilt)*-1)) translate(5px,-5px)} }
+.anim-lunge-up { animation: lungeUp 0.28s ease; }
+.anim-lunge-down { animation: lungeDown 0.28s ease; }
+.anim-hit { animation: hitShake 0.25s ease; filter: brightness(1.75); }
+
+/* ===== Clean Antique Popover / Modal System (Easy Close on Phone & Desktop!) ===== */
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(8,6,5,0.78);
-  z-index: 90; display: none; align-items: center; justify-content: center; padding: 16px;
+  position: fixed; inset: 0; background: rgba(7,5,4,0.78); backdrop-filter: blur(3px);
+  z-index: 90; display: none; align-items: center; justify-content: center; padding: 14px;
 }
 .modal-backdrop.open { display: flex; }
 .modal-card {
-  max-width: 780px; width: 100%; max-height: 86vh; overflow-y: auto;
-  background: linear-gradient(165deg, #271c15, #150f0b);
-  border: 1.5px solid var(--border-bright); border-radius: 14px;
-  padding: 18px 22px; box-shadow: 0 24px 80px rgba(0,0,0,0.88);
+  max-width: 720px; width: 100%; max-height: 86dvh; overflow-y: auto;
+  background: linear-gradient(168deg, #2b1e15, #160f0b);
+  border: 2px solid var(--gold-bright); border-radius: 14px;
+  padding: 16px 18px 20px; box-shadow: 0 24px 80px rgba(0,0,0,0.9);
 }
 .modal-head {
-  display: flex; justify-content: space-between; align-items: center;
-  padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid rgba(154,116,60,0.4);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(200,159,84,0.42);
 }
-.modal-head h2 { margin: 0; font-size: 17px; color: var(--gold); }
-.choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 11px; }
+.modal-head h2 { margin: 0; font-family: var(--serif); font-size: 19px; color: var(--gold-text); letter-spacing: 1px; }
+.modal-close-btn {
+  min-width: 72px; height: 32px; border-radius: 99px;
+  border: 1.5px solid #e6b86a; background: linear-gradient(180deg, #5e221b, #36120e);
+  color: #fff2dc; font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
 .choice-card {
-  border-radius: 10px; padding: 11px; border: 1.5px solid rgba(154,116,60,0.5);
-  background: rgba(34,24,18,0.92); cursor: pointer; transition: all 0.14s ease;
+  border-radius: 10px; padding: 11px 12px;
+  border: 1.5px solid rgba(200,159,84,0.52);
+  background: linear-gradient(165deg, rgba(44,31,21,0.94), rgba(24,17,12,0.96));
+  cursor: pointer; transition: all 0.14s ease;
   display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
 }
-.choice-card:hover { border-color: var(--gold); transform: translateY(-2px); background: rgba(54,39,27,0.96); }
+.choice-card:hover:not(.disabled) { border-color: var(--gold-bright); transform: translateY(-2px); }
 .choice-card.disabled { opacity: 0.42; cursor: not-allowed; }
-.choice-card h4 { margin: 0; font-size: 13.5px; color: #ffe7a8; display: flex; justify-content: space-between; }
-.choice-card p { margin: 0; font-size: 11.5px; color: var(--text-dim); line-height: 1.45; }
+.choice-card h4 { margin: 0; font-size: 13.5px; color: #ffe7a8; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.choice-card p { margin: 0; font-size: 11.5px; color: var(--ink-dim); line-height: 1.45; }
 
-.tech-lane {
-  border: 1px solid rgba(154,116,60,0.38); border-radius: 9px; padding: 9px 11px;
-  margin-bottom: 9px; background: rgba(20,14,11,0.78);
-}
-.tech-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 6px; }
-.tech-node {
-  padding: 7px 10px; border-radius: 7px; border: 1px solid rgba(154,116,60,0.45);
-  background: rgba(38,28,21,0.92); min-width: 165px; flex: 1;
-}
-.tech-node.unlocked { border-color: var(--jade); background: rgba(28,74,56,0.42); }
+.tech-lane { border: 1px solid rgba(200,159,84,0.36); border-radius: 9px; padding: 9px 11px; margin-bottom: 9px; background: rgba(18,12,9,0.78); }
+.tech-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.tech-node { padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(200,159,84,0.45); background: rgba(38,27,19,0.92); min-width: 155px; flex: 1; }
+.tech-node.unlocked { border-color: #7ee8be; background: rgba(26,74,56,0.42); }
 .tech-node .tn-top { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; }
-.tech-node .tn-sub { font-size: 11px; color: var(--text-dim); margin-top: 3px; line-height: 1.35; }
+.tech-node .tn-sub { font-size: 11px; color: var(--ink-dim); margin-top: 3px; line-height: 1.35; }
 
-/* Mobile / Narrow Portrait Responsive: keep the 2:3 concept art stage fullscreen & float Build drawer on click! */
-@media (max-width: 1080px) {
-  .wing {
-    position: fixed; top: 44px; bottom: 8px; width: 270px;
-    background: rgba(16,11,8,0.94); border-radius: 12px;
-    transition: transform 0.2s ease;
-  }
-  .wing-left  { left: 8px; transform: translateX(-115%); }
-  .wing-left.mobile-open { transform: translateX(0); }
-  .wing-right { right: 8px; transform: translateX(115%); }
-  .wing-right.mobile-open { transform: translateX(0); }
-  .faction-grid, .map-nodes, .map-inventory { grid-template-columns: 1fr; }
-}
-@media (max-width: 720px) {
-  #tb-stage, #w-next { display: none; }
+.log-list { display: flex; flex-direction: column; gap: 5px; max-height: 55dvh; overflow-y: auto; font-size: 12px; }
+.log-item { padding: 5px 8px; border-radius: 6px; background: rgba(255,255,255,0.04); border-left: 3px solid #a87f44; }
+.log-item.good { border-left-color: #3eb489; color: #c7f7e3; }
+.log-item.bad  { border-left-color: #d94b3d; color: #ffd0cb; }
+.log-item.hero { border-left-color: #f5ca5c; color: #ffecb3; background: rgba(245,202,92,0.1); }
+
+/* Mobile compact adjustments (zero overlap guaranteed!) */
+@media (max-width: 560px) {
+  .faction-grid { grid-template-columns: 1fr; }
+  .stage-top { height: 17%; min-height: 92px; }
+  .opp-quote { display: none; }
+  .sandtable-3d-wrap { width: 88%; }
+  .rim-labels { left: -27px; width: 25px; font-size: 7.5px; }
+  .stage-hand-dock { height: 132px; padding-bottom: 10px; }
+  .card { width: 80px; min-width: 80px; height: 114px; }
+  .card-name { font-size: 11px; }
+  .plaque-btn { min-width: 82px; height: 34px; font-size: 14.5px; padding: 0 9px; letter-spacing: 1.5px; }
+  .res-pill { padding: 3px 6px; font-size: 10.5px; }
+  .stance-mini button { padding: 4px 5px; font-size: 10px; }
+  .city-enemy-plaque, .city-player-plaque { width: 92%; font-size: 10px; }
+  .city-hp-bar { width: 70px; }
+  .unit-medallion { width: 25px; height: 25px; }
+  .unit-token.is-hero .unit-medallion { width: 30px; height: 30px; }
+  .unit-pedestal { width: 32px; height: 9px; }
 }
 </style>
 </head>
@@ -836,9 +832,9 @@ html, body {
   <section id="screen-title" class="screen active">
     <div class="title-card">
       <div class="title-header">
-        <div class="title-badge">CARDV1 · 烛光沙盘对坐视角 DEMO</div>
-        <h1>烛光沙盘 · 三国美少女策略卡牌</h1>
-        <p>桌面烛光沙盘对坐 · 5×13 攻城战场 · 金钱/天命双资源 · 兵营转职 · 公开天气 · 英雄 1→3 星终结形态</p>
+        <div class="title-badge">CARDV1 · 烛光沙盘策略卡牌 DEMO</div>
+        <h1>烛光沙盘 · 三国美少女对弈</h1>
+        <p>5×13 透视沙盘攻城 · 羊皮纸分叉游历 · 金钱/天命双资源 · 英雄 1→3 星终结形态</p>
       </div>
 
       <div class="faction-grid">
@@ -846,17 +842,12 @@ html, body {
           <div class="faction-top">
             <div id="avatar-shu" class="faction-avatar"></div>
             <div>
-              <div class="faction-name">蜀 · 刘备军 <span class="tag-shu">仁德铺场 · 提拔结义</span></div>
+              <div class="faction-name">蜀 · 刘备军 <span class="tag-shu">民心 · 提拔结义</span></div>
               <div class="faction-sub">主将：1★织鞋贩履 → 2★仁德新野 → 3★荆州称霸</div>
             </div>
           </div>
           <div class="faction-desc">
-            先下赚引擎流派！打出廉价民夫积攒<strong>【民心】</strong>，发动在场技能<strong>【仁德提拔】</strong>跳科技原地进化，配合《桃园结义》跨道共享增益，3星终结技铺满全 5 道空营帐并全军突击！
-          </div>
-          <div class="faction-pills">
-            <span class="pill">偏将：陈到 · 糜竺 · 法正 · 廖化</span>
-            <span class="pill">2级名兵：白耳兵 · 连弩兵 · 藤甲兵 · 白马义从</span>
-            <span class="pill">奇观：木牛流马坊</span>
+            打出民夫攒【民心】、发动【仁德提拔】原地跳科技进化，配合《桃园结义》跨道共享增益，3★终结技铺满 5 道空营帐全军突击！
           </div>
         </div>
 
@@ -864,229 +855,195 @@ html, body {
           <div class="faction-top">
             <div id="avatar-wei" class="faction-avatar"></div>
             <div>
-              <div class="faction-name">魏 · 曹操军 <span class="tag-wei">骑兵屠城 · 迁都洛阳</span></div>
+              <div class="faction-name">魏 · 曹操军 <span class="tag-wei">献刀 · 迁都洛阳</span></div>
               <div class="faction-sub">主将：1★刺董校尉 → 2★挟天子令 → 3★魏武挥鞭</div>
             </div>
           </div>
           <div class="faction-desc">
-            高费重骑霸主流派！1星<strong>【献刀】</strong>刺杀敌将，2星踏入敌方领土发动<strong>【屠城】</strong>拆房夺金，3星触发终结技<strong>【迁都洛阳】</strong>——主城血量翻倍回满并突破 4 级帝都上限！
-          </div>
-          <div class="faction-pills">
-            <span class="pill">偏将：曹洪 · 乐进 · 满宠 · 于禁 · 荀攸</span>
-            <span class="pill">2级名兵：虎豹骑 · 陷阵营 · 青州兵 · 霹雳车</span>
-            <span class="pill">奇观：铜雀台</span>
+            1★【献刀】刺杀敌英雄，2★踏入敌领土【屠城】拆房夺金，3★触发【迁都洛阳】血量翻倍回满并突破 4 级帝都上限！
           </div>
         </div>
       </div>
 
       <div class="mode-bar">
-        <div style="font-size:12px;color:var(--text-dim)">
-          支持 PC 宽屏与手机竖屏直接体验 · 内置「沙盒调试」可随时加金/加天命快速测 3★ 终结技
-        </div>
-        <div class="mode-opts">
-          <button class="btn btn-jade" onclick="UI.launchGame(false)">🗺️ 开始 3 关完整游历</button>
-          <button class="btn btn-primary" onclick="UI.launchGame(true)">⚔️ 立刻入座对弈（快速实战）</button>
-        </div>
+        <button class="btn btn-jade" onclick="UI.launchGame(false)">🗺️ 开始羊皮纸分叉游历</button>
+        <button class="btn btn-primary" onclick="UI.launchGame(true)">⚔️ 立刻入座对弈（快速体验）</button>
       </div>
     </div>
   </section>
 
-  <!-- ========== 2. 大地图游历画面 ========== -->
+  <!-- ========== 2. 羊皮纸六边形分叉游历路线图 ========== -->
   <section id="screen-map" class="screen">
-    <div class="map-shell">
-      <div class="map-header">
-        <div>
-          <div style="font-size:12px;color:var(--gold);letter-spacing:1.5px">大地图游历 · 战役路线</div>
-          <h2 id="map-faction-lbl" style="margin:3px 0 0;font-size:22px">蜀 · 刘备军</h2>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-primary" onclick="UI.openDeckEditor()">🃏 编辑出战卡组（<span id="map-deck-count">14</span> 张）</button>
-          <button class="btn" onclick="UI.openRulesModal()">📖 规则速查</button>
-          <button class="btn" onclick="UI.showScreen('title')">↩ 切换势力</button>
-        </div>
+    <header class="map-topbar">
+      <div class="tb-group">
+        <span class="map-title-txt" id="map-faction-lbl">蜀 · 游历路线</span>
       </div>
-
-      <div id="map-nodes" class="map-nodes"></div>
-
-      <div class="map-inventory">
-        <div class="inv-panel">
-          <h3>💎 已携奇物（跨关常驻生效）</h3>
-          <div id="map-relics" class="relic-list"></div>
-        </div>
-        <div class="inv-panel">
-          <h3>🚩 已解锁 2 级兵种兵符（2级郡城后兵营可进阶）</h3>
-          <div id="map-tallies" class="relic-list"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== 3. 烛光沙盘对坐战斗场景 ========== -->
-  <section id="screen-battle" class="screen">
-    <!-- Slim Antique Topbar -->
-    <header class="topbar">
-      <div class="topbar-group">
-        <span class="brand-mini">cardv1</span>
-        <span id="tb-stage" style="font-size:12.5px;font-weight:700">第一战</span>
-        <span id="tb-turn" class="turn-pill">第 1 回合</span>
-      </div>
-
-      <div class="weather-bar">
-        <span id="w-cur" class="w-cur w-sunny">☀️ 晴</span>
-        <span id="w-next" class="w-next">3回合后 → 🌧️雨</span>
-        <button id="btn-change-weather" class="btn btn-xs" onclick="UI.openWeatherModal()" title="消耗 3 天命公开改变天气">改天(3命)</button>
-      </div>
-
-      <div class="topbar-group">
-        <button id="btn-speed" class="btn btn-xs" onclick="UI.toggleSpeed()">⚡1x</button>
-        <button id="btn-sound" class="btn btn-xs" onclick="UI.toggleSound()">🔊</button>
-        <button class="btn btn-xs" onclick="UI.toggleSandbox()">🧪 沙盒</button>
-        <button class="btn btn-xs" onclick="UI.openRulesModal()">📖 规则</button>
-        <button class="btn btn-xs" onclick="UI.showScreen('title')">🏠 主页</button>
+      <div class="tb-group">
+        <button class="btn btn-sm btn-primary" onclick="UI.openDeckEditor()">🃏 编组卡组 (<span id="map-deck-count">14</span>)</button>
+        <button class="btn btn-sm" onclick="UI.openRulesModal()">📖 规则</button>
+        <button class="btn btn-sm" onclick="UI.showScreen('title')">↩ 势力</button>
       </div>
     </header>
 
-    <!-- Collapsible Sandbox Cheat Bar -->
-    <div id="sandbox-bar" class="sandbox-bar">
-      <strong style="color:var(--gold)">🧪 验证调试栏：</strong>
-      <button class="btn btn-xs" onclick="UI.cheat('gold')">+50 金钱</button>
-      <button class="btn btn-xs" onclick="UI.cheat('fate')">+3 天命</button>
-      <button class="btn btn-xs" onclick="UI.cheat('draw')">抽 2 牌</button>
-      <button class="btn btn-xs" onclick="UI.cheat('weather')">切换下一天气</button>
-      <button class="btn btn-xs btn-crimson" onclick="UI.cheat('win')">直接破敌城</button>
-      <span style="color:var(--text-dim);margin-left:auto">快速验证 3★ 英雄、4级洛阳、2级名兵与锦囊 Combo</span>
+    <div class="parchment-stage">
+      <div id="parchment-scroll" class="parchment-scroll">
+        <!-- Subtle Vintage Parchment Watermark Art -->
+        <svg class="parchment-bg-svg" viewBox="0 0 1000 550" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#5c4020" stroke-width="1.5">
+          <circle cx="160" cy="140" r="95" stroke-dasharray="6 5"/>
+          <circle cx="160" cy="140" r="70"/>
+          <path d="M160 30 L160 250 M50 140 L270 140"/>
+          <path d="M70 430 Q180 390 290 440 T490 430" stroke-dasharray="4 4"/>
+          <path d="M560 95 Q660 65 760 115 T930 100" stroke-dasharray="5 5"/>
+          <circle cx="780" cy="280" r="110" stroke-dasharray="8 6"/>
+          <path d="M680 460 Q790 410 910 455"/>
+          <text x="190" y="485" font-family="serif" font-size="22" fill="#5c4020" opacity="0.55">三国游历舆图 · 择道而行</text>
+          <text x="640" y="160" font-family="serif" font-size="16" fill="#5c4020" opacity="0.45">黄巾起 · 虎牢雄关 · 终局争霸</text>
+        </svg>
+        <svg id="map-edges-svg" class="map-edges-svg" viewBox="0 0 1000 550" preserveAspectRatio="none"></svg>
+        <div id="map-hex-layer" style="position:absolute;inset:0;z-index:4;"></div>
+      </div>
     </div>
 
-    <!-- Ambient Room Viewport: Left Wing | Centerpiece Concept Art Stage | Right Wing -->
-    <div class="room-viewport">
-      <!-- Left Wing: Construction Drawer, Hero Skill, Relics -->
-      <aside id="wing-left" class="wing wing-left">
-        <div id="build-panel" class="panel-box">
-          <div class="panel-title">
-            <span>🏗️ 建设与主城</span>
-            <button id="btn-open-barracks" class="btn btn-xs btn-jade" onclick="UI.openBarracksModal()">兵营科技</button>
-          </div>
-          <div class="city-upgrade-box">
-            <div id="city-lv-info"></div>
-            <button id="btn-upgrade-city" class="btn btn-xs btn-primary" onclick="Game.upgradeCity('player')">升级</button>
-          </div>
-          <div id="build-grid" class="build-grid"></div>
-          <div style="margin-top:5px;font-size:10.5px;color:var(--text-dim)">
-            兵营状态：<strong id="barracks-status" style="color:#a8f7d6">需先建兵营</strong>
-          </div>
-        </div>
+    <footer class="map-footer-bar">
+      <div class="map-legend">
+        <span>点击<strong style="color:#ffba5a">发光六边形</strong>沿虚线推进：</span>
+        <span>🔥 战斗/锻造</span>
+        <span>💰 市集补给</span>
+        <span>❤️ 大营休整</span>
+        <span>❓ 奇遇支线</span>
+        <span>🎯 精英</span>
+        <span>💀 Boss</span>
+      </div>
+      <div id="map-relics" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center"></div>
+    </footer>
+  </section>
 
-        <div class="panel-box">
-          <div class="panel-title"><span>🌟 英雄在场技能卡</span></div>
-          <div id="hero-skill-box"></div>
-        </div>
+  <!-- ========== 3. 烛光书房对坐 5×13 沙盘战斗界面（零两侧杂栏） ========== -->
+  <section id="screen-battle" class="screen">
+    <!-- Minimal Imperial Top Strip -->
+    <header class="topbar">
+      <div class="tb-group">
+        <button class="btn btn-xs" onclick="UI.backToMapOrTitle()">🗺️ 路线</button>
+        <span id="tb-turn" class="turn-pill">第 1 回合</span>
+      </div>
 
-        <div class="panel-box">
-          <div class="panel-title"><span>💎 生效奇物</span></div>
-          <div id="battle-relics" class="relic-list"></div>
-        </div>
-      </aside>
+      <button id="weather-pill" class="weather-pill" onclick="UI.openWeatherModal()" title="点击查看天气效果或花 3 天命改天">
+        <span id="w-cur" class="w-sunny">☀️ 晴</span>
+        <span id="w-next" style="opacity:0.75;font-size:10.5px">3→🌧️</span>
+      </button>
 
-      <!-- CENTERPIECE: Exact Concept Art Candlelight Study + Female Opponent + Live 3D Sandtable -->
+      <div class="tb-group">
+        <button class="btn btn-xs" onclick="UI.openRelicsModal()">💎 <span id="relic-cnt">3</span></button>
+        <button class="btn btn-xs" onclick="UI.openLogModal()">📜</button>
+        <button class="btn btn-xs" onclick="UI.openMenuModal()">⚙ 菜单</button>
+      </div>
+    </header>
+
+    <!-- Main Centerpiece Viewport -->
+    <div class="battle-viewport">
       <main id="table-stage" class="table-stage">
-        <!-- Stage 2 Lv Bu Alternate Boss Backdrop -->
         <div id="boss-top-override" class="boss-top-override"></div>
-        <!-- Animated Candlelight Flicker -->
         <div class="candle-glow"></div>
-        <!-- Live Weather Atmosphere FX -->
         <div id="weather-fx" class="weather-fx"></div>
 
-        <!-- Female Opponent Quote Bubble -->
-        <div id="opp-quote" class="opp-quote">「且看君如何破我沙盘军阵？」</div>
-
-        <!-- Targeting Prompt Pill -->
-        <div id="prompt-bar" class="prompt-bar">
-          <span id="prompt-text"></span>
-          <button class="btn btn-xs" onclick="UI.cancelAction()">取消 (Esc)</button>
-        </div>
-
-        <!-- Enemy Main City Plaque on Far Rim -->
-        <div class="city-enemy-plaque">
-          <span id="e-city-title">🏯 敌方主城</span>
-          <span id="e-city-res" style="font-size:10.5px;opacity:0.9"></span>
-          <div class="city-hp-bar">
-            <div id="e-city-hp-fill" class="city-hp-fill" style="width:100%"></div>
-            <div id="e-city-hp-txt" class="city-hp-text">20 / 20</div>
+        <!-- ROW 1: Opponent Portrait & Enemy City Plaque -->
+        <div class="stage-top">
+          <div id="opp-quote" class="opp-quote">「且看君如何破我沙盘军阵？」</div>
+          <div class="city-enemy-plaque">
+            <span id="e-city-title">🏯 敌方主城</span>
+            <span id="e-city-res" style="font-size:10px;opacity:0.88"></span>
+            <div class="city-hp-bar">
+              <div id="e-city-hp-fill" class="city-hp-fill" style="width:100%"></div>
+              <div id="e-city-hp-txt" class="city-hp-text">20/20</div>
+            </div>
           </div>
         </div>
 
-        <!-- LIVE 3D PERSPECTIVE 5×13 SANDTABLE -->
-        <div class="sandtable-3d-wrap">
-          <div class="sandtable-3d-plane">
-            <div id="rim-labels" class="rim-labels"></div>
-            <div id="board-grid" class="board-grid"></div>
-            <div id="fx-layer" class="fx-layer"></div>
+        <!-- ROW 2: Live 3D 5×13 Sandtable Board -->
+        <div class="stage-board-zone">
+          <div class="sandtable-3d-wrap">
+            <div class="sandtable-3d-plane">
+              <div id="rim-labels" class="rim-labels"></div>
+              <div id="board-grid" class="board-grid"></div>
+              <div id="fx-layer" class="fx-layer"></div>
+            </div>
+          </div>
+
+          <!-- Hearthstone-style Floating Hero Skill Orb -->
+          <div id="hero-orb-wrap" class="hero-orb-wrap">
+            <button id="hero-orb-btn" class="hero-orb" onclick="UI.toggleHeroSkill()">
+              <span id="hero-orb-cost" class="hero-orb-cost">1命</span>
+              <span id="hero-orb-name">仁德提拔</span>
+            </button>
+            <div id="hero-orb-task" class="hero-orb-task">民心 0/3</div>
+          </div>
+
+          <!-- Player Main City Bar -->
+          <div id="p-city-banner" class="city-player-plaque" onclick="UI.onPlayerCityClick()">
+            <span id="p-city-title">🏰 我方·1级营寨</span>
+            <span id="res-piles" style="font-size:10px;opacity:0.85">牌库10 · 手牌4/7</span>
+            <div class="city-hp-bar">
+              <div id="p-city-hp-fill" class="city-hp-fill" style="width:100%"></div>
+              <div id="p-city-hp-txt" class="city-hp-text">25/25</div>
+            </div>
           </div>
         </div>
 
-        <!-- Player Main City Plaque on Near Rim -->
-        <div id="p-city-banner" class="city-player-plaque" onclick="UI.onPlayerCityClick()">
-          <span id="p-city-title">🏰 我方主城</span>
-          <span id="res-piles" style="font-size:10px;opacity:0.85">牌库 10 · 手牌 4/7</span>
-          <div class="city-hp-bar">
-            <div id="p-city-hp-fill" class="city-hp-fill" style="width:100%"></div>
-            <div id="p-city-hp-txt" class="city-hp-text">25 / 25</div>
-          </div>
-        </div>
-
-        <!-- Signature Dual Lacquer Action Plaques: ❖ 建设 ❖  &  ❖ 进攻 ❖ -->
-        <div class="table-action-row">
-          <div class="res-pill" title="金钱（当前 / 存储上限）">💰 <span id="res-gold" style="color:var(--gold)">20/40</span></div>
-          <button id="btn-plaque-build" class="plaque-btn plaque-build" onclick="UI.toggleBuildFocus()">
+        <!-- ROW 3: Guaranteed Unobstructed Action Bar (建设 & 进攻 NEVER covered!) -->
+        <div class="stage-action-bar">
+          <div id="pill-gold" class="res-pill" title="金钱（当前 / 上限）">💰<span id="res-gold" style="color:var(--gold-text)">20/40</span></div>
+          <button id="btn-plaque-build" class="plaque-btn plaque-build" onclick="UI.openBuildModal()">
             <span class="plaque-orn">❖</span>建设<span class="plaque-orn">❖</span>
           </button>
           <button id="btn-end-turn" class="plaque-btn plaque-attack" onclick="UI.onEndTurnClick()">
             <span class="plaque-orn">❖</span>进攻<span class="plaque-orn">❖</span>
           </button>
-          <div class="res-pill" title="天命（用于英雄与超自然大计）">🔮 <span id="res-fate" style="color:var(--fate)">1/10</span></div>
+          <div id="pill-fate" class="res-pill" title="天命（英雄与超自然大计）">🔮<span id="res-fate" style="color:var(--fate-color)">1/10</span></div>
           <div class="stance-mini" title="新部署单位默认姿态">
             <button id="stance-attack" class="active" onclick="UI.setStance('attack')">⚔攻</button>
             <button id="stance-defend" onclick="UI.setStance('defend')">🛡守</button>
           </div>
         </div>
 
-        <!-- Fanned Illustrated Heroine Cards Held at Bottom -->
-        <div class="hand-fan-wrap">
+        <!-- ROW 4: Dedicated Unclipped Collectible Card Hand Dock -->
+        <div class="stage-hand-dock">
           <div id="hand-zone" class="hand-zone"></div>
         </div>
       </main>
-
-      <!-- Right Wing: Guide, Hover Inspector, Battle Log -->
-      <aside id="wing-right" class="wing wing-right">
-        <div id="guide-strip" class="guide-strip"></div>
-
-        <div class="panel-box">
-          <div class="panel-title"><span>🔍 详情检视（悬停棋子/卡牌）</span></div>
-          <div id="inspect-body" class="inspect-body">
-            <div style="color:var(--text-dim)">悬停沙盘上的棋子、建筑、或底部手牌，可查看完整数值、被动与羁绊彩蛋。</div>
-          </div>
-        </div>
-
-        <div class="panel-box" style="flex:1;display:flex;flex-direction:column;min-height:130px">
-          <div class="panel-title"><span>📜 沙盘战报</span></div>
-          <div id="log-list" class="log-list"></div>
-        </div>
-      </aside>
     </div>
   </section>
 
-  <!-- Floating Hero Level-up / Event Banner -->
-  <div id="big-banner" class="big-banner">
+  <!-- Floating Non-Blocking Card/Unit Hover Preview -->
+  <div id="hover-preview" class="hover-preview">
+    <div id="hp-thumb" class="hp-thumb"></div>
+    <div class="hp-info">
+      <div class="hp-head"><span id="hp-title"></span><span id="hp-cost"></span></div>
+      <div id="hp-meta" class="hp-meta"></div>
+      <div id="hp-desc" class="hp-desc"></div>
+    </div>
+  </div>
+
+  <!-- Targeting Prompt Bar (always has clear Cancel ✕ button!) -->
+  <div id="prompt-bar" class="prompt-bar">
+    <span id="prompt-text"></span>
+    <button class="btn btn-xs btn-crimson" onclick="UI.cancelAction()">取消 ✕</button>
+  </div>
+
+  <!-- Toast Error/Info Feedback -->
+  <div id="toast-msg" class="toast-msg"></div>
+
+  <!-- Cinematic Turn / Hero Level-Up Banner -->
+  <div id="turn-banner" class="turn-banner">
     <h2 id="banner-title"></h2>
     <p id="banner-sub"></p>
   </div>
 
-  <!-- Generic Modal -->
+  <!-- Universal Clean Modal (Click backdrop OR big ✕ 关闭 button to dismiss!) -->
   <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) UI.closeModal()">
     <div class="modal-card">
       <div class="modal-head">
         <h2 id="modal-title"></h2>
-        <button class="btn btn-xs" onclick="UI.closeModal()">✕ 关闭</button>
+        <button class="modal-close-btn" onclick="UI.closeModal()">✕ 关闭</button>
       </div>
       <div id="modal-body"></div>
     </div>
@@ -1545,6 +1502,44 @@ function getCampaignStages(playerFaction) {
   ];
 }
 
+// ===== Parchment Branching Hex Route Map (matches reference graph!) =====
+function createCampaignGraph(playerFaction) {
+  const stages = getCampaignStages(playerFaction);
+  const stageYellow = stages[0];
+  const stageLvbu = stages[2];
+  const stageBoss = stages[3];
+  const stageSkirmish = {
+    nodeType: "battle", id: "skirmish", title: "粮道遭遇战", enemyName: "西凉先锋 · 华雄", enemyHero: "zhangbao",
+    cityHp: 22, startWeather: "rain",
+    quote: "「尔等速速留下粮草，否则踏平尔营！」",
+    desc: "雨天遭遇战：经济收税 +25%，渡河减速，适合体验雨天运营与兵营转职。",
+    initBuildings: [{ r: 2, c: 1, id: "farm" }, { r: 4, c: 2, id: "barricade" }],
+    initUnits: [{ r: 3, c: 3, kind: "troop", refId: "swordsman", stance: "attack" }],
+    aiStyle: "yellow_turban", enemyBranches: ["sword", "archer"]
+  };
+
+  return {
+    startId: "n0",
+    nodes: [
+      { id: "n0",  x: 7,  y: 49, icon: "fire",   type: "battle", label: "黄巾前哨", sub: "首战 · 张宝", stage: stageYellow, next: ["n1", "n2"] },
+      { id: "n1",  x: 18, y: 31, icon: "bag",    type: "supply", label: "军需市集", sub: "挑选奇物/新卡", next: ["n3", "n4"] },
+      { id: "n2",  x: 18, y: 78, icon: "march",  type: "event",  label: "急行捷径", sub: "行军奇遇", next: ["n5"] },
+      { id: "n3",  x: 30, y: 15, icon: "hat",    type: "mystic", label: "水镜茅庐", sub: "传说奇物/锦囊", next: ["n6"] },
+      { id: "n4",  x: 30, y: 47, icon: "march",  type: "battle", label: "粮道伏击", sub: "雨天遭遇战", stage: stageSkirmish, next: ["n6"] },
+      { id: "n5",  x: 30, y: 67, icon: "fire",   type: "forge",  label: "兵营锻造", sub: "解锁2级名兵符", next: ["n6"] },
+      { id: "n6",  x: 42, y: 33, icon: "heart",  type: "camp",   label: "中军大营", sub: "整编卡组/领赏", next: ["n7", "n8"] },
+      { id: "n7",  x: 53, y: 33, icon: "quest",  type: "event",  label: "名将支线", sub: "专属剧情奇物", next: ["n9"] },
+      { id: "n8",  x: 53, y: 51, icon: "target", type: "battle", label: "虎牢雄关", sub: "精英战 · 吕布", stage: stageLvbu, next: ["n9"] },
+      { id: "n9",  x: 64, y: 78, icon: "fire",   type: "forge",  label: "精锐演武", sub: "全兵符/强卡", next: ["n10"] },
+      { id: "n10", x: 74, y: 32, icon: "quest",  type: "mystic", label: "观星秘境", sub: "超自然大计", next: ["n11", "n12", "n13"] },
+      { id: "n11", x: 84, y: 45, icon: "bag",    type: "supply", label: "珍宝阁",   sub: "战前传说奇物", next: ["n14"] },
+      { id: "n12", x: 84, y: 62, icon: "bag",    type: "supply", label: "点将台",   sub: "战前偏将招揽", next: ["n14"] },
+      { id: "n13", x: 84, y: 79, icon: "bag",    type: "forge",  label: "军械库",   sub: "战前名兵兵符", next: ["n14"] },
+      { id: "n14", x: 94, y: 53, icon: "boss",   type: "battle", label: "终局决战", sub: `Boss · ${stageBoss.enemyName}`, stage: stageBoss, next: [] }
+    ]
+  };
+}
+
 // Card & Unit artwork mapping to concept-art portraits
 function getArtForCard(card) {
   if (card.kind === "hero") {
@@ -1595,6 +1590,9 @@ const Game = (() => {
   let hooks = {
     onRender: () => {},
     onBanner: () => {},
+    onTurnBanner: () => {},
+    onResPulse: () => {},
+    onImpact: () => {},
     onFloat: () => {},
     onBolt: () => {},
     onCellAnim: () => {},
@@ -1625,25 +1623,31 @@ const Game = (() => {
     const defaultTallies = faction === "shu"
       ? ["tengjia", "baier", "liannu", "wudang", "baima", "jinglan"]
       : ["xianzhen", "qingzhou", "xiandeng", "hubao", "xiliang", "pili"];
-    const starterRelic = faction === "shu" ? "march_pouch" : "march_pouch";
+    const starterRelic = "march_pouch";
+    const graph = createCampaignGraph(faction);
     campaign = {
       faction,
       quickMode,
       deck: createStarterDeck(faction),
       pool: [],
       relics: [starterRelic],
-      tallies: defaultTallies.slice(0, 3), // start with 3 elite tallies, unlock more during campaign
+      tallies: defaultTallies.slice(0, 3),
       allFactionTallies: defaultTallies,
       stageIdx: 0,
       stages: getCampaignStages(faction),
-      completedNodes: []
+      completedNodes: [],
+      graph,
+      currentNodeId: null,
+      visitedNodeIds: [],
+      traveledEdges: [],
+      activeNodeId: null
     };
     if (quickMode) {
-      // Quick mode gives extra starter relic & all 6 faction tallies for instant full testing
       campaign.tallies = defaultTallies.slice();
       campaign.relics = faction === "shu"
         ? ["march_pouch", "summon_token", "eight_stones"]
         : ["march_pouch", "summon_token", "tuntian_edict"];
+      campaign.activeNodeId = "n0";
       startBattle(campaign.stages[0]);
     }
     return campaign;
@@ -1780,11 +1784,13 @@ const Game = (() => {
       st.gold = total;
     }
     if (reason) addLog(`${side === "player" ? "我方" : "敌方"} ${reason} +${amt}金`, side === "player" ? "good" : "");
+    if (side === "player") hooks.onResPulse("gold", `+${amt}`);
   }
 
   function addFate(side, amt) {
     const st = battle.sides[side];
     st.fate = Math.min(10, Math.max(0, st.fate + amt));
+    if (side === "player" && amt > 0) hooks.onResPulse("fate", `+${amt}`);
   }
 
   function getEffectiveCardCost(side, card) {
@@ -2027,6 +2033,10 @@ const Game = (() => {
 
     if (side === "player") {
       addLog(`—— 第 ${battle.turn} 回合：收税 +${finalGold}金${fateGain > 0 ? `，天命 +${fateGain}` : ""} ——`, "");
+      const wName = WEATHER_INFO[battle.weather].icon + WEATHER_INFO[battle.weather].name;
+      hooks.onTurnBanner(`第 ${battle.turn} 回合 · 我方行动`, `收税 +${finalGold}金${fateGain > 0 ? ` · 天命 +${fateGain}` : ""} · 天气 ${wName}`, "player");
+    } else {
+      hooks.onTurnBanner(`敌方回合 · ${battle.stage.enemyName}`, `敌军正在调兵遣将…`, "enemy");
     }
     hooks.onRender();
   }
@@ -2110,6 +2120,7 @@ const Game = (() => {
     placeBuildingRaw(side, r, c, bldgId);
     SFX.build();
     addLog(`${side === "player" ? "我方" : "敌方"} 建造了【${def.name}】（道${c + 1}）`, side === "player" ? "good" : "");
+    hooks.onImpact(r, c, "build");
     hooks.onFloat(r, c, `建 ${def.name}`, "#ffe394");
     hooks.onRender();
     return true;
@@ -2469,6 +2480,7 @@ const Game = (() => {
     u.hp -= dmg;
     SFX.hit();
     hooks.onCellAnim(r, c, "anim-hit");
+    hooks.onImpact(r, c, isFire ? "fire" : "hit");
     hooks.onFloat(r, c, `-${dmg}${isFire ? "🔥" : ""}`, isFire ? "#ff8844" : "#ff6b6b");
 
     // 陈到受击彩蛋：为刘备 +1 民心
@@ -2702,6 +2714,8 @@ const Game = (() => {
       const rush = lbStar >= 3;
 
       spawnUnit(side, r, c, { kind: "troop", refId: ref, stance, bonusAtk: bonus, bonusHp: bonus, rush });
+      hooks.onImpact(r, c, "summon");
+      hooks.onFloat(r, c, `${TROOPS[ref].name}登场`, "#8ef5c8");
       addLog(`部署【${TROOPS[ref].name}】（道${c + 1} · ${stance === "attack" ? "出击" : "驻守"}）`, "good");
 
       if (lb) {
@@ -2734,6 +2748,8 @@ const Game = (() => {
       }
     } else if (card.kind === "deputy") {
       spawnUnit(side, r, c, { kind: "deputy", refId: card.refId, stance });
+      hooks.onImpact(r, c, "summon");
+      hooks.onFloat(r, c, `${DEPUTIES[card.refId].name}登场!`, "#d8b4ff");
       addLog(`偏将【${DEPUTIES[card.refId].name}】登场（道${c + 1}）！`, "good");
     }
 
@@ -3115,14 +3131,16 @@ const Game = (() => {
   async function endPlayerTurn() {
     if (battle.busy || battle.phase !== "player" || battle.winner) return;
     battle.busy = true;
+    hooks.onTurnBanner("⚔️ 我方全军进军！", "箭塔齐射 → 棋子沿道推进与交战", "attack");
     hooks.onRender();
+    await sleep(420);
 
     await resolveSideAutoPhase("player");
     if (battle.winner) { battle.busy = false; hooks.onRender(); return; }
 
     // Enemy Turn
     startTurn("enemy");
-    await sleep(320);
+    await sleep(550);
     await AI.runEnemyTurn();
     if (battle.winner) { battle.busy = false; hooks.onRender(); return; }
 
@@ -3597,41 +3615,54 @@ const AI = (() => {
 
 
 // ===== ui.js =====
-// Interactive UI Controller for cardv1 Candlelight Sandtable Demo
+// Unified Antique Tabletop UI Controller for cardv1 Demo
 const UI = (() => {
   let selectedFaction = "shu";
-  let deployStance = "attack"; // "attack" | "defend"
-  let actionMode = null; // null | { type: "card", idx, card, step, picked1 } | { type: "build", bldgId } | { type: "heroSkill" } | { type: "discard", need }
+  let deployStance = "attack";
+  let actionMode = null; // null | { type:"card", idx, card, step, picked1 } | { type:"build", bldgId } | { type:"heroSkill" } | { type:"discard", need }
   let bannerTimer = null;
+  let toastTimer = null;
 
   const $ = id => document.getElementById(id);
+
+  // Clean crisp white SVG icons for the Parchment Hex Route Map (matching reference image!)
+  const HEX_ICONS = {
+    fire:   `<path d="M16 3C16 3 22 9.5 22 15.5C22 19.6 19.2 23 15 23C10.8 23 8 19.8 8 15.8C8 13.2 9.4 10.7 11 9C11 11.4 12.6 12.6 13.2 12.6C12.2 9.6 13.5 5.4 16 3Z"/>`,
+    bag:    `<path d="M11 4H19L17.5 8H12.5L11 4ZM10 9.5C7 11.5 6 15 6 18.2C6 21.2 9.2 23 15 23C20.8 23 24 21.2 24 18.2C24 15 23 11.5 20 9.5H10Z"/>`,
+    march:  `<path d="M6 7L14 14L6 21V17L10 14L6 11V7ZM14 7L22 14L14 21V17L18 14L14 11V7Z"/>`,
+    hat:    `<path d="M15 4L21 17H9L15 4ZM4 19.5C4 18 9 17 15 17C21 17 26 18 26 19.5C26 21.2 21 22.5 15 22.5C9 22.5 4 21.2 4 19.5Z"/>`,
+    heart:  `<path d="M15 23.5L6.5 15.2C4.2 12.8 4.2 9 6.6 6.8C8.8 4.8 12.3 5.2 14.3 7.4L15 8.2L15.7 7.4C17.7 5.2 21.2 4.8 23.4 6.8C25.8 9 25.8 12.8 23.5 15.2L15 23.5Z"/>`,
+    quest:  `<path d="M14.8 4C11.2 4 8.8 6.2 8.8 9.2H12.2C12.2 7.8 13.2 6.8 14.8 6.8C16.4 6.8 17.4 7.7 17.4 9C17.4 10.1 16.7 10.8 15.3 11.7C13.7 12.7 13.1 13.9 13.1 16.2H16.3C16.3 14.7 16.8 14 18.1 13.1C19.8 11.9 20.9 10.6 20.9 8.7C20.9 5.8 18.5 4 14.8 4ZM13 18.8V22.5H16.6V18.8H13Z"/>`,
+    target: `<path d="M15 4V7.2C19.3 7.7 22.3 10.7 22.8 15H26V17.4H22.8C22.3 21.7 19.3 24.7 15 25.2V28H12.6V25.2C8.3 24.7 5.3 21.7 4.8 17.4H2V15H4.8C5.3 10.7 8.3 7.7 12.6 7.2V4H15ZM13.8 9.6C10.5 9.6 7.8 12.3 7.8 16.2C7.8 19.9 10.5 22.6 13.8 22.6C17.1 22.6 19.8 19.9 19.8 16.2C19.8 12.3 17.1 9.6 13.8 9.6ZM13.8 13.4A2.8 2.8 0 1 1 13.8 19A2.8 2.8 0 1 1 13.8 13.4Z"/>`,
+    boss:   `<path d="M15 4C9.5 4 5.5 8 5.5 13C5.5 16.3 7.3 19.1 10 20.5V23.5H12.5V21.5H14V23.5H16V21.5H17.5V23.5H20V20.5C22.7 19.1 24.5 16.3 24.5 13C24.5 8 20.5 4 15 4ZM11 15.2A2.2 2.2 0 1 1 11 10.8A2.2 2.2 0 1 1 11 15.2ZM19 15.2A2.2 2.2 0 1 1 19 10.8A2.2 2.2 0 1 1 19 15.2Z"/>`
+  };
 
   function init() {
     Game.setHooks({
       onRender: renderBattle,
-      onBanner: showBanner,
+      onBanner: (t, s) => showTurnBanner(t, s, "hero"),
+      onTurnBanner: (t, s, tone) => showTurnBanner(t, s, tone),
+      onResPulse: pulseResource,
+      onImpact: spawnImpact,
       onFloat: spawnFloat,
       onBolt: spawnBolt,
       onCellAnim: triggerCellAnim,
       onBattleEnd: showBattleResult
     });
 
-    renderTitleScreen();
+    $("avatar-shu").innerHTML = AVATARS.shu;
+    $("avatar-wei").innerHTML = AVATARS.wei;
+    updateFactionSelection();
     showScreen("title");
   }
 
   function showScreen(name) {
+    closeModal();
+    hidePreview();
     document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
     $("screen-" + name).classList.add("active");
     if (name === "map") renderMapScreen();
     if (name === "battle") renderBattle();
-  }
-
-  // ===== 1. Title Screen =====
-  function renderTitleScreen() {
-    $("avatar-shu").innerHTML = AVATARS.shu;
-    $("avatar-wei").innerHTML = AVATARS.wei;
-    updateFactionSelection();
   }
 
   function selectFaction(f) {
@@ -3649,159 +3680,239 @@ const UI = (() => {
     SFX.drum();
     actionMode = null;
     Game.startNewCampaign(selectedFaction, quickMode);
-    if (quickMode) showScreen("battle");
-    else showScreen("map");
+    showScreen(quickMode ? "battle" : "map");
   }
 
-  // ===== 2. Campaign Map Screen =====
+  function backToMapOrTitle() {
+    const camp = Game.getCampaign();
+    if (camp && !camp.quickMode) showScreen("map");
+    else showScreen("title");
+  }
+
+  // ===== 2. Parchment Hex Branching Route Map =====
+  function getReachableNodeIds(camp) {
+    const g = camp.graph;
+    if (!camp.currentNodeId) return [g.startId];
+    const cur = g.nodes.find(n => n.id === camp.currentNodeId);
+    return cur ? cur.next.slice() : [];
+  }
+
   function renderMapScreen() {
     const camp = Game.getCampaign();
-    if (!camp) return;
-    $("map-faction-lbl").textContent = camp.faction === "shu" ? "蜀 · 仁德刘备军" : "魏 · 霸主曹操军";
+    if (!camp || !camp.graph) return;
+    $("map-faction-lbl").textContent = camp.faction === "shu" ? "蜀 · 刘备游历路线" : "魏 · 曹操游历路线";
     $("map-deck-count").textContent = camp.deck.length;
 
-    const nodesEl = $("map-nodes");
-    nodesEl.innerHTML = "";
-    camp.stages.forEach((st, idx) => {
-      const done = camp.completedNodes.includes(idx);
-      const avail = idx === camp.stageIdx;
-      const div = document.createElement("div");
-      div.className = "map-node " + (done ? "done" : (avail ? "available" : "locked"));
-      const tag = st.nodeType === "event" ? "分叉奇遇节点" : (idx === camp.stages.length - 1 ? "最终大战役 Boss" : `战役节点 ${idx + 1}`);
-      div.innerHTML = `
-        <div class="map-node-tag">${done ? "✅ 已完成 · " : (avail ? "▶ 当前可进入 · " : "🔒 未解锁 · ")}${tag}</div>
-        <div class="map-node-title">${st.title}</div>
-        <div class="map-node-desc">${st.desc}</div>
-        ${st.enemyName ? `<div style="margin-top:8px;font-size:11.5px;color:#ffb4a8;">对手：${st.enemyName}（主城 ${st.cityHp} 血）</div>` : ""}
+    const g = camp.graph;
+    const reachable = new Set(getReachableNodeIds(camp));
+    const visited = new Set(camp.visitedNodeIds);
+
+    // 1. Draw dashed connecting paths in SVG (1000 x 550 coordinate system)
+    const edgesSvg = $("map-edges-svg");
+    const nodeById = Object.fromEntries(g.nodes.map(n => [n.id, n]));
+    let edgesHtml = "";
+    g.nodes.forEach(from => {
+      from.next.forEach(toId => {
+        const to = nodeById[toId];
+        if (!to) return;
+        const x1 = from.x * 10, y1 = from.y * 5.5;
+        const x2 = to.x * 10, y2 = to.y * 5.5;
+        const edgeKey = `${from.id}->${to.id}`;
+        let cls = "map-edge";
+        if (camp.traveledEdges.includes(edgeKey)) cls += " traveled";
+        else if (camp.currentNodeId === from.id && reachable.has(to.id)) cls += " reachable";
+        edgesHtml += `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      });
+    });
+    edgesSvg.innerHTML = edgesHtml;
+
+    // 2. Render Hexagonal Nodes
+    const layer = $("map-hex-layer");
+    layer.innerHTML = "";
+    g.nodes.forEach(n => {
+      const isCur = camp.currentNodeId === n.id;
+      const isVis = visited.has(n.id);
+      const isReach = reachable.has(n.id);
+      const isBoss = n.icon === "boss";
+
+      const el = document.createElement("div");
+      el.className = `hex-node ${isCur ? "current" : (isVis ? "visited" : (isReach ? "reachable" : "locked"))} ${isBoss ? "boss" : ""}`;
+      el.style.left = n.x + "%";
+      el.style.top = n.y + "%";
+      el.title = `${n.label} — ${n.sub}`;
+      el.innerHTML = `
+        <div class="hex-shape">
+          <svg class="hex-svg" viewBox="0 0 60 68">
+            <polygon class="hex-poly" points="30,3 56,18 56,50 30,65 4,50 4,18"/>
+          </svg>
+          <svg class="hex-icon" viewBox="0 0 30 30">${HEX_ICONS[n.icon] || HEX_ICONS.quest}</svg>
+        </div>
+        <div class="hex-lbl">${isVis && !isCur ? "✓ " : ""}${n.label}</div>
       `;
-      if (avail) {
-        div.onclick = () => enterMapNode(idx);
+      if (isReach) {
+        el.onclick = () => enterRouteNode(n);
       }
-      nodesEl.appendChild(div);
+      layer.appendChild(el);
     });
 
-    // Relics & Tallies
+    // Relics strip
     $("map-relics").innerHTML = camp.relics.map(id => {
       const r = RELICS[id];
-      return `<span class="relic-chip ${r.rarity}" title="${r.desc}">【${r.name}】${r.desc}</span>`;
-    }).join("");
-
-    $("map-tallies").innerHTML = camp.tallies.map(id => {
-      const t = TROOPS[id];
-      return `<span class="relic-chip rare" title="${t.desc}">🚩 ${t.name} (${t.atk}/${t.hp})</span>`;
+      return `<span class="relic-chip ${r.rarity}" title="${r.desc}">💎 ${r.name}</span>`;
     }).join("");
   }
 
-  function enterMapNode(idx) {
+  function enterRouteNode(node) {
     const camp = Game.getCampaign();
-    const st = camp.stages[idx];
     SFX.drum();
-    if (st.nodeType === "event") {
-      openEventModal(idx);
-    } else {
+    const prevId = camp.currentNodeId;
+    if (prevId) camp.traveledEdges.push(`${prevId}->${node.id}`);
+    camp.activeNodeId = node.id;
+
+    if (node.type === "battle") {
       actionMode = null;
-      Game.startBattle(st);
+      Game.startBattle(node.stage);
       showScreen("battle");
+      return;
     }
-  }
 
-  function openEventModal(nodeIdx) {
-    const camp = Game.getCampaign();
-    const factionRelic = camp.faction === "shu" ? "straw_sandals" : "seven_star";
-    const missingTallies = camp.allFactionTallies.filter(id => !camp.tallies.includes(id));
-    const bonusDep = camp.faction === "shu" ? "fazheng" : "xunyou";
-
-    openModal("分叉路线 · 名将支线与奇遇", `
-      <p style="font-size:13px;color:var(--text-dim);margin-top:0;">行军途中前方出现三条分叉小径，择一推进并获取跨关收益：</p>
-      <div class="choice-grid">
-        <div class="choice-card" id="ev-opt-1">
-          <h4><span>👑 拜访名将秘境</span><span style="color:var(--gold)">传说奇物</span></h4>
-          <p>获得势力专属传说奇物<strong>【${RELICS[factionRelic].name}】</strong>：${RELICS[factionRelic].desc}</p>
-        </div>
-        <div class="choice-card" id="ev-opt-2">
-          <h4><span>🚩 整军铸造兵符</span><span style="color:#8ac4ff">全 2 级名兵</span></h4>
-          <p>解锁本势力剩余全部 <strong>2 级三国名兵兵符</strong>，并额外获得稀有奇物<strong>【演武大营图】</strong>（开局送兵营+升路线-5金）！</p>
-        </div>
-        <div class="choice-card" id="ev-opt-3">
-          <h4><span>📜 招贤纳士奇谋</span><span style="color:#8bf0c6">偏将 + 锦囊</span></h4>
-          <p>将强力偏将<strong>【${DEPUTIES[bonusDep].name}】</strong>与超自然锦囊<strong>《水淹七军》《七星续命》</strong>加入你的牌池，并获得<strong>【谋士墨砚】</strong>！</p>
-        </div>
-      </div>
-    `);
-
-    const finish = () => {
-      camp.completedNodes.push(nodeIdx);
-      camp.stageIdx = nodeIdx + 1;
+    // Non-battle route nodes (Supply / Forge / Camp / Mystic / Event)
+    const completeNode = () => {
+      camp.currentNodeId = node.id;
+      if (!camp.visitedNodeIds.includes(node.id)) camp.visitedNodeIds.push(node.id);
       closeModal();
       renderMapScreen();
     };
-    $("ev-opt-1").onclick = () => {
-      if (!camp.relics.includes(factionRelic)) camp.relics.push(factionRelic);
-      SFX.levelUp(); finish();
-    };
-    $("ev-opt-2").onclick = () => {
-      missingTallies.forEach(t => camp.tallies.push(t));
-      if (!camp.relics.includes("drill_camp")) camp.relics.push("drill_camp");
-      SFX.levelUp(); finish();
-    };
-    $("ev-opt-3").onclick = () => {
-      camp.deck.push(makeCardInstance("deputy", bonusDep));
-      camp.deck.push(makeCardInstance("tactic", "shuiyan"));
-      camp.deck.push(makeCardInstance("tactic", "qixing"));
-      if (!camp.relics.includes("inkstone")) camp.relics.push("inkstone");
-      SFX.levelUp(); finish();
-    };
+
+    const fac = camp.faction;
+    if (node.type === "supply") {
+      const availRelics = Object.values(RELICS).filter(r => !camp.relics.includes(r.id) && (!r.faction || r.faction === fac));
+      const picks = availRelics.sort(() => Math.random() - 0.5).slice(0, 3);
+      openModal(`💰 ${node.label} · 择一奇物带入后续战役`, `
+        <div class="choice-grid">
+          ${picks.map((r, i) => `<div class="choice-card" data-sp="${i}">
+            <h4><span>💎 ${r.name}</span><span style="color:var(--gold-text);font-size:11px">${r.cat}</span></h4>
+            <p>${r.desc}</p>
+          </div>`).join("")}
+        </div>
+      `);
+      document.querySelectorAll("[data-sp]").forEach(el => {
+        el.onclick = () => {
+          camp.relics.push(picks[Number(el.dataset.sp)].id);
+          SFX.levelUp();
+          completeNode();
+        };
+      });
+    } else if (node.type === "forge") {
+      const locked = camp.allFactionTallies.filter(id => !camp.tallies.includes(id));
+      const picks = (locked.length ? locked : camp.allFactionTallies).slice(0, 3);
+      openModal(`🔥 ${node.label} · 锻造 2 级三国名兵兵符`, `
+        <p style="font-size:12.5px;color:var(--ink-dim);margin-top:0">选定 1 枚精锐兵符解锁（后续战斗升 2 级郡城后兵营可转职），并额外获得 1 张民夫卡：</p>
+        <div class="choice-grid">
+          ${picks.map((id, i) => {
+            const t = TROOPS[id];
+            return `<div class="choice-card" data-fg="${i}">
+              <h4><span>🚩 ${t.name}</span><span style="color:var(--gold-text)">${t.atk}/${t.hp}</span></h4>
+              <p>${t.desc}</p>
+            </div>`;
+          }).join("")}
+        </div>
+      `);
+      document.querySelectorAll("[data-fg]").forEach(el => {
+        el.onclick = () => {
+          const id = picks[Number(el.dataset.fg)];
+          if (!camp.tallies.includes(id)) camp.tallies.push(id);
+          camp.deck.push(makeCardInstance("minfu", "minfu"));
+          SFX.levelUp();
+          completeNode();
+        };
+      });
+    } else if (node.type === "camp") {
+      openModal(`❤️ ${node.label} · 休整与整编`, `
+        <div class="choice-grid">
+          <div class="choice-card" id="cp-1">
+            <h4><span>🃏 自由整编卡组</span><span style="color:#8af0c4">推荐</span></h4>
+            <p>调整出战卡组结构，完成后获得奇物【屯田诏书】（开局送屯田且升级主城 -10 金）。</p>
+          </div>
+          <div class="choice-card" id="cp-2">
+            <h4><span>🚩 操练全军兵营</span><span style="color:var(--gold-text)">演武大营图</span></h4>
+            <p>直接获得传说奇物【演武大营图】（开局自带兵营与刀兵/弓箭手，升科技 -5 金）！</p>
+          </div>
+        </div>
+      `);
+      $("cp-1").onclick = () => {
+        if (!camp.relics.includes("tuntian_edict")) camp.relics.push("tuntian_edict");
+        SFX.levelUp(); completeNode(); openDeckEditor();
+      };
+      $("cp-2").onclick = () => {
+        if (!camp.relics.includes("drill_camp")) camp.relics.push("drill_camp");
+        SFX.levelUp(); completeNode();
+      };
+    } else {
+      // Mystic / Event Story Fork
+      const facRelic = fac === "shu" ? "straw_sandals" : "seven_star";
+      const depId = fac === "shu" ? "fazheng" : "xunyou";
+      openModal(`❓ ${node.label} · 三国奇遇抉择`, `
+        <div class="choice-grid">
+          <div class="choice-card" id="ev-1">
+            <h4><span>👑 承接名将遗泽</span><span style="color:var(--gold-text)">专属传说</span></h4>
+            <p>获得势力专属传说奇物<strong>【${RELICS[facRelic].name}】</strong>：${RELICS[facRelic].desc}</p>
+          </div>
+          <div class="choice-card" id="ev-2">
+            <h4><span>📜 招揽奇谋偏将</span><span style="color:#d4b3ff">偏将+大计</span></h4>
+            <p>将偏将<strong>【${DEPUTIES[depId].name}】</strong>与超自然大计<strong>《水淹七军》《七星续命》</strong>收入卡组！</p>
+          </div>
+          <div class="choice-card" id="ev-3">
+            <h4><span>🔮 观星秘术</span><span style="color:#9be2ff">墨砚/浑天仪</span></h4>
+            <p>获得<strong>【谋士墨砚】</strong>（首张锦囊连发 2 次）与<strong>《顺天应时》</strong>锦囊卡！</p>
+          </div>
+        </div>
+      `);
+      $("ev-1").onclick = () => { if (!camp.relics.includes(facRelic)) camp.relics.push(facRelic); SFX.levelUp(); completeNode(); };
+      $("ev-2").onclick = () => { camp.deck.push(makeCardInstance("deputy", depId), makeCardInstance("tactic", "shuiyan"), makeCardInstance("tactic", "qixing")); SFX.levelUp(); completeNode(); };
+      $("ev-3").onclick = () => { if (!camp.relics.includes("inkstone")) camp.relics.push("inkstone"); camp.deck.push(makeCardInstance("tactic", "shuntian")); SFX.levelUp(); completeNode(); };
+    }
   }
 
   function openDeckEditor() {
     const camp = Game.getCampaign();
     if (!camp) return;
-    const renderBody = () => {
+    const draw = () => {
       const deckHtml = camp.deck.map((c, i) => {
         const m = getCardMeta(c);
-        return `<div class="choice-card" style="padding:8px 10px" data-remove="${i}">
-          <h4><span>${m.name}</span><span style="color:${m.costType === "fate" ? "var(--fate)" : "var(--gold)"}">${m.cost}${m.costType === "fate" ? "天命" : "金"}</span></h4>
-          <p>${m.typeLabel} · 点击移出出战卡组</p>
+        return `<div class="choice-card" style="padding:8px 10px" data-rm="${i}">
+          <h4><span>${m.name}</span><span style="color:${m.costType === "fate" ? "var(--fate-color)" : "var(--gold-text)"}">${m.cost}${m.costType === "fate" ? "命" : "金"}</span></h4>
+          <p>${m.typeLabel} · 点击移出</p>
         </div>`;
       }).join("");
       const poolHtml = camp.pool.length === 0
-        ? `<p style="color:var(--text-muted);font-size:12px;">备选牌池为空（移出卡组的牌会暂存在这里，随时可加回）。</p>`
+        ? `<p style="color:var(--ink-dim);font-size:12px;">备选牌池为空（移出卡组的牌会暂存在这里）。</p>`
         : camp.pool.map((c, i) => {
             const m = getCardMeta(c);
-            return `<div class="choice-card" style="padding:8px 10px" data-add="${i}">
-              <h4><span>${m.name}</span><span style="color:${m.costType === "fate" ? "var(--fate)" : "var(--gold)"}">${m.cost}${m.costType === "fate" ? "天命" : "金"}</span></h4>
-              <p>${m.typeLabel} · 点击加入出战卡组</p>
+            return `<div class="choice-card" style="padding:8px 10px" data-ad="${i}">
+              <h4><span>${m.name}</span><span style="color:${m.costType === "fate" ? "var(--fate-color)" : "var(--gold-text)"}">${m.cost}${m.costType === "fate" ? "命" : "金"}</span></h4>
+              <p>${m.typeLabel} · 点击加回</p>
             </div>`;
           }).join("");
-
-      openModal(`大地图自由编辑卡组（当前 ${camp.deck.length} 张 · 最少 10 张）`, `
-        <h3 style="margin:0 0 8px;font-size:13px;color:var(--gold)">当前出战卡组</h3>
-        <div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:16px">${deckHtml}</div>
-        <h3 style="margin:0 0 8px;font-size:13px;color:#9ed4ff">备选牌池</h3>
-        <div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">${poolHtml}</div>
+      openModal(`🃏 自由编组卡组（出战 ${camp.deck.length} 张 · 最少 10 张）`, `
+        <div class="choice-grid" style="margin-bottom:14px">${deckHtml}</div>
+        <h4 style="margin:0 0 8px;color:#9cd4ff;font-size:13px">备选牌池</h4>
+        <div class="choice-grid">${poolHtml}</div>
       `);
-      document.querySelectorAll("[data-remove]").forEach(el => {
-        el.onclick = () => {
-          if (camp.deck.length <= 10) return;
-          const idx = Number(el.dataset.remove);
-          const [removed] = camp.deck.splice(idx, 1);
-          camp.pool.push(removed);
-          SFX.card(); renderBody(); renderMapScreen();
-        };
+      document.querySelectorAll("[data-rm]").forEach(el => el.onclick = () => {
+        if (camp.deck.length <= 10) { showToast("出战卡组至少保留 10 张牌"); return; }
+        const [rem] = camp.deck.splice(Number(el.dataset.rm), 1);
+        camp.pool.push(rem); SFX.card(); draw(); renderMapScreen();
       });
-      document.querySelectorAll("[data-add]").forEach(el => {
-        el.onclick = () => {
-          const idx = Number(el.dataset.add);
-          const [added] = camp.pool.splice(idx, 1);
-          camp.deck.push(added);
-          SFX.card(); renderBody(); renderMapScreen();
-        };
+      document.querySelectorAll("[data-ad]").forEach(el => el.onclick = () => {
+        const [add] = camp.pool.splice(Number(el.dataset.ad), 1);
+        camp.deck.push(add); SFX.card(); draw(); renderMapScreen();
       });
     };
-    renderBody();
+    draw();
   }
 
-  // ===== 3. Main Battle Rendering =====
+  // ===== 3. Clean Non-Overlapping Battle Screen =====
   function renderBattle() {
     const b = Game.getBattle();
     if (!b) return;
@@ -3809,20 +3920,19 @@ const UI = (() => {
     const est = b.sides.enemy;
     const vis = Game.computeVisibility();
 
-    // Topbar & Weather FX
-    $("tb-stage").textContent = b.stage.title;
+    // Minimal Top Strip
     $("tb-turn").textContent = `第 ${b.turn} 回合`;
     const wi = WEATHER_INFO[b.weather];
     const nwi = WEATHER_INFO[b.nextWeather];
-    $("w-cur").className = "w-cur " + wi.cls;
+    $("w-cur").className = wi.cls;
     $("w-cur").textContent = `${wi.icon} ${wi.name}${b.weatherDoubledThisTurn ? "×2" : ""}`;
-    $("w-cur").title = wi.desc;
-    $("w-next").textContent = `${b.weatherCountdown}回合后 → ${nwi.icon}${nwi.name}`;
-    $("btn-change-weather").disabled = b.busy || b.phase !== "player" || pst.fate < 3;
+    $("w-next").textContent = `${b.weatherCountdown}→${nwi.icon}`;
+    $("relic-cnt").textContent = b.relics.length;
+
     const wfx = $("weather-fx");
     if (wfx) wfx.className = "weather-fx " + b.weather;
 
-    // Opponent Quote & Stage 2 Lv Bu backdrop swap
+    // Opponent Quote & Stage 2 Lv Bu Backdrop
     const qEl = $("opp-quote");
     if (qEl) qEl.textContent = b.stage.quote || "「且看君如何破我沙盘军阵？」";
     const bossBg = $("boss-top-override");
@@ -3830,9 +3940,7 @@ const UI = (() => {
       if (b.stage.enemyHero === "lvbu") {
         bossBg.style.backgroundImage = 'url("assets/boss-lvbu-top.jpg")';
         bossBg.classList.add("show");
-      } else {
-        bossBg.classList.remove("show");
-      }
+      } else bossBg.classList.remove("show");
     }
 
     // Cities
@@ -3850,143 +3958,76 @@ const UI = (() => {
     $("p-city-hp-fill").style.background = pst.isLuoyang ? "linear-gradient(90deg, #d8a330, #ffe17d)" : "linear-gradient(90deg, #2d9e74, #6ef0bd)";
     $("p-city-hp-txt").textContent = `${pst.cityHp}/${pst.cityMaxHp}`;
     $("p-city-banner").style.boxShadow = (actionMode && actionMode.type === "card" && actionMode.card.refId === "qixing")
-      ? "0 0 0 2px #ffe074, 0 0 16px rgba(255,224,116,0.85)" : "";
+      ? "0 0 0 2.5px #ffe27a, 0 0 18px rgba(255,224,116,0.9)" : "";
 
-    // Left panel: City Upgrade
-    const upCost = Game.getCityUpgradeCost("player");
-    $("city-lv-info").innerHTML = `<div><strong>${pLvName}</strong></div><div style="font-size:11px;color:var(--text-dim)">收税 ${CITY_LEVELS[pst.cityLv].tax}/回合 · 上限 ${Game.getGoldCap("player")}</div>`;
-    const upBtn = $("btn-upgrade-city");
-    if (upCost > 0) {
-      upBtn.style.display = "";
-      upBtn.textContent = `升级 (${upCost}金)`;
-      upBtn.disabled = b.busy || b.phase !== "player" || pst.gold < upCost;
-    } else {
-      upBtn.style.display = "none";
-    }
-
-    // Left panel: Buildings
-    const bList = ["farm", "altar", "barracks", pst.faction === "shu" ? "wonder_shu" : "wonder_wei", "barricade", "tower"];
-    $("build-grid").innerHTML = bList.map(id => {
-      const def = BUILDINGS[id];
-      const active = actionMode && actionMode.type === "build" && actionMode.bldgId === id;
-      const locked = def.reqCity && pst.cityLv < def.reqCity;
-      const disabled = b.busy || b.phase !== "player" || pst.gold < def.cost || locked;
-      return `<button class="build-btn ${active ? "active" : ""}" data-bldg="${id}" ${disabled ? "disabled" : ""}>
-        <div class="b-name"><span>${def.icon} ${def.name}</span><span class="b-cost">${def.cost}金</span></div>
-        <div class="b-desc">${locked ? `需${def.reqCity}级郡城` : (def.zone === "territory" ? "领土区" : "前线区")} · ${def.hp}血</div>
-      </button>`;
-    }).join("");
-    document.querySelectorAll("[data-bldg]").forEach(btn => {
-      const id = btn.dataset.bldg;
-      btn.onmouseenter = () => inspectItem("building", BUILDINGS[id]);
-      btn.onclick = () => {
-        if (actionMode && actionMode.type === "build" && actionMode.bldgId === id) {
-          cancelAction();
-        } else {
-          actionMode = { type: "build", bldgId: id };
-          renderBattle();
-        }
-      };
-    });
-
-    // Barracks summary
-    const hasBar = Game.hasBuilding("player", "barracks");
-    $("barracks-status").textContent = hasBar ? `已解锁 ${pst.unlockedTroops.length} 兵种` : "需先建兵营";
-    $("btn-open-barracks").disabled = !hasBar || b.busy;
-
-    // Hero Skill Slot
-    renderHeroSkillPanel();
-
-    // Relics panel
-    $("battle-relics").innerHTML = b.relics.map(id => {
-      const r = RELICS[id];
-      return `<span class="relic-chip ${r.rarity}" data-relic="${id}">${r.name}</span>`;
-    }).join("");
-    document.querySelectorAll("[data-relic]").forEach(el => {
-      el.onmouseenter = () => inspectItem("relic", RELICS[el.dataset.relic]);
-    });
-
-    // Render 5x13 Board
-    renderBoardGrid(vis);
-
-    // Resources & Plaque Action State
+    // Resources
     $("res-gold").textContent = `${pst.gold}/${Game.getGoldCap("player")}`;
     $("res-fate").textContent = `${pst.fate}/10`;
     $("res-piles").textContent = `牌库${pst.drawPile.length} · 手牌${pst.hand.length}/${Game.getHandLimit("player")}`;
 
-    // Hand
-    renderHand();
-
-    // Stance toggle & End Turn
+    // Stance & Action Plaques
     $("stance-attack").classList.toggle("active", deployStance === "attack");
     $("stance-defend").classList.toggle("active", deployStance === "defend");
+    $("btn-plaque-build").disabled = b.busy || b.phase !== "player" || !!b.winner;
     const endBtn = $("btn-end-turn");
     endBtn.disabled = b.busy || b.phase !== "player" || !!b.winner;
     if (actionMode && actionMode.type === "discard") {
       endBtn.innerHTML = `<span class="plaque-orn">❖</span>弃${actionMode.need}牌<span class="plaque-orn">❖</span>`;
     } else if (b.busy) {
-      endBtn.innerHTML = `<span class="plaque-orn">❖</span>推演中<span class="plaque-orn">❖</span>`;
+      endBtn.innerHTML = `<span class="plaque-orn">❖</span>推演<span class="plaque-orn">❖</span>`;
     } else {
       endBtn.innerHTML = `<span class="plaque-orn">❖</span>进攻<span class="plaque-orn">❖</span>`;
     }
 
-    // Prompt bar & Guide
-    updatePromptAndGuide();
-
-    // Logs
-    $("log-list").innerHTML = b.logs.map(l =>
-      `<div class="log-item ${l.tone}"><span style="color:var(--text-muted)">[T${l.turn}]</span> ${l.text}</div>`
-    ).join("");
+    renderHeroOrb();
+    renderBoardGrid(vis);
+    renderHand();
+    updatePromptBar();
   }
 
-  function renderHeroSkillPanel() {
+  // Hearthstone-style floating circular Hero Skill Orb
+  function renderHeroOrb() {
     const b = Game.getBattle();
     const pst = b.sides.player;
+    const wrap = $("hero-orb-wrap");
     const heroEntry = Game.findHeroOnBoard("player");
-    const box = $("hero-skill-box");
     if (!heroEntry) {
-      const hId = pst.faction === "shu" ? "liubei" : "caocao";
-      const ht = pst.heroTask[hId];
-      box.innerHTML = `<div style="font-size:11.5px;color:var(--text-dim)">主将【${HEROES[hId].name}】尚未登场（当前 ${ht.star}★）。召唤上场后解锁专属在场技能卡。</div>`;
+      wrap.classList.remove("show");
       return;
     }
+    wrap.classList.add("show");
     const u = heroEntry.u;
     const hDef = HEROES[u.refId];
     const ht = pst.heroTask[u.refId];
     const red = Game.hasRelic("player", "spring_annals") ? 1 : 0;
-    const taskTarget = Math.max(1, hDef.stars[u.star].taskTarget - red);
-    const skillName = hDef.skillName[u.star];
-    const skillDesc = hDef.skillDesc[u.star];
-    const skillCost = (u.refId === "caocao" && u.star >= 3) ? 0 : 1;
-    const active = actionMode && actionMode.type === "heroSkill";
-    const disabled = b.busy || b.phase !== "player" || pst.heroSkillUsedThisTurn || pst.fate < skillCost;
+    const target = Math.max(1, hDef.stars[u.star].taskTarget - red);
+    const cost = (u.refId === "caocao" && u.star >= 3) ? 0 : 1;
+    const btn = $("hero-orb-btn");
+    btn.disabled = b.busy || b.phase !== "player" || pst.heroSkillUsedThisTurn || pst.fate < cost;
+    btn.classList.toggle("active", !!(actionMode && actionMode.type === "heroSkill"));
+    $("hero-orb-cost").textContent = `${cost}命`;
+    $("hero-orb-name").textContent = hDef.skillName[u.star];
+    $("hero-orb-task").textContent = u.star < 3 ? `${"★".repeat(u.star)} ${hDef.stars[u.star].taskName} ${ht.progress}/${target}` : "★★★ 满星";
+    btn.onmouseenter = () => showPreview({
+      thumb: getArtForUnit(u),
+      title: `${"★".repeat(u.star)} ${hDef.skillName[u.star]}`,
+      cost: `${cost} 天命`,
+      meta: `${hDef.titles[u.star]} · 在场技能`,
+      desc: hDef.skillDesc[u.star]
+    });
+    btn.onmouseleave = hidePreview;
+  }
 
-    box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-        <strong style="color:#ffe484;font-size:12.5px">${"★".repeat(u.star)} ${hDef.titles[u.star]}</strong>
-        <span style="font-size:11px;color:var(--fate)">${u.star < 3 ? `${hDef.stars[u.star].taskName} ${ht.progress}/${taskTarget}` : "满星终结"}</span>
-      </div>
-      <div style="font-size:11px;color:#e0d0b8;line-height:1.4;margin-bottom:6px">${skillDesc}</div>
-      <button class="btn btn-sm ${active ? "btn-jade" : "btn-primary"}" style="width:100%;justify-content:center" id="btn-hero-skill" ${disabled ? "disabled" : ""}>
-        ${pst.heroSkillUsedThisTurn ? "本回合已发动" : `发动【${skillName}】(${skillCost}天命)`}
-      </button>
-    `;
-    const btn = $("btn-hero-skill");
-    if (btn) {
-      btn.onclick = () => {
-        if (active) cancelAction();
-        else { actionMode = { type: "heroSkill" }; renderBattle(); }
-      };
-    }
+  function toggleHeroSkill() {
+    if (actionMode && actionMode.type === "heroSkill") cancelAction();
+    else { actionMode = { type: "heroSkill" }; SFX.card(); renderBattle(); }
   }
 
   function isCellValidTarget(r, c) {
     const b = Game.getBattle();
     if (!actionMode || !b) return false;
     const cell = b.board[r][c];
-    if (actionMode.type === "build") {
-      return Game.canBuildAt("player", actionMode.bldgId, r, c);
-    }
+    if (actionMode.type === "build") return Game.canBuildAt("player", actionMode.bldgId, r, c);
     if (actionMode.type === "heroSkill") {
       const heroEntry = Game.findHeroOnBoard("player");
       if (!heroEntry) return false;
@@ -3996,10 +4037,8 @@ const UI = (() => {
         if (h.star === 1) {
           const allowDep = Game.hasRelic("player", "seven_star") && cell.unit && cell.unit.kind === "deputy";
           return cell.unit && cell.unit.side === "enemy" && (cell.unit.kind === "hero" || allowDep);
-        } else {
-          const dist = Math.abs(r - heroEntry.r) + Math.abs(c - heroEntry.c);
-          return cell.bldg && cell.bldg.side === "enemy" && dist <= 1;
         }
+        return cell.bldg && cell.bldg.side === "enemy" && (Math.abs(r - heroEntry.r) + Math.abs(c - heroEntry.c)) <= 1;
       }
       return false;
     }
@@ -4007,9 +4046,9 @@ const UI = (() => {
       const card = actionMode.card;
       if (card.kind === "minfu") return r === 9 && !cell.unit;
       if (card.kind === "hero" || card.kind === "deputy") {
-        if (cell.unit && cell.unit.side === "player" && cell.unit.refId === card.refId) return true; // Duplicate buff
-        const alreadyOnBoard = Game.allUnits("player").some(x => x.u.refId === card.refId);
-        return !alreadyOnBoard && r === 9 && !cell.unit;
+        if (cell.unit && cell.unit.side === "player" && cell.unit.refId === card.refId) return true;
+        const already = Game.allUnits("player").some(x => x.u.refId === card.refId);
+        return !already && r === 9 && !cell.unit;
       }
       if (card.kind === "tactic") {
         const tgt = TACTICS[card.refId].target;
@@ -4018,12 +4057,7 @@ const UI = (() => {
         if (tgt === "two_enemy_units") return cell.unit && cell.unit.side === "enemy";
         if (tgt === "two_player_units") return cell.unit && cell.unit.side === "player";
         if (tgt === "empty_player_lane") return !Game.allUnits("player").some(x => x.c === c);
-        if (tgt === "any_building") {
-          return cell.bldg && (
-            (cell.bldg.side === "enemy" && (cell.bldg.id === "barricade" || cell.bldg.id === "tower")) ||
-            (cell.bldg.side === "player" && Game.isTerritoryRow("player", r))
-          );
-        }
+        if (tgt === "any_building") return cell.bldg && ((cell.bldg.side === "enemy" && (cell.bldg.id === "barricade" || cell.bldg.id === "tower")) || (cell.bldg.side === "player" && Game.isTerritoryRow("player", r)));
         if (tgt === "row3" || tgt === "river_or_row3") return r >= 1 && r <= 11;
         if (tgt === "hero_or_city") return cell.unit && cell.unit.side === "player" && cell.unit.kind === "hero";
       }
@@ -4036,10 +4070,7 @@ const UI = (() => {
     const rimEl = $("rim-labels");
     if (rimEl && rimEl.children.length === 0) {
       const shortLabels = ["领土", "领土", "领土", "营帐", "高地", "土地", "河流", "土地", "高地", "营帐", "领土", "领土", "领土"];
-      rimEl.innerHTML = shortLabels.map((lbl, r) => {
-        const extra = r === 6 ? " river" : ((r === 3 || r === 9) ? " camp" : "");
-        return `<div class="rim-lbl${extra}">${lbl}</div>`;
-      }).join("");
+      rimEl.innerHTML = shortLabels.map((lbl, r) => `<div class="rim-lbl${r === 6 ? " river" : ((r === 3 || r === 9) ? " camp" : "")}">${lbl}</div>`).join("");
     }
     if (rimEl) {
       for (let r = 0; r < ROWS; r++) {
@@ -4062,71 +4093,56 @@ const UI = (() => {
         if (locked) cls += " locked";
         if (isCellValidTarget(r, c)) cls += " target-valid";
         if (actionMode && actionMode.picked1 && actionMode.picked1.r === r && actionMode.picked1.c === c) cls += " target-selected";
-
         div.className = cls;
+        div.style.zIndex = String(r + 5); // Strict row depth ordering so lower pieces never clip behind upper pieces!
         div.dataset.r = r;
         div.dataset.c = c;
 
-        // Surface
         if (cell.surface) {
-          const stype = cell.surface.type;
-          const icon = stype === "fire" ? "🔥" : (stype === "ice" ? "❄️" : "🌊");
-          div.innerHTML += `<div class="surf-${stype}"></div><span class="surf-badge">${icon}${cell.surface.turns}</span>`;
+          const st = cell.surface.type;
+          const ic = st === "fire" ? "🔥" : (st === "ice" ? "❄️" : "🌊");
+          div.innerHTML += `<div class="surf-${st}"></div><span class="surf-badge">${ic}${cell.surface.turns}</span>`;
         }
 
-        // Fog of war
         const visible = vis[r][c];
         if (!visible) {
           div.innerHTML += `<div class="fog-mask">🌫️</div>`;
         } else {
-          // Building
           if (cell.bldg) {
             const bl = cell.bldg;
-            div.innerHTML += `
-              <div class="bldg-token side-${bl.side} ${cell.unit ? "has-unit" : ""}">
-                <span>${bl.icon}${bl.name}</span>
-                <span class="bldg-hp">${bl.hp}</span>
-              </div>
-            `;
+            div.innerHTML += `<div class="bldg-token side-${bl.side} ${cell.unit ? "has-unit" : ""}">${bl.icon}${bl.name}<span class="bldg-hp">${bl.hp}</span></div>`;
           }
-          // Standing 3D Miniature Figurine Unit
           if (cell.unit) {
             const u = cell.unit;
             const facCls = u.side === "player" ? `faction-${b.sides.player.faction}` : "";
             const roleCls = u.kind === "hero" ? "is-hero" : (u.kind === "deputy" ? "is-deputy" : "");
-            const stars = u.kind === "hero" ? "★".repeat(u.star) : (u.tier === 2 ? "Ⅱ" : (u.tier === 1 ? "Ⅰ" : ""));
             const effAtk = u.atk + (u.tempAtk || 0);
+            const hpPct = Math.max(0, Math.min(100, (u.hp / u.maxHp) * 100));
+            const hpCol = u.side === "player" ? "#6ef5ba" : "#ff7e70";
             const flags = [];
-            if (u.ready) flags.push(`<span class="u-flag ready">整</span>`);
-            if (u.sworn) flags.push(`<span class="u-flag sworn">义</span>`);
-            if (u.chainedTo) flags.push(`<span class="u-flag chained">锁</span>`);
-            if (u.revive) flags.push(`<span class="u-flag revive">命</span>`);
-            if (u.frozenTurns > 0) flags.push(`<span class="u-flag">冰</span>`);
-            const portSrc = getArtForUnit(u);
+            if (u.kind === "hero") flags.push(`<span class="u-flag">${"★".repeat(u.star)}</span>`);
+            if (u.ready) flags.push(`<span class="u-flag">整</span>`);
+            if (u.sworn) flags.push(`<span class="u-flag">义</span>`);
+            if (u.chainedTo) flags.push(`<span class="u-flag">锁</span>`);
+            if (u.revive) flags.push(`<span class="u-flag">命</span>`);
+            if (u.stance === "defend") flags.push(`<span class="u-flag">🛡</span>`);
 
             div.innerHTML += `
               <div class="unit-token side-${u.side} ${facCls} ${roleCls}">
-                <div class="unit-base"></div>
-                <div class="unit-standee">
-                  ${flags.length ? `<div class="unit-flags">${flags.join("")}</div>` : ""}
-                  <div class="unit-mini-port"><img src="${portSrc}" alt="${u.name}" /></div>
-                  <div class="unit-info">
-                    <div class="unit-row1">
-                      <span class="unit-name">${u.stance === "defend" ? "🛡" : ""}${u.name}</span>
-                      <span class="unit-stars">${stars}</span>
-                    </div>
-                    <div class="unit-row2">
-                      <span class="stat-atk">⚔${effAtk}</span>
-                      <span class="stat-hp ${u.hp < u.maxHp ? "damaged" : ""}">♥${u.hp}</span>
-                    </div>
-                  </div>
-                </div>
+                <div class="unit-pedestal"></div>
+                ${flags.length ? `<div class="unit-flags">${flags.join("")}</div>` : ""}
+                <div class="unit-hpbar"><div class="unit-hpbar-fill" style="width:${hpPct}%;background:${hpCol}"></div></div>
+                <div class="unit-medallion"><img src="${getArtForUnit(u)}" alt="${u.name}" /></div>
+                <span class="pip-atk">${effAtk}</span>
+                <span class="pip-hp ${u.hp < u.maxHp ? "damaged" : ""}">${u.hp}</span>
+                <div class="unit-nametag">${u.name}</div>
               </div>
             `;
           }
         }
 
-        div.onmouseenter = () => inspectCell(r, c, visible);
+        div.onmouseenter = () => previewCell(r, c, visible);
+        div.onmouseleave = hidePreview;
         div.onclick = () => onCellClick(r, c);
         grid.appendChild(div);
       }
@@ -4140,6 +4156,10 @@ const UI = (() => {
     zone.innerHTML = "";
     const n = pst.hand.length;
     const mid = (n - 1) / 2;
+    const isMob = window.innerWidth <= 560;
+    const cardW = isMob ? 80 : 96;
+    const availW = (zone.parentElement ? zone.parentElement.clientWidth : window.innerWidth) - 20;
+    const overlap = n > 1 ? Math.min(-6, Math.floor((availW - cardW) / (n - 1)) - cardW) : 0;
 
     pst.hand.forEach((card, idx) => {
       const meta = getCardMeta(card);
@@ -4149,36 +4169,41 @@ const UI = (() => {
       const isDiscard = actionMode && actionMode.type === "discard";
       const art = getArtForCard(card);
       const offset = idx - mid;
-      const rot = (offset * 4.2).toFixed(1);
-      const dropY = Math.round(Math.abs(offset) * Math.abs(offset) * 2.2);
-      const kindShort = card.kind === "hero" ? "英雄" : (card.kind === "deputy" ? "偏将" : (card.kind === "minfu" ? "民夫" : "锦囊"));
+      const rot = (offset * (n > 5 ? 2.4 : 3.4)).toFixed(1);
+      const dropY = Math.round(Math.abs(offset) * Math.abs(offset) * (n > 5 ? 1.1 : 1.6));
+      const kindShort = card.kind === "hero" ? "英雄" : (card.kind === "deputy" ? "偏将" : (card.kind === "minfu" ? "兵卒" : "锦囊"));
 
       const div = document.createElement("div");
       div.className = `card type-${card.kind} ${isSelected ? "selected" : ""} ${!affordable && !isDiscard ? "unplayable" : ""} ${isDiscard ? "discard-mode" : ""}`;
+      if (idx > 0) div.style.marginLeft = `${overlap}px`;
       div.style.setProperty("--fan-rot", `${rot}deg`);
       div.style.setProperty("--fan-y", `${dropY}px`);
       div.innerHTML = `
         <img class="card-art" src="${art}" alt="${meta.name}" />
         <div class="card-vignette"></div>
-        <div class="card-cost-gem ${meta.costType}">${effCost}${meta.costType === "fate" ? "命" : "金"}</div>
-        <div class="card-kind-tag">${kindShort}</div>
-        <div class="card-overlay-info">
-          <div class="card-title">${meta.name}</div>
-          <div class="card-mini-desc">${meta.desc}</div>
-          <div class="card-foot">
+        <div class="card-gem ${meta.costType}"><span>${effCost}</span></div>
+        <div class="card-kind-pill">${kindShort}</div>
+        <div class="card-plate">
+          <div class="card-name">${meta.name}</div>
+          <div class="card-stat-row">
             <span>${meta.stats}</span>
-            <span style="color:${isDiscard ? "#ff8a80" : "#e8d2a2"}">${isDiscard ? "点此弃" : (effCost < meta.cost ? `原${meta.cost}` : "")}</span>
+            ${isDiscard ? `<span style="color:#ff8a80">点此弃</span>` : (effCost < meta.cost ? `<span style="color:#9ef5ca">减费</span>` : "")}
           </div>
         </div>
       `;
-      div.onmouseenter = () => inspectItem("card", { card, meta, effCost });
-      div.onclick = () => onCardClick(idx);
+      div.onmouseenter = () => showPreview({
+        thumb: art, title: meta.name,
+        cost: `${effCost}${meta.costType === "fate" ? " 天命" : " 金"}`,
+        meta: `${meta.typeLabel} · ${meta.stats}`, desc: meta.desc
+      });
+      div.onmouseleave = () => { if (!actionMode) hidePreview(); };
+      div.onclick = () => onCardClick(idx, div);
       zone.appendChild(div);
     });
   }
 
   // ===== Interaction Handlers =====
-  function onCardClick(idx) {
+  function onCardClick(idx, cardEl) {
     const b = Game.getBattle();
     if (!b || b.busy || b.phase !== "player" || b.winner) return;
     const pst = b.sides.player;
@@ -4186,13 +4211,8 @@ const UI = (() => {
     if (actionMode && actionMode.type === "discard") {
       Game.discardHandIndex(idx);
       const excess = pst.hand.length - Game.getHandLimit("player");
-      if (excess <= 0) {
-        actionMode = null;
-        Game.endPlayerTurn();
-      } else {
-        actionMode.need = excess;
-        renderBattle();
-      }
+      if (excess <= 0) { actionMode = null; Game.endPlayerTurn(); }
+      else { actionMode.need = excess; renderBattle(); }
       return;
     }
 
@@ -4205,23 +4225,20 @@ const UI = (() => {
     const meta = getCardMeta(card);
     const effCost = Game.getEffectiveCardCost("player", card);
     if (meta.costType === "gold" && pst.gold < effCost) {
-      showPromptError(`金钱不足（需 ${effCost} 金）`); return;
+      if (cardEl) { cardEl.classList.remove("shake"); void cardEl.offsetWidth; cardEl.classList.add("shake"); }
+      showToast(`💰 金钱不足！需要 ${effCost} 金（还差 ${effCost - pst.gold} 金）`);
+      return;
     }
     if (meta.costType === "fate" && pst.fate < effCost) {
-      showPromptError(`天命不足（需 ${effCost} 天命）`); return;
+      if (cardEl) { cardEl.classList.remove("shake"); void cardEl.offsetWidth; cardEl.classList.add("shake"); }
+      showToast(`🔮 天命不足！需要 ${effCost} 天命（可建观星坛增产）`);
+      return;
     }
 
     if (card.kind === "tactic") {
       const tgt = TACTICS[card.refId].target;
-      if (tgt === "none") {
-        actionMode = null;
-        Game.castTactic("player", idx, {});
-        return;
-      }
-      if (tgt === "modal_choice" && card.refId === "maiguan") {
-        openMaiguanModal(idx);
-        return;
-      }
+      if (tgt === "none") { actionMode = null; hidePreview(); Game.castTactic("player", idx, {}); return; }
+      if (tgt === "modal_choice" && card.refId === "maiguan") { openMaiguanModal(idx); return; }
     }
 
     actionMode = { type: "card", idx, card, step: 1, picked1: null };
@@ -4232,8 +4249,21 @@ const UI = (() => {
   function onCellClick(r, c) {
     const b = Game.getBattle();
     if (!b || b.busy || b.phase !== "player" || b.winner) return;
-    if (!actionMode) return;
-    if (!isCellValidTarget(r, c)) return;
+
+    if (!actionMode) {
+      // Tap a unit/building on phone to inspect it briefly!
+      const vis = Game.computeVisibility();
+      if (vis[r][c] && (b.board[r][c].unit || b.board[r][c].bldg)) {
+        previewCell(r, c, true);
+        setTimeout(() => { if (!actionMode) hidePreview(); }, 2600);
+      }
+      return;
+    }
+
+    if (!isCellValidTarget(r, c)) {
+      showToast("请选择金色发光的合法格子，或点上方「取消 ✕」");
+      return;
+    }
 
     if (actionMode.type === "build") {
       Game.buildAt("player", actionMode.bldgId, r, c);
@@ -4251,9 +4281,9 @@ const UI = (() => {
 
     if (actionMode.type === "card") {
       const { idx, card } = actionMode;
+      hidePreview();
       if (card.kind === "minfu") {
-        const unlocked = b.sides.player.unlockedTroops;
-        if (unlocked.length === 0) {
+        if (b.sides.player.unlockedTroops.length === 0) {
           actionMode = null;
           Game.playUnitCard("player", idx, r, c, deployStance, "minfu");
         } else {
@@ -4269,18 +4299,12 @@ const UI = (() => {
       if (card.kind === "tactic") {
         const tgt = TACTICS[card.refId].target;
         if (tgt === "two_enemy_units" || tgt === "two_player_units") {
-          if (actionMode.step === 1) {
-            actionMode.step = 2;
-            actionMode.picked1 = { r, c };
-            renderBattle();
-            return;
-          } else {
-            if (actionMode.picked1.r === r && actionMode.picked1.c === c) return;
-            const info = { r1: actionMode.picked1.r, c1: actionMode.picked1.c, r2: r, c2: c };
-            actionMode = null;
-            Game.castTactic("player", idx, info);
-            return;
-          }
+          if (actionMode.step === 1) { actionMode.step = 2; actionMode.picked1 = { r, c }; renderBattle(); return; }
+          if (actionMode.picked1.r === r && actionMode.picked1.c === c) return;
+          const info = { r1: actionMode.picked1.r, c1: actionMode.picked1.c, r2: r, c2: c };
+          actionMode = null;
+          Game.castTactic("player", idx, info);
+          return;
         }
         actionMode = null;
         Game.castTactic("player", idx, { r, c });
@@ -4300,10 +4324,12 @@ const UI = (() => {
     const b = Game.getBattle();
     if (!b || b.busy || b.phase !== "player" || b.winner) return;
     actionMode = null;
+    hidePreview();
     const pst = b.sides.player;
     const excess = pst.hand.length - Game.getHandLimit("player");
     if (excess > 0) {
       actionMode = { type: "discard", need: excess };
+      showToast(`手牌超过上限，请点击下方红框手牌弃置 ${excess} 张`);
       renderBattle();
       return;
     }
@@ -4313,33 +4339,67 @@ const UI = (() => {
 
   function cancelAction() {
     actionMode = null;
+    hidePreview();
     renderBattle();
   }
 
   function setStance(st) {
     deployStance = st;
     SFX.card();
+    showToast(st === "attack" ? "默认姿态：⚔️ 出击（沿道推进攻城）" : "默认姿态：🛡️ 驻守（原地防守营帐）");
     renderBattle();
   }
 
-  // ===== Modals (Troop Picker, Barracks Tech, Weather, Maiguan, Rewards, Rules) =====
-  function openTroopPickerModal(cardIdx, r, c) {
+  // ===== Clean On-Demand Antique Modals (Always Easy to Close + Auto-Close on Pick!) =====
+  function openBuildModal() {
     const b = Game.getBattle();
-    const opts = ["minfu", ...b.sides.player.unlockedTroops];
-    const html = `<div class="choice-grid">${opts.map(id => {
-      const t = TROOPS[id];
-      return `<div class="choice-card" data-pick-troop="${id}">
-        <h4><span>${t.name}</span><span style="color:var(--gold)">${t.tier}级 · ${t.atk}/${t.hp}</span></h4>
-        <p>射程 ${t.range} · 步数 ${t.speed}<br>${t.desc}</p>
-      </div>`;
-    }).join("")}</div>`;
-    openModal(`兵营转职 · 部署至道 ${c + 1}（${deployStance === "attack" ? "出击" : "驻守"}）`, html);
-    document.querySelectorAll("[data-pick-troop]").forEach(el => {
+    if (!b || b.busy || b.phase !== "player") return;
+    actionMode = null;
+    const pst = b.sides.player;
+    const pLvName = pst.isLuoyang ? (pst.cityLv >= 4 ? "4级洛阳" : "迁都洛阳") : `${pst.cityLv}级${CITY_LEVELS[pst.cityLv].name}`;
+    const upCost = Game.getCityUpgradeCost("player");
+    const hasBar = Game.hasBuilding("player", "barracks");
+    const bList = ["farm", "altar", "barracks", pst.faction === "shu" ? "wonder_shu" : "wonder_wei", "barricade", "tower"];
+
+    const html = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(200,159,84,0.12);border:1px solid rgba(200,159,84,0.45);margin-bottom:12px;flex-wrap:wrap">
+        <div>
+          <strong style="color:var(--gold-text);font-size:14px">🏰 ${pLvName}</strong>
+          <div style="font-size:11.5px;color:var(--ink-dim)">当前金钱 ${pst.gold}/${Game.getGoldCap("player")} · 收税 ${CITY_LEVELS[pst.cityLv].tax}/回合</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${upCost > 0 ? `<button class="btn btn-sm btn-primary" id="md-up-city" ${pst.gold < upCost ? "disabled" : ""}>升级主城 (${upCost}金)</button>` : `<span style="color:#8af0c4;font-size:12px;font-weight:700">已满级</span>`}
+          <button class="btn btn-sm btn-jade" id="md-bar-tech" ${!hasBar ? "disabled" : ""}>⛺ 兵营科技 (${pst.unlockedTroops.length})</button>
+        </div>
+      </div>
+
+      <p style="font-size:12px;color:var(--ink-dim);margin:0 0 10px">点击下方任意建筑后，窗口会<strong>自动关闭</strong>，再点击棋盘上金色发光格即可建成：</p>
+      <div class="choice-grid">
+        ${bList.map(id => {
+          const def = BUILDINGS[id];
+          const locked = def.reqCity && pst.cityLv < def.reqCity;
+          const can = !locked && pst.gold >= def.cost;
+          return `<div class="choice-card ${can ? "" : "disabled"}" data-pick-bldg="${id}">
+            <h4><span>${def.icon} ${def.name}</span><span style="color:var(--gold-text)">${def.cost}金</span></h4>
+            <p>${locked ? `🔒 需先升 ${def.reqCity} 级郡城` : def.desc}</p>
+          </div>`;
+        }).join("")}
+      </div>
+    `;
+    openModal("❖ 建设与主城科技 ❖", html);
+
+    const upBtn = $("md-up-city");
+    if (upBtn) upBtn.onclick = () => { if (Game.upgradeCity("player")) openBuildModal(); };
+    const barBtn = $("md-bar-tech");
+    if (barBtn) barBtn.onclick = () => openBarracksModal();
+    document.querySelectorAll("[data-pick-bldg]").forEach(el => {
       el.onclick = () => {
-        const chosen = el.dataset.pickTroop;
-        closeModal();
-        actionMode = null;
-        Game.playUnitCard("player", cardIdx, r, c, deployStance, chosen);
+        if (el.classList.contains("disabled")) { showToast("金钱不足或主城等级未达标"); return; }
+        const id = el.dataset.pickBldg;
+        closeModal(); // AUTO-CLOSE immediately so board is 100% visible!
+        actionMode = { type: "build", bldgId: id };
+        SFX.card();
+        renderBattle();
       };
     });
   }
@@ -4355,81 +4415,145 @@ const UI = (() => {
       const t1 = TROOPS[br.t1];
       const u1 = pst.unlockedTroops.includes(t1.id);
       const t2Ids = (br.t2[pst.faction] || []).filter(id => b.tallies.includes(id));
-
       const t2Html = t2Ids.map(id => {
         const t2 = TROOPS[id];
         const u2 = pst.unlockedTroops.includes(id);
         const can2 = !u2 && u1 && pst.cityLv >= 2 && pst.gold >= c2;
         return `<div class="tech-node ${u2 ? "unlocked" : ""}">
-          <div class="tn-top"><span>⭐ ${t2.name} (${t2.atk}/${t2.hp})</span><span style="color:var(--gold)">${u2 ? "✅已解锁" : `${c2}金`}</span></div>
+          <div class="tn-top"><span>⭐ ${t2.name} (${t2.atk}/${t2.hp})</span><span style="color:var(--gold-text)">${u2 ? "✅已解" : `${c2}金`}</span></div>
           <div class="tn-sub">${t2.desc}</div>
-          ${!u2 ? `<button class="btn btn-xs btn-primary" style="margin-top:5px" data-unlock="${id}" ${can2 ? "" : "disabled"}>${pst.cityLv < 2 ? "需2级郡城" : (!u1 ? "先解1级" : `进阶 (${c2}金)`)}</button>` : ""}
+          ${!u2 ? `<button class="btn btn-xs btn-primary" style="margin-top:5px" data-unlock="${id}" ${can2 ? "" : "disabled"}>${pst.cityLv < 2 ? "需2级郡城" : (!u1 ? "先解1级" : `进阶(${c2}金)`)}</button>` : ""}
         </div>`;
       }).join("");
-
       const can1 = !u1 && pst.gold >= c1;
       return `<div class="tech-lane">
-        <div style="font-size:12.5px;font-weight:700;color:var(--gold)">${br.label}</div>
+        <div style="font-size:12px;font-weight:800;color:var(--gold-text)">${br.label}</div>
         <div class="tech-row">
           <div class="tech-node ${u1 ? "unlocked" : ""}">
-            <div class="tn-top"><span>${t1.name} (${t1.atk}/${t1.hp})</span><span style="color:var(--gold)">${u1 ? "✅已解锁" : `${c1}金`}</span></div>
-            <div class="tn-sub">射${t1.range} · 步${t1.speed} · ${t1.desc}</div>
-            ${!u1 ? `<button class="btn btn-xs btn-primary" style="margin-top:5px" data-unlock="${t1.id}" ${can1 ? "" : "disabled"}>解锁 (${c1}金)</button>` : ""}
+            <div class="tn-top"><span>${t1.name} (${t1.atk}/${t1.hp})</span><span style="color:var(--gold-text)">${u1 ? "✅已解" : `${c1}金`}</span></div>
+            <div class="tn-sub">${t1.desc}</div>
+            ${!u1 ? `<button class="btn btn-xs btn-primary" style="margin-top:5px" data-unlock="${t1.id}" ${can1 ? "" : "disabled"}>解锁(${c1}金)</button>` : ""}
           </div>
-          ${t2Html || `<div style="font-size:11.5px;color:var(--text-muted)">（当前势力暂无此路线2级兵符）</div>`}
+          ${t2Html}
         </div>
       </div>`;
     }).join("");
 
-    openModal(`兵营多路线科技树（当前 ${pst.gold} 金 · 主城 ${pst.cityLv} 级）`, lanesHtml);
+    openModal(`⛺ 兵营转职科技树（金钱 ${pst.gold} · 主城 ${pst.cityLv} 级）`, lanesHtml);
     document.querySelectorAll("[data-unlock]").forEach(btn => {
-      btn.onclick = () => {
-        if (Game.unlockTroopBranch("player", btn.dataset.unlock)) {
-          openBarracksModal();
-        }
-      };
+      btn.onclick = () => { if (Game.unlockTroopBranch("player", btn.dataset.unlock)) openBarracksModal(); };
+    });
+  }
+
+  function openTroopPickerModal(cardIdx, r, c) {
+    const b = Game.getBattle();
+    const opts = ["minfu", ...b.sides.player.unlockedTroops];
+    openModal(`兵营转职 · 部署至道 ${c + 1}（${deployStance === "attack" ? "出击" : "驻守"}）`, `
+      <div class="choice-grid">${opts.map(id => {
+        const t = TROOPS[id];
+        return `<div class="choice-card" data-pt="${id}">
+          <h4><span>${t.name}</span><span style="color:var(--gold-text)">${t.tier}级 ${t.atk}/${t.hp}</span></h4>
+          <p>射程 ${t.range} · 步数 ${t.speed}<br>${t.desc}</p>
+        </div>`;
+      }).join("")}</div>
+    `);
+    document.querySelectorAll("[data-pt]").forEach(el => {
+      el.onclick = () => { closeModal(); actionMode = null; Game.playUnitCard("player", cardIdx, r, c, deployStance, el.dataset.pt); };
     });
   }
 
   function openWeatherModal() {
     const b = Game.getBattle();
-    if (!b || b.sides.player.fate < 3) return;
-    const html = `<p style="font-size:12.5px;color:var(--text-dim);margin-top:0">消耗 <strong>3 天命</strong> 发动超自然改天（公开立即生效，无暗改）：</p>
+    if (!b) return;
+    const wi = WEATHER_INFO[b.weather];
+    const nwi = WEATHER_INFO[b.nextWeather];
+    const can = !b.busy && b.phase === "player" && b.sides.player.fate >= 3;
+    openModal("🌦️ 观星天象 · 延迟公开天气", `
+      <div style="padding:10px 12px;border-radius:9px;background:rgba(200,159,84,0.12);border:1px solid rgba(200,159,84,0.4);margin-bottom:12px;font-size:13px">
+        当前：<strong>${wi.icon} ${wi.name}天</strong> — ${wi.desc}<br>
+        <span style="color:var(--ink-dim)">预告：${b.weatherCountdown} 回合后切换为 <strong>${nwi.icon} ${nwi.name}天</strong></span>
+      </div>
+      <p style="font-size:12px;color:var(--ink-dim);margin:0 0 10px">消耗 <strong>3 点天命</strong> 可公开改变当前天气（当前天命 ${b.sides.player.fate}）：</p>
       <div class="choice-grid">${WEATHER_ORDER.map(w => {
-        const wi = WEATHER_INFO[w];
-        return `<div class="choice-card" data-pick-w="${w}">
-          <h4><span>${wi.icon} ${wi.name}天</span><span>${b.weather === w ? "当前" : "3 天命"}</span></h4>
-          <p>${wi.desc}</p>
+        const info = WEATHER_INFO[w];
+        return `<div class="choice-card ${can ? "" : "disabled"}" data-pw="${w}">
+          <h4><span>${info.icon} ${info.name}天</span><span style="color:var(--fate-color)">3 天命</span></h4>
+          <p>${info.desc}</p>
         </div>`;
-      }).join("")}</div>`;
-    openModal("观星改天 · 切换天气", html);
-    document.querySelectorAll("[data-pick-w]").forEach(el => {
+      }).join("")}</div>
+    `);
+    document.querySelectorAll("[data-pw]").forEach(el => {
       el.onclick = () => {
+        if (!can) { showToast("天命不足 3 点"); return; }
         closeModal();
-        Game.changeWeatherByFate(el.dataset.pickW);
+        Game.changeWeatherByFate(el.dataset.pw);
       };
     });
+  }
+
+  function openRelicsModal() {
+    const b = Game.getBattle();
+    if (!b) return;
+    openModal(`💎 已生效奇物（${b.relics.length} 件）`, `
+      <div class="choice-grid">
+        ${b.relics.map(id => {
+          const r = RELICS[id];
+          return `<div class="choice-card"><h4><span>${r.name}</span><span style="color:var(--gold-text);font-size:11px">${r.cat}</span></h4><p>${r.desc}</p></div>`;
+        }).join("")}
+      </div>
+    `);
+  }
+
+  function openLogModal() {
+    const b = Game.getBattle();
+    if (!b) return;
+    openModal("📜 沙盘战报记录", `
+      <div class="log-list">${b.logs.map(l => `<div class="log-item ${l.tone}"><strong>[T${l.turn}]</strong> ${l.text}</div>`).join("")}</div>
+    `);
+  }
+
+  function openMenuModal() {
+    const b = Game.getBattle();
+    openModal("⚙ 游戏菜单与沙盒调试", `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="btn btn-sm" id="mn-spd">⚡ 战斗速度：${b.animSpeed}x</button>
+        <button class="btn btn-sm" id="mn-snd">${SFX.isMuted() ? "🔇 音效：关" : "🔊 音效：开"}</button>
+        <button class="btn btn-sm" id="mn-rul">📖 规则速查</button>
+        <button class="btn btn-sm" id="mn-hom">🏠 返回主页</button>
+      </div>
+      <div style="padding-top:12px;border-top:1px solid rgba(200,159,84,0.35)">
+        <div style="font-size:12.5px;font-weight:800;color:var(--gold-text);margin-bottom:8px">🧪 沙盒验证快捷按钮（便于测试 3★ 英雄 / 4级洛阳 / Combo）</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-xs btn-primary" id="ch-g">+50 金钱</button>
+          <button class="btn btn-xs btn-primary" id="ch-f">+3 天命</button>
+          <button class="btn btn-xs" id="ch-d">抽 2 牌</button>
+          <button class="btn btn-xs" id="ch-w">切换天气</button>
+          <button class="btn btn-xs btn-crimson" id="ch-win">直接破敌城</button>
+        </div>
+      </div>
+    `);
+    $("mn-spd").onclick = () => { b.animSpeed = b.animSpeed === 1 ? 2 : 1; openMenuModal(); };
+    $("mn-snd").onclick = () => { SFX.toggle(); openMenuModal(); };
+    $("mn-rul").onclick = () => openRulesModal();
+    $("mn-hom").onclick = () => { closeModal(); showScreen("title"); };
+    $("ch-g").onclick = () => { Game.addGold("player", 50, "沙盒"); renderBattle(); closeModal(); };
+    $("ch-f").onclick = () => { Game.addFate("player", 3); renderBattle(); closeModal(); };
+    $("ch-d").onclick = () => { Game.drawCards("player", 2); renderBattle(); closeModal(); };
+    $("ch-w").onclick = () => { Game.switchWeather(WEATHER_ORDER[(WEATHER_ORDER.indexOf(b.weather) + 1) % 4]); renderBattle(); closeModal(); };
+    $("ch-win").onclick = () => { closeModal(); Game.dealDamageToCity("enemy", 999, null); };
   }
 
   function openMaiguanModal(cardIdx) {
     const pst = Game.getBattle().sides.player;
     const gainFate = Math.floor(pst.gold / 15);
-    openModal("卖官鬻爵 · 资源双向转换", `
+    openModal("卖官鬻爵 · 双资源转换", `
       <div class="choice-grid">
-        <div class="choice-card" id="mg-1">
-          <h4><span>① 散财求道</span><span style="color:var(--fate)">+${gainFate} 天命</span></h4>
-          <p>清空当前全部金钱（${pst.gold}金），每 15 金换取 +1 天命。</p>
-        </div>
-        <div class="choice-card ${pst.fate < 1 ? "disabled" : ""}" id="mg-2">
-          <h4><span>② 变卖天命</span><span style="color:var(--gold)">补满至 ${Game.getGoldCap("player")} 金</span></h4>
-          <p>消耗 1 点天命，瞬间将金钱补满至当前存储上限。</p>
-        </div>
+        <div class="choice-card" id="mg-1"><h4><span>① 散财求道</span><span style="color:var(--fate-color)">+${gainFate} 天命</span></h4><p>清空当前金钱（${pst.gold}金），每 15 金换 +1 天命。</p></div>
+        <div class="choice-card ${pst.fate < 1 ? "disabled" : ""}" id="mg-2"><h4><span>② 变卖天命</span><span style="color:var(--gold-text)">补满 ${Game.getGoldCap("player")} 金</span></h4><p>消耗 1 点天命，瞬间补满金钱上限。</p></div>
       </div>
     `);
     $("mg-1").onclick = () => { closeModal(); Game.castTactic("player", cardIdx, { choice: "gold_to_fate" }); };
-    if (pst.fate >= 1) {
-      $("mg-2").onclick = () => { closeModal(); Game.castTactic("player", cardIdx, { choice: "fate_to_gold" }); };
-    }
+    if (pst.fate >= 1) $("mg-2").onclick = () => { closeModal(); Game.castTactic("player", cardIdx, { choice: "fate_to_gold" }); };
   }
 
   function showBattleResult(winner) {
@@ -4437,10 +4561,10 @@ const UI = (() => {
     const b = Game.getBattle();
     if (winner === "enemy") {
       openModal("⚔️ 惜败沙场", `
-        <p style="font-size:14px;line-height:1.7">我方主城已被攻破（坚持至第 ${b.turn} 回合）。三国战局瞬息万变，可立刻重打本关或更换势力再战！</p>
-        <div style="display:flex;gap:10px;margin-top:16px">
+        <p style="font-size:13.5px;line-height:1.7">我方主城在第 ${b.turn} 回合失守，可立刻重打本关或回主页换势力！</p>
+        <div style="display:flex;gap:10px;margin-top:14px">
           <button class="btn btn-primary" id="res-retry">再战本关</button>
-          <button class="btn" id="res-home">返回势力选择</button>
+          <button class="btn" id="res-home">返回主页</button>
         </div>
       `);
       $("res-retry").onclick = () => { closeModal(); actionMode = null; Game.startBattle(b.stage); renderBattle(); };
@@ -4448,212 +4572,176 @@ const UI = (() => {
       return;
     }
 
-    // Player Won!
-    const isFinal = camp.quickMode || camp.stageIdx >= camp.stages.length - 1;
-    if (isFinal) {
+    const activeNodeId = camp.activeNodeId;
+    const isFinalBoss = activeNodeId === "n14" || camp.quickMode;
+    if (isFinalBoss) {
       openModal("👑 凯旋破城 · 战役大捷！", `
-        <p style="font-size:14px;line-height:1.7">恭喜攻破【${b.stage.enemyName}】主城（第 ${b.turn} 回合制胜）！<br>你已完成本轮 Demo 验证体验，欢迎换另一势力（蜀·刘备 / 魏·曹操）或尝试完整 3 关游历！</p>
-        <div style="display:flex;gap:10px;margin-top:16px">
-          <button class="btn btn-primary" id="win-next-stage">${camp.quickMode ? "挑战下一关（虎牢吕布）" : "回到主页换势力"}</button>
+        <p style="font-size:14px;line-height:1.7">成功攻破【${b.stage.enemyName}】主城（第 ${b.turn} 回合）！</p>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn btn-jade" id="win-map">${camp.quickMode ? "进入羊皮纸游历路线" : "回到主页换势力"}</button>
           <button class="btn" id="win-home">返回主页</button>
         </div>
       `);
-      $("win-next-stage").onclick = () => {
+      $("win-map").onclick = () => {
         closeModal();
         if (camp.quickMode) {
           camp.quickMode = false;
-          camp.completedNodes.push(0);
-          camp.stageIdx = 1;
+          camp.currentNodeId = "n0";
+          camp.visitedNodeIds.push("n0");
           showScreen("map");
-        } else {
-          showScreen("title");
-        }
+        } else showScreen("title");
       };
       $("win-home").onclick = () => { closeModal(); showScreen("title"); };
       return;
     }
 
-    // Campaign Victory -> Pick 1 Card + 1 Relic + Auto unlock 1 Tally
+    // Route Battle Victory -> Mark hex visited & Pick 1 Card + 1 Relic!
     const fac = camp.faction;
     const depPool = Object.values(DEPUTIES).filter(d => d.faction === fac).map(d => ({ kind: "deputy", refId: d.id }));
     const tacPool = ["lianhuan", "shuiyan", "bingfeng", "qixing", "shuntian", "touliang", "pofu", "jieshi", "caomu"].map(id => ({ kind: "tactic", refId: id }));
-    const cardChoices = [
-      depPool[Math.floor(Math.random() * depPool.length)],
-      tacPool[Math.floor(Math.random() * 4)],
-      tacPool[4 + Math.floor(Math.random() * 5)]
-    ];
+    const cardChoices = [depPool[Math.floor(Math.random() * depPool.length)], tacPool[Math.floor(Math.random() * 4)], tacPool[4 + Math.floor(Math.random() * 5)]];
     const availRelics = Object.values(RELICS).filter(r => !camp.relics.includes(r.id) && (!r.faction || r.faction === fac));
     const relicChoices = availRelics.sort(() => Math.random() - 0.5).slice(0, 3);
-    const missingTally = camp.allFactionTallies.find(t => !camp.tallies.includes(t));
-    if (missingTally) camp.tallies.push(missingTally);
 
-    let pickedCard = false, pickedRelic = false;
-    const checkDone = () => {
-      if (pickedCard && pickedRelic) {
-        camp.completedNodes.push(camp.stageIdx);
-        camp.stageIdx += 1;
+    let pCard = false, pRelic = false;
+    const done = () => {
+      if (pCard && pRelic) {
+        camp.currentNodeId = activeNodeId;
+        if (!camp.visitedNodeIds.includes(activeNodeId)) camp.visitedNodeIds.push(activeNodeId);
         closeModal();
         showScreen("map");
       }
     };
 
-    openModal(`🎉 战役大捷 · 挑选战利品`, `
-      ${missingTally ? `<div class="guide-strip" style="margin-bottom:12px">🚩 自动缴获 2 级【兵种兵符】：<strong>${TROOPS[missingTally].name}</strong>（后续战斗兵营可进阶）！</div>` : ""}
-      <h3 style="margin:0 0 8px;font-size:13.5px;color:var(--gold)">1. 选择 1 张新卡加入卡组</h3>
-      <div class="choice-grid" id="rw-cards" style="margin-bottom:16px">
-        ${cardChoices.map((c, i) => {
-          const m = getCardMeta(c);
-          return `<div class="choice-card" data-rw-c="${i}">
-            <h4><span>${m.name}</span><span style="color:${m.costType === "fate" ? "var(--fate)" : "var(--gold)"}">${m.cost}${m.costType === "fate" ? "命" : "金"}</span></h4>
-            <p>${m.typeLabel}<br>${m.desc}</p>
-          </div>`;
-        }).join("")}
-      </div>
-      <h3 style="margin:0 0 8px;font-size:13.5px;color:#8ad4ff">2. 选择 1 件奇物带入后续关卡</h3>
-      <div class="choice-grid" id="rw-relics">
-        ${relicChoices.map((r, i) => `<div class="choice-card" data-rw-r="${i}">
-          <h4><span>${r.name}</span><span style="font-size:11px;color:var(--gold)">${r.cat}</span></h4>
-          <p>${r.desc}</p>
-        </div>`).join("")}
-      </div>
+    openModal("🎉 破敌凯旋 · 挑选战利品", `
+      <h4 style="margin:0 0 8px;color:var(--gold-text)">1. 择 1 张新卡收入卡组</h4>
+      <div class="choice-grid" style="margin-bottom:14px">${cardChoices.map((c, i) => {
+        const m = getCardMeta(c);
+        return `<div class="choice-card" data-rc="${i}"><h4><span>${m.name}</span><span>${m.cost}${m.costType === "fate" ? "命" : "金"}</span></h4><p>${m.desc}</p></div>`;
+      }).join("")}</div>
+      <h4 style="margin:0 0 8px;color:#9cd4ff">2. 择 1 件奇物带入后续关卡</h4>
+      <div class="choice-grid">${relicChoices.map((r, i) => `<div class="choice-card" data-rr="${i}"><h4><span>💎 ${r.name}</span><span style="font-size:11px">${r.cat}</span></h4><p>${r.desc}</p></div>`).join("")}</div>
     `);
-
-    document.querySelectorAll("[data-rw-c]").forEach(el => {
-      el.onclick = () => {
-        if (pickedCard) return;
-        pickedCard = true;
-        const c = cardChoices[Number(el.dataset.rwC)];
-        camp.deck.push(makeCardInstance(c.kind, c.refId));
-        el.style.borderColor = "#6ef0bd";
-        document.querySelectorAll("[data-rw-c]").forEach(x => { if (x !== el) x.classList.add("disabled"); });
-        SFX.card(); checkDone();
-      };
+    document.querySelectorAll("[data-rc]").forEach(el => el.onclick = () => {
+      if (pCard) return; pCard = true;
+      const c = cardChoices[Number(el.dataset.rc)];
+      camp.deck.push(makeCardInstance(c.kind, c.refId));
+      el.style.borderColor = "#74f8c9";
+      document.querySelectorAll("[data-rc]").forEach(x => { if (x !== el) x.classList.add("disabled"); });
+      SFX.card(); done();
     });
-    document.querySelectorAll("[data-rw-r]").forEach(el => {
-      el.onclick = () => {
-        if (pickedRelic) return;
-        pickedRelic = true;
-        const r = relicChoices[Number(el.dataset.rwR)];
-        camp.relics.push(r.id);
-        el.style.borderColor = "#6ef0bd";
-        document.querySelectorAll("[data-rw-r]").forEach(x => { if (x !== el) x.classList.add("disabled"); });
-        SFX.levelUp(); checkDone();
-      };
+    document.querySelectorAll("[data-rr]").forEach(el => el.onclick = () => {
+      if (pRelic) return; pRelic = true;
+      camp.relics.push(relicChoices[Number(el.dataset.rr)].id);
+      el.style.borderColor = "#74f8c9";
+      document.querySelectorAll("[data-rr]").forEach(x => { if (x !== el) x.classList.add("disabled"); });
+      SFX.levelUp(); done();
     });
   }
 
   function openRulesModal() {
-    openModal("cardv1 · 5×13 沙盘规则速查", `
-      <div style="font-size:13px;line-height:1.7;color:#e5d6be">
-        <p><strong>1. 棋盘与攻城：</strong>5 条纵道 × 13 行（3行领土 → 营帐 → 高地 → 土地 → 河流 → 对称）。单位沿道出击，<strong>可踏入敌方领土拆毁内政建筑并直攻主城</strong>；高地作战减伤 -1；河流默认停步。</p>
-        <p><strong>2. 双资源：</strong><strong>金钱</strong>用于出民夫/偏将、建屯田/兵营/工事与升主城（1级营寨→2级郡城→3级王都）；<strong>天命</strong>由开局保底、观星坛与奇物提供，用于召唤英雄、发动在场技与超自然大计/改天。</p>
-        <p><strong>3. 兵营转职：</strong>建好【兵营】并在「兵营科技」解锁 1 级/2 级路线后，打出【民夫卡】即可任选已解锁兵种转职登场。</p>
-        <p><strong>4. 回合与交战：</strong>新部署普通单位当回合【整备】，下回合自动行动（突击除外）。点「进攻」后：箭塔先射 → 棋子按道 1→5、前排到后排依次推进攻击 → 近战双向互殴、远程单向射击 → 着火结算。</p>
-        <p><strong>5. 英雄升星：</strong><strong>刘备</strong>靠民心（3→2★ / 7→3★ 汉室昭烈铺满 5 道）；<strong>曹操</strong>靠 1★【献刀】伤敌英雄 3 次→2★【屠城】压制 4 块敌领土→3★【迁都洛阳】血量翻倍回满并开 4 级帝都！</p>
-        <p><strong>6. 公开天气：</strong>晴（远程+1、解禁渡河冲锋）/ 雨（金钱+25%、渡河减速、灭火）/ 雪（金钱-25%、远程冷却+1）/ 雾（战争迷雾），提前 3 回合公开预告，可花 3 天命改天。</p>
+    openModal("📖 cardv1 · 核心玩法速查", `
+      <div style="font-size:13px;line-height:1.7;color:#ece0c9">
+        <p><strong>1. 出牌部署：</strong>点击底部手牌 → 点击棋盘金色营帐格部署；点击 <strong>❖ 建设 ❖</strong> 可升级主城、造屯田/观星坛/兵营/拒鹿/箭塔；点击 <strong>❖ 进攻 ❖</strong> 全军自动推进交战！</p>
+        <p><strong>2. 5×13 沙盘：</strong>单位沿道推进，击穿营帐后可踏入敌方领土拆建筑并攻破主城；高地减伤 -1；河流默认停步。</p>
+        <p><strong>3. 英雄 1→3★：</strong>刘备靠民夫攒【民心】3→2★ / 7→3★（铺满 5 道突击）；曹操靠 1★【献刀】伤敌英雄 → 2★【屠城】压制敌领土 → 3★【迁都洛阳】翻倍回满血并开 4 级帝都！</p>
+        <p><strong>4. 公开天气：</strong>晴（远程+1、解禁渡河）/ 雨（金钱+25%、灭火）/ 雪（金钱-25%、远程冷却+1）/ 雾（战争迷雾），点击顶部天气胶囊可花 3 天命改天。</p>
       </div>
     `);
   }
 
-  // ===== Inspector & Prompts =====
-  function inspectCell(r, c, visible) {
+  // ===== Previews, Prompts, Banners & Visual FX =====
+  function previewCell(r, c, visible) {
     const b = Game.getBattle();
-    const box = $("inspect-body");
-    if (!visible) {
-      box.innerHTML = `<div class="inspect-title">🌫️ 战争迷雾（道 ${c + 1}）</div><p style="color:var(--text-dim)">雾天隐藏了视野外的敌情。派出单位靠近或使用无当飞军/程昱/涉水浮桥可扩大视野。</p>`;
-      return;
-    }
+    if (!visible) return;
     const cell = b.board[r][c];
-    let html = `<div class="inspect-meta">道 ${c + 1} · ${ROW_LABELS[r]}${Game.isHighland(r) ? "（高地作战减伤 -1）" : ""}${Game.isRiverCell(r, c) ? "（河流默认阻挡冲锋）" : ""}</div>`;
-    if (cell.surface) {
-      const s = cell.surface;
-      const sn = s.type === "fire" ? "🔥 着火地表：经过/回合末受1伤（木工事2伤）" : (s.type === "ice" ? "❄️ 结冰地表：冰路无渡河惩罚，敌军冻结" : "🌊 水淹河流：临时河流地形");
-      html += `<div style="color:#ffd180;font-size:11.5px;margin-bottom:5px">${sn}（余 ${s.turns} 回合）</div>`;
-    }
     if (cell.unit) {
       const u = cell.unit;
-      let extraDesc = "";
-      if (u.kind === "troop") extraDesc = TROOPS[u.refId].desc;
-      else if (u.kind === "hero") extraDesc = HEROES[u.refId].desc;
-      else if (u.kind === "deputy") extraDesc = DEPUTIES[u.refId].desc;
-      else extraDesc = "假兵疑阵，可阻挡敌军 1 次推进。";
-
-      html += `<div class="inspect-title"><span>${u.name}${u.kind === "hero" ? " " + "★".repeat(u.star) : ""}</span><span>⚔${u.atk + (u.tempAtk || 0)} ♥${u.hp}/${u.maxHp}</span></div>
-        <div class="inspect-meta">${u.side === "player" ? "我方" : "敌方"} · ${u.stance === "defend" ? "驻守" : "出击"} · 射程 ${u.range} · 步数 ${u.speed}${u.ready ? " · 整备中" : ""}${u.sworn ? " · 🌸结义" : ""}${u.chainedTo ? " · ⛓连环" : ""}</div>
-        <div>${extraDesc}</div>`;
-    }
-    if (cell.bldg) {
+      const desc = u.kind === "troop" ? TROOPS[u.refId].desc : (u.kind === "hero" ? HEROES[u.refId].desc : (u.kind === "deputy" ? DEPUTIES[u.refId].desc : "假兵疑阵"));
+      showPreview({
+        thumb: getArtForUnit(u),
+        title: `${u.name}${u.kind === "hero" ? " " + "★".repeat(u.star) : ""}`,
+        cost: `⚔${u.atk + (u.tempAtk || 0)}  ♥${u.hp}/${u.maxHp}`,
+        meta: `${u.side === "player" ? "我方" : "敌方"} · ${u.stance === "defend" ? "驻守" : "出击"} · 射${u.range} 步${u.speed}${u.ready ? " · 整备中" : ""}`,
+        desc
+      });
+    } else if (cell.bldg) {
       const bl = cell.bldg;
-      html += `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.12)">
-        <div class="inspect-title"><span>${bl.icon} ${bl.name}</span><span>♥${bl.hp}/${bl.maxHp}</span></div>
-        <div>${BUILDINGS[bl.id].desc}</div>
-      </div>`;
-    }
-    if (!cell.unit && !cell.bldg) {
-      html += `<div style="color:var(--text-dim)">空地。${r === 9 ? "可从手牌部署我方单位。" : (Game.isTerritoryRow("player", r) ? "可建造内政建筑。" : (Game.isFrontlineRow("player", r) ? "可建造前线拒鹿或箭塔。" : ""))}</div>`;
-    }
-    box.innerHTML = html;
-  }
-
-  function inspectItem(type, data) {
-    const box = $("inspect-body");
-    if (type === "card") {
-      const { meta, effCost } = data;
-      box.innerHTML = `<div class="inspect-title"><span>${meta.name}</span><span style="color:${meta.costType === "fate" ? "var(--fate)" : "var(--gold)"}">${effCost}${meta.costType === "fate" ? "天命" : "金"}</span></div>
-        <div class="inspect-meta">${meta.typeLabel} · ${meta.stats}</div>
-        <div>${meta.desc}</div>`;
-    } else if (type === "building") {
-      box.innerHTML = `<div class="inspect-title"><span>${data.icon} ${data.name}</span><span style="color:var(--gold)">${data.cost}金</span></div>
-        <div class="inspect-meta">${data.zone === "territory" ? "后方领土区" : "前线工事区"} · 生命 ${data.hp}</div>
-        <div>${data.desc}</div>`;
-    } else if (type === "relic") {
-      box.innerHTML = `<div class="inspect-title"><span>💎 ${data.name}</span><span style="font-size:11px;color:var(--gold)">${data.cat}</span></div>
-        <div>${data.desc}</div>`;
+      showPreview({
+        thumb: "assets/city-player.jpg",
+        title: `${bl.icon} ${bl.name}`,
+        cost: `♥${bl.hp}/${bl.maxHp}`,
+        meta: `${bl.side === "player" ? "我方" : "敌方"}建筑 · ${ROW_LABELS[r]}`,
+        desc: BUILDINGS[bl.id].desc
+      });
     }
   }
 
-  function updatePromptAndGuide() {
+  function showPreview({ thumb, title, cost, meta, desc }) {
+    if (actionMode) return; // Don't stack over targeting prompt bar
+    $("hp-thumb").innerHTML = `<img src="${thumb}" alt="" />`;
+    $("hp-title").textContent = title;
+    $("hp-cost").textContent = cost;
+    $("hp-meta").textContent = meta;
+    $("hp-desc").textContent = desc;
+    $("hover-preview").classList.add("show");
+  }
+
+  function hidePreview() {
+    $("hover-preview").classList.remove("show");
+  }
+
+  function updatePromptBar() {
     const bar = $("prompt-bar");
-    const guide = $("guide-strip");
-    const b = Game.getBattle();
-    if (actionMode) {
-      bar.classList.add("show");
-      let msg = "";
-      if (actionMode.type === "build") msg = `正在建造【${BUILDINGS[actionMode.bldgId].name}】：点击棋盘上高亮的空格`;
-      else if (actionMode.type === "heroSkill") msg = `发动英雄在场技能：点击高亮的目标格子`;
-      else if (actionMode.type === "discard") msg = `手牌超出上限！请点击下方红框手牌弃置 ${actionMode.need} 张`;
-      else if (actionMode.type === "card") {
-        const m = getCardMeta(actionMode.card);
-        if (actionMode.card.kind === "tactic" && (TACTICS[actionMode.card.refId].target === "two_enemy_units" || TACTICS[actionMode.card.refId].target === "two_player_units")) {
-          msg = `《${m.name}》：请点击第 ${actionMode.step} 名目标单位`;
-        } else if (actionMode.card.refId === "qixing") {
-          msg = `《七星续命》：点击己方英雄，或直接点击下方【我方主城】条`;
-        } else {
-          msg = `已选《${m.name}》：请点击棋盘上的金色高亮格释放`;
-        }
-      }
-      $("prompt-text").textContent = msg;
-      guide.textContent = msg;
-    } else {
-      bar.classList.remove("show");
-      if (b.turn === 1) {
-        guide.textContent = "💡 开局指引：①点左侧建造「兵营」或「屯田」；②点下方「民夫征召」放到黄色我方营帐；③点右下角「进攻 / 结束回合」看全军推进！";
-      } else if (!Game.hasBuilding("player", "altar") && b.sides.player.fate < 3) {
-        guide.textContent = "💡 战术提示：建造「观星坛(20金)」可每回合稳定产 +1 天命，助你早日召唤美少女主将升 3 星！";
-      } else {
-        guide.textContent = "💡 悬停任意格子/卡牌可查完整词条；点击顶部「沙盒调试」可随时加金/加天命体验 3 星终结技。";
+    if (!actionMode) { bar.classList.remove("show"); return; }
+    let msg = "";
+    if (actionMode.type === "build") msg = `🏗️ 建造【${BUILDINGS[actionMode.bldgId].name}】：点击棋盘金色高亮格`;
+    else if (actionMode.type === "heroSkill") msg = `🌟 发动英雄技能：点击棋盘金色目标格`;
+    else if (actionMode.type === "discard") msg = `手牌超上限！请点下方红框手牌弃置 ${actionMode.need} 张`;
+    else if (actionMode.type === "card") {
+      const m = getCardMeta(actionMode.card);
+      msg = `已选《${m.name}》→ 点击金色高亮格释放`;
+      if (actionMode.card.refId === "qixing") msg = `《七星续命》→ 点击己方英雄或下方【我方主城】条`;
+      if (actionMode.card.kind === "tactic" && (TACTICS[actionMode.card.refId].target === "two_enemy_units" || TACTICS[actionMode.card.refId].target === "two_player_units")) {
+        msg = `《${m.name}》→ 请点击第 ${actionMode.step} 名目标单位`;
       }
     }
-  }
-
-  function showPromptError(text) {
-    const bar = $("prompt-bar");
+    $("prompt-text").textContent = msg;
     bar.classList.add("show");
-    $("prompt-text").textContent = "⚠️ " + text;
-    setTimeout(() => { if (!actionMode) bar.classList.remove("show"); }, 1400);
   }
 
-  // ===== Visual FX =====
+  function showToast(msg) {
+    const el = $("toast-msg");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function showTurnBanner(title, sub, tone = "player") {
+    const el = $("turn-banner");
+    el.className = "turn-banner" + (tone === "enemy" ? " enemy" : "");
+    $("banner-title").textContent = title;
+    $("banner-sub").textContent = sub || "";
+    void el.offsetWidth;
+    el.classList.add("show");
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => el.classList.remove("show"), 1350);
+  }
+
+  function pulseResource(kind, deltaText) {
+    const pill = $(kind === "gold" ? "pill-gold" : "pill-fate");
+    if (!pill) return;
+    pill.classList.remove("pulse");
+    void pill.offsetWidth;
+    pill.classList.add("pulse");
+    const d = document.createElement("span");
+    d.className = "res-delta";
+    d.textContent = deltaText;
+    pill.appendChild(d);
+    setTimeout(() => d.remove(), 920);
+  }
+
   function cellCenter(r, c) {
     const grid = $("board-grid");
     const cell = grid.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
@@ -4676,19 +4764,26 @@ const UI = (() => {
     setTimeout(() => el.remove(), 950);
   }
 
+  function spawnImpact(r, c, kind = "summon") {
+    const pt = cellCenter(r, c);
+    if (!pt) return;
+    const el = document.createElement("div");
+    el.className = "impact-ring " + kind;
+    el.style.left = pt.x + "px";
+    el.style.top = pt.y + "px";
+    $("fx-layer").appendChild(el);
+    setTimeout(() => el.remove(), 460);
+  }
+
   function spawnBolt(r1, c1, r2, c2) {
-    const p1 = cellCenter(r1, c1);
-    const p2 = cellCenter(r2, c2);
+    const p1 = cellCenter(r1, c1), p2 = cellCenter(r2, c2);
     if (!p1 || !p2) return;
     const el = document.createElement("div");
     el.className = "bolt";
     el.style.left = p1.x + "px";
     el.style.top = p1.y + "px";
     $("fx-layer").appendChild(el);
-    requestAnimationFrame(() => {
-      el.style.left = p2.x + "px";
-      el.style.top = p2.y + "px";
-    });
+    requestAnimationFrame(() => { el.style.left = p2.x + "px"; el.style.top = p2.y + "px"; });
     setTimeout(() => el.remove(), 250);
   }
 
@@ -4702,15 +4797,6 @@ const UI = (() => {
     tok.classList.add(animCls);
   }
 
-  function showBanner(title, sub) {
-    const el = $("big-banner");
-    $("banner-title").textContent = title;
-    $("banner-sub").textContent = sub || "";
-    el.classList.add("show");
-    clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(() => el.classList.remove("show"), 2000);
-  }
-
   function openModal(title, bodyHtml) {
     $("modal-title").textContent = title;
     $("modal-body").innerHTML = bodyHtml;
@@ -4721,53 +4807,10 @@ const UI = (() => {
     $("modal-backdrop").classList.remove("open");
   }
 
-  // ===== Sandbox / Testing Helpers =====
-  function toggleSandbox() {
-    $("sandbox-bar").classList.toggle("open");
-  }
-  function cheat(what) {
-    const b = Game.getBattle();
-    if (!b || b.busy) return;
-    if (what === "gold") Game.addGold("player", 50, "沙盒测试");
-    if (what === "fate") Game.addFate("player", 3);
-    if (what === "draw") Game.drawCards("player", 2);
-    if (what === "weather") {
-      const idx = (WEATHER_ORDER.indexOf(b.weather) + 1) % WEATHER_ORDER.length;
-      Game.switchWeather(WEATHER_ORDER[idx]);
-    }
-    if (what === "win") Game.dealDamageToCity("enemy", 999, null);
-    renderBattle();
-  }
-  function toggleSpeed() {
-    const b = Game.getBattle();
-    if (!b) return;
-    b.animSpeed = b.animSpeed === 1 ? 2 : 1;
-    $("btn-speed").textContent = b.animSpeed === 1 ? "⚡1x" : "⚡2x";
-  }
-  function toggleSound() {
-    const on = SFX.toggle();
-    $("btn-sound").textContent = on ? "🔊" : "🔇";
-  }
-
-  function toggleBuildFocus() {
-    SFX.card();
-    const wl = $("wing-left");
-    const btn = $("btn-plaque-build");
-    if (window.innerWidth <= 1080) {
-      wl.classList.toggle("mobile-open");
-      btn.classList.toggle("open", wl.classList.contains("mobile-open"));
-    } else {
-      const bp = $("build-panel");
-      bp.style.boxShadow = "0 0 0 2px #82f0c6, 0 0 24px rgba(130,240,198,0.5)";
-      setTimeout(() => { bp.style.boxShadow = ""; }, 900);
-    }
-  }
-
   return {
-    init, showScreen, selectFaction, launchGame, openDeckEditor,
-    cancelAction, setStance, onEndTurnClick, onPlayerCityClick, toggleBuildFocus,
-    openBarracksModal, openWeatherModal, openRulesModal, closeModal,
-    toggleSandbox, cheat, toggleSpeed, toggleSound
+    init, showScreen, selectFaction, launchGame, backToMapOrTitle, openDeckEditor,
+    cancelAction, setStance, onEndTurnClick, onPlayerCityClick, toggleHeroSkill,
+    openBuildModal, openBarracksModal, openWeatherModal, openRelicsModal, openLogModal, openMenuModal, openRulesModal, closeModal
   };
 })();
 
