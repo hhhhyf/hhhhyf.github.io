@@ -310,13 +310,56 @@ html, body {
 }
 @keyframes candleFlicker { from { opacity: 0.7; transform: scale(0.96); } to { opacity: 1; transform: scale(1.06); } }
 
-.weather-fx { position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.45s; }
-.weather-fx.rain { opacity: 0.3; background-image: repeating-linear-gradient(108deg, transparent 0 18px, rgba(165,218,255,0.32) 18px 19.5px); animation: rainFall 0.45s linear infinite; }
-@keyframes rainFall { from { background-position: 0 0; } to { background-position: -32px 64px; } }
-.weather-fx.snow { opacity: 0.38; background-image: radial-gradient(2px 2px at 20% 25%, #fff, transparent), radial-gradient(2.5px 2.5px at 72% 40%, #dff4ff, transparent), radial-gradient(2px 2px at 45% 70%, #fff, transparent); background-size: 160px 160px; animation: snowFall 4s linear infinite; }
-@keyframes snowFall { from { background-position: 0 0; } to { background-position: 30px 160px; } }
-.weather-fx.fog { opacity: 0.42; background: radial-gradient(ellipse at 50% 48%, rgba(190,185,215,0.2), rgba(18,16,28,0.5)); }
-.weather-fx.sunny { opacity: 0.2; background: radial-gradient(ellipse at 50% 35%, rgba(255,216,120,0.25), transparent 64%); }
+.weather-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 21;
+}
+.weather-fx { position: absolute; inset: 0; pointer-events: none; z-index: 6; opacity: 0; transition: opacity 0.45s ease; }
+.weather-fx.sunny {
+  opacity: 1;
+  background: radial-gradient(ellipse at 25% 18%, rgba(255,222,126,0.22), rgba(255,190,82,0.06) 50%, transparent 75%);
+}
+.weather-fx.rain {
+  opacity: 1;
+  background: linear-gradient(180deg, rgba(16,42,68,0.3), rgba(10,32,56,0.22) 55%, rgba(16,44,68,0.34));
+}
+.weather-fx.snow {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(175,224,255,0.28) 85%, rgba(215,242,255,0.48) 100%);
+  box-shadow: inset 0 0 42px rgba(190,234,255,0.52);
+}
+.weather-fx.fog {
+  opacity: 1;
+  background: radial-gradient(ellipse at 50% 45%, rgba(178,180,206,0.22), rgba(18,18,32,0.48) 88%);
+}
+
+/* Direct Weather Visuals Reflected on the 3D 5x13 Sandtable */
+.sandtable-3d-plane.weather-sunny {
+  filter: brightness(1.09) saturate(1.12);
+  box-shadow: 0 0 0 1.5px #e6be6c, 0 0 28px rgba(255,212,110,0.28), 0 14px 28px rgba(0,0,0,0.85);
+}
+.sandtable-3d-plane.weather-rain {
+  filter: brightness(0.92) saturate(0.92) hue-rotate(-6deg);
+  box-shadow: 0 0 0 1.5px #6eb6e6, 0 0 26px rgba(80,175,240,0.34), 0 14px 28px rgba(0,0,0,0.88);
+}
+.sandtable-3d-plane.weather-snow {
+  filter: brightness(1.03) saturate(0.76) hue-rotate(8deg);
+  box-shadow: 0 0 0 2px #b6e3ff, inset 0 0 30px rgba(210,242,255,0.58), 0 0 26px rgba(155,220,255,0.36);
+}
+.sandtable-3d-plane.weather-snow .cell { border-color: rgba(198,236,255,0.48); }
+.sandtable-3d-plane.weather-fog {
+  filter: saturate(0.78) contrast(0.95);
+  box-shadow: 0 0 0 1.5px #a8a2c4, 0 0 26px rgba(160,155,195,0.35), 0 14px 28px rgba(0,0,0,0.88);
+}
+/* River row reacts visibly to Sunny (golden ford glint) vs Rain (deep surging rapids) */
+.sandtable-3d-plane.weather-sunny .cell.river-row {
+  background: linear-gradient(90deg, rgba(255,228,130,0.12), rgba(255,244,185,0.28), rgba(255,228,130,0.12));
+}
+.sandtable-3d-plane.weather-rain .cell.river-row {
+  background: rgba(12,56,92,0.34);
+  box-shadow: inset 0 0 10px rgba(108,200,255,0.42);
+}
 
 /* --- ROW 1: Female Opponent Header (Flex Fixed Ratio) --- */
 .stage-top {
@@ -403,6 +446,89 @@ html, body {
 }
 @keyframes targetPulse { from { box-shadow: inset 0 0 0 1.8px #ffd95c, 0 0 6px rgba(255,217,92,0.5); } to { box-shadow: inset 0 0 0 2.5px #fff2ad, 0 0 14px rgba(255,235,140,0.92); } }
 .cell.target-selected { background: rgba(94,255,200,0.3); box-shadow: inset 0 0 0 2.2px #66ffd0; z-index: 5; }
+
+/* In-Board Build Mode Highlight Zones (Distinct Territory vs Frontline vs Barracks Tech!) */
+.cell.build-terr {
+  background: rgba(74, 214, 154, 0.24);
+  box-shadow: inset 0 0 0 1.8px #7ef5c4, 0 0 10px rgba(88, 230, 170, 0.55);
+  animation: buildPulseJade 1.15s ease-in-out infinite alternate;
+  z-index: 4;
+}
+.cell.build-front {
+  background: rgba(255, 198, 84, 0.24);
+  box-shadow: inset 0 0 0 1.8px #ffd778, 0 0 10px rgba(255, 206, 98, 0.58);
+  animation: buildPulseGold 1.15s ease-in-out infinite alternate;
+  z-index: 4;
+}
+.cell.build-tech {
+  background: rgba(98, 196, 255, 0.24);
+  box-shadow: inset 0 0 0 2px #8cd6ff, 0 0 12px rgba(110, 204, 255, 0.65);
+  z-index: 5;
+}
+.cell.build-picked {
+  background: rgba(255, 240, 165, 0.42) !important;
+  box-shadow: inset 0 0 0 2.5px #ffffff, 0 0 16px rgba(255, 236, 150, 0.95) !important;
+  z-index: 7;
+}
+@keyframes buildPulseJade { from { box-shadow: inset 0 0 0 1.5px #66e6b0; } to { box-shadow: inset 0 0 0 2.2px #b6ffe2, 0 0 12px rgba(112,248,192,0.75); } }
+@keyframes buildPulseGold { from { box-shadow: inset 0 0 0 1.5px #f0be58; } to { box-shadow: inset 0 0 0 2.2px #fff0b3, 0 0 12px rgba(255,216,112,0.78); } }
+
+.build-tag {
+  position: absolute; bottom: 1px; right: 2px; z-index: 3; pointer-events: none;
+  font-size: 8px; font-weight: 900; padding: 0 3px; border-radius: 3px; line-height: 11px;
+  background: rgba(12, 28, 22, 0.86); color: #9effd8; border: 0.5px solid rgba(132,242,196,0.6);
+}
+.build-tag.front { background: rgba(42, 26, 8, 0.88); color: #ffe599; border-color: rgba(255,216,120,0.65); }
+.build-tag.tech  { background: rgba(12, 30, 48, 0.9); color: #bce6ff; border-color: rgba(140,214,255,0.7); }
+
+.city-player-plaque.build-city-up {
+  box-shadow: 0 0 0 2px #ffe480, 0 0 18px rgba(255,218,108,0.85) !important;
+  animation: buildPulseGold 1s ease-in-out infinite alternate;
+}
+.plaque-build.active-mode {
+  border-color: #8effd0;
+  box-shadow: 0 0 20px rgba(110,248,192,0.75), 0 5px 16px rgba(0,0,0,0.85);
+}
+
+/* Anchored Antique Build Bubble Popover (Appears right beside tapped cell!) */
+.build-bubble {
+  position: fixed; z-index: 76;
+  width: min(268px, 86vw);
+  background: linear-gradient(168deg, rgba(36,24,16,0.98), rgba(16,10,7,0.99));
+  backdrop-filter: blur(10px);
+  border: 2px solid var(--gold-bright); border-radius: 13px;
+  padding: 9px 10px 10px;
+  box-shadow: 0 18px 46px rgba(0,0,0,0.92), 0 0 20px rgba(245,216,139,0.22);
+  display: none; flex-direction: column; gap: 7px;
+  animation: bubblePop 0.15s cubic-bezier(.2,.9,.3,1);
+}
+.build-bubble.open { display: flex; }
+@keyframes bubblePop { from { opacity: 0; transform: scale(0.88) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.bb-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding-bottom: 5px; border-bottom: 1px solid rgba(200,159,84,0.36);
+}
+.bb-title { font-family: var(--serif); font-size: 14px; font-weight: 900; color: #ffeaad; }
+.bb-close {
+  width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(232,197,120,0.55);
+  background: rgba(96,28,22,0.88); color: #fff2dc; font-size: 11px; font-weight: 900;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.bb-list { display: flex; flex-direction: column; gap: 5px; }
+.bb-item {
+  width: 100%; text-align: left; padding: 6px 8px; border-radius: 8px; cursor: pointer;
+  border: 1.2px solid rgba(200,159,84,0.5);
+  background: linear-gradient(160deg, rgba(48,34,22,0.95), rgba(26,18,12,0.96));
+  color: var(--ink-light); transition: border-color 0.12s, transform 0.12s, filter 0.12s;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.bb-item:hover:not(:disabled) { border-color: #fff0b3; filter: brightness(1.14); transform: translateY(-1px); }
+.bb-item:disabled { opacity: 0.44; cursor: not-allowed; }
+.bb-item-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 800; color: #ffe9aa; }
+.bb-item-cost { color: var(--gold-bright); font-size: 11.5px; white-space: nowrap; }
+.bb-item-sub { font-size: 10.5px; color: var(--ink-dim); line-height: 1.32; }
+.bb-foot { display: flex; gap: 6px; padding-top: 3px; }
+.bb-foot button { flex: 1; }
 
 /* Surfaces & Fog */
 .surf-fire { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 65%, rgba(255,112,20,0.68), rgba(204,35,10,0.32)); box-shadow: inset 0 0 9px rgba(255,140,35,0.95); animation: firePulse 0.9s infinite alternate; }
@@ -1051,6 +1177,7 @@ html, body {
         <div id="boss-top-override" class="boss-top-override"></div>
         <div class="candle-glow"></div>
         <div id="weather-fx" class="weather-fx"></div>
+        <canvas id="weather-canvas" class="weather-canvas"></canvas>
 
         <!-- ROW 1: Opponent Portrait & Enemy City Plaque -->
         <div class="stage-top">
@@ -1068,7 +1195,7 @@ html, body {
         <!-- ROW 2: Live 3D 5×13 Sandtable Board -->
         <div class="stage-board-zone">
           <div class="sandtable-3d-wrap">
-            <div class="sandtable-3d-plane">
+            <div id="sandtable-plane" class="sandtable-3d-plane">
               <div id="rim-labels" class="rim-labels"></div>
               <div id="board-grid" class="board-grid"></div>
               <div id="fx-layer" class="fx-layer"></div>
@@ -1098,7 +1225,7 @@ html, body {
         <!-- ROW 3: Guaranteed Unobstructed Action Bar (建设 & 进攻 NEVER covered!) -->
         <div class="stage-action-bar">
           <div id="pill-gold" class="res-pill" style="cursor:pointer" onmouseenter="UI.tipGold()" onmouseleave="UI.hidePreview()" onclick="UI.tipGold(true)">💰<span id="res-gold" style="color:var(--gold-text)">20/40</span></div>
-          <button id="btn-plaque-build" class="plaque-btn plaque-build" onclick="UI.openBuildModal()">
+          <button id="btn-plaque-build" class="plaque-btn plaque-build" onclick="UI.toggleBuildMode()">
             <span class="plaque-orn">❖</span>建设<span class="plaque-orn">❖</span>
           </button>
           <button id="btn-end-turn" class="plaque-btn plaque-attack" onclick="UI.onEndTurnClick()">
@@ -1129,6 +1256,18 @@ html, body {
       <div id="hp-tags" class="hp-tags" style="display:none"></div>
     </div>
     <button class="hp-close" onclick="UI.hidePreview(true)" aria-label="关闭提示">✕</button>
+  </div>
+
+  <!-- Anchored Antique Build Bubble Popover (Pops right next to the tapped cell!) -->
+  <div id="build-bubble" class="build-bubble">
+    <div class="bb-head">
+      <span id="bb-title" class="bb-title">建造选择</span>
+      <button class="bb-close" onclick="UI.closeBuildBubble()">✕</button>
+    </div>
+    <div id="bb-list" class="bb-list"></div>
+    <div class="bb-foot">
+      <button class="btn btn-xs btn-crimson" onclick="UI.cancelAction()">✕ 取消建造</button>
+    </div>
   </div>
 
   <!-- Enemy High-Tier Card Fly-In / Element VFX / Fly-Out Showcase -->
@@ -1234,6 +1373,222 @@ const SFX = (() => {
       [330, 294, 247, 196].forEach((f, i) => setTimeout(() => tone(f, 0.28, "sawtooth", 0.06), i * 110));
     }
   };
+})();
+
+
+// ===== weather_fx.js =====
+// Live Canvas Weather Particle System for cardv1 Tabletop & 5x13 Sandtable
+const WeatherFX = (() => {
+  let canvas = null;
+  let ctx = null;
+  let weather = "sunny";
+  let particles = [];
+  let ripples = [];
+  let rafId = null;
+  let lastT = 0;
+
+  function init(el) {
+    canvas = el;
+    if (!canvas) return;
+    ctx = canvas.getContext("2d");
+    resize();
+    window.addEventListener("resize", resize);
+    setWeather(weather);
+    if (!rafId) loop(performance.now());
+  }
+
+  function resize() {
+    if (!canvas || !canvas.parentElement) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function seed(wType) {
+    particles = [];
+    ripples = [];
+    const w = canvas ? canvas.parentElement.clientWidth || 500 : 500;
+    const h = canvas ? canvas.parentElement.clientHeight || 750 : 750;
+    if (wType === "rain") {
+      for (let i = 0; i < 95; i++) {
+        particles.push({
+          x: Math.random() * (w + 140) - 40,
+          y: Math.random() * h,
+          len: 14 + Math.random() * 16,
+          vx: -2.6 - Math.random() * 1.4,
+          vy: 11 + Math.random() * 6,
+          alpha: 0.28 + Math.random() * 0.42
+        });
+      }
+      for (let i = 0; i < 12; i++) {
+        ripples.push({
+          x: w * (0.14 + Math.random() * 0.72),
+          y: h * (0.28 + Math.random() * 0.48),
+          r: Math.random() * 14,
+          maxR: 12 + Math.random() * 12,
+          alpha: 0.5
+        });
+      }
+    } else if (wType === "snow") {
+      for (let i = 0; i < 80; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.4 + Math.random() * 3.1,
+          vy: 0.7 + Math.random() * 1.5,
+          phase: Math.random() * Math.PI * 2,
+          amp: 0.35 + Math.random() * 0.75,
+          alpha: 0.42 + Math.random() * 0.52
+        });
+      }
+    } else if (wType === "fog") {
+      for (let i = 0; i < 14; i++) {
+        particles.push({
+          x: Math.random() * (w + 220) - 110,
+          y: h * (0.18 + Math.random() * 0.62),
+          rx: 95 + Math.random() * 120,
+          ry: 38 + Math.random() * 48,
+          vx: (0.22 + Math.random() * 0.38) * (i % 2 === 0 ? 1 : -1),
+          alpha: 0.14 + Math.random() * 0.15
+        });
+      }
+    } else {
+      // Sunny warm golden dust motes drifting in god rays
+      for (let i = 0; i < 42; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: h * (0.1 + Math.random() * 0.72),
+          r: 1.1 + Math.random() * 2.3,
+          vx: 0.18 + Math.random() * 0.3,
+          vy: -0.12 - Math.random() * 0.25,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.28 + Math.random() * 0.5
+        });
+      }
+    }
+  }
+
+  function setWeather(wType) {
+    weather = wType || "sunny";
+    resize();
+    seed(weather);
+  }
+
+  function loop(now) {
+    rafId = requestAnimationFrame(loop);
+    if (!canvas || !ctx) return;
+    const dt = Math.min(2.2, (now - (lastT || now)) / 16.67);
+    lastT = now;
+
+    const w = canvas.parentElement ? canvas.parentElement.clientWidth : 0;
+    const h = canvas.parentElement ? canvas.parentElement.clientHeight : 0;
+    if (w <= 0 || h <= 0) return;
+
+    ctx.clearRect(0, 0, w, h);
+
+    if (weather === "sunny") {
+      // Diagonal warm sunlight god-rays from top-left across the sandtable & river
+      ctx.save();
+      const grad = ctx.createLinearGradient(0, 0, w * 0.85, h * 0.75);
+      grad.addColorStop(0, "rgba(255, 224, 130, 0.22)");
+      grad.addColorStop(0.45, "rgba(255, 206, 98, 0.08)");
+      grad.addColorStop(1, "rgba(255, 190, 80, 0)");
+      ctx.fillStyle = grad;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        const sx = w * (-0.08 + i * 0.24);
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx + w * 0.16, 0);
+        ctx.lineTo(sx + w * 0.52, h * 0.78);
+        ctx.lineTo(sx + w * 0.30, h * 0.78);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Golden floating dust motes
+      for (const p of particles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.phase += 0.03 * dt;
+        if (p.x > w + 10) p.x = -10;
+        if (p.y < h * 0.05) { p.y = h * 0.78; p.x = Math.random() * w; }
+        const a = p.alpha * (0.55 + 0.45 * Math.sin(p.phase));
+        ctx.fillStyle = `rgba(255, 232, 152, ${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (weather === "rain") {
+      // Diagonal silver rain streaks
+      ctx.lineWidth = 1.25;
+      ctx.lineCap = "round";
+      for (const p of particles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.y > h + 20 || p.x < -30) {
+          p.x = Math.random() * (w + 140) - 20;
+          p.y = -20 - Math.random() * 40;
+        }
+        ctx.strokeStyle = `rgba(182, 224, 255, ${p.alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + p.vx * 1.5, p.y + p.len);
+        ctx.stroke();
+      }
+      // Raindrop ripples expanding across the sandtable & river
+      for (const rp of ripples) {
+        rp.r += 0.42 * dt;
+        if (rp.r >= rp.maxR) {
+          rp.r = 1;
+          rp.x = w * (0.14 + Math.random() * 0.72);
+          rp.y = h * (0.28 + Math.random() * 0.48);
+          rp.maxR = 11 + Math.random() * 12;
+        }
+        const a = (1 - rp.r / rp.maxR) * 0.48;
+        ctx.strokeStyle = `rgba(180, 232, 255, ${a.toFixed(2)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.45, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (weather === "snow") {
+      for (const p of particles) {
+        p.phase += 0.025 * dt;
+        p.y += p.vy * dt;
+        p.x += Math.sin(p.phase) * p.amp * dt;
+        if (p.y > h + 10) { p.y = -10; p.x = Math.random() * w; }
+        if (p.x < -10) p.x = w + 10;
+        if (p.x > w + 10) p.x = -10;
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 1.8);
+        g.addColorStop(0, `rgba(255, 255, 255, ${p.alpha.toFixed(2)})`);
+        g.addColorStop(1, "rgba(210, 240, 255, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (weather === "fog") {
+      // Drifting volumetric mist clouds
+      for (const p of particles) {
+        p.x += p.vx * dt;
+        if (p.vx > 0 && p.x - p.rx > w) p.x = -p.rx;
+        if (p.vx < 0 && p.x + p.rx < 0) p.x = w + p.rx;
+        const g = ctx.createRadialGradient(p.x, p.y, p.ry * 0.15, p.x, p.y, p.rx);
+        g.addColorStop(0, `rgba(216, 214, 232, ${p.alpha.toFixed(2)})`);
+        g.addColorStop(0.55, `rgba(176, 178, 204, ${(p.alpha * 0.45).toFixed(2)})`);
+        g.addColorStop(1, "rgba(150, 155, 185, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  return { init, setWeather, resize };
 })();
 
 
@@ -2226,6 +2581,7 @@ const Game = (() => {
     const others = WEATHER_ORDER.filter(w => w !== targetW);
     battle.nextWeather = others[Math.floor(Math.random() * others.length)];
     addLog(`🌦️ 天象变化！当前进入【${WEATHER_INFO[targetW].name}】天${doubled ? "（效果翻倍！）" : ""}，3回合后转【${WEATHER_INFO[battle.nextWeather].name}】`, "hero");
+    hooks.onTurnBanner(`${WEATHER_INFO[targetW].icon} 天象变化 · ${WEATHER_INFO[targetW].name}天${doubled ? "×2" : ""}`, WEATHER_INFO[targetW].desc, "hero");
     if (hasRelic("player", "armillary")) {
       addFate("player", 1);
       drawCards("player", 1);
@@ -3902,8 +4258,9 @@ const AI = (() => {
 const UI = (() => {
   let selectedFaction = "shu";
   let deployStance = "attack";
-  let actionMode = null; // null | { type:"card", idx, card, step, picked1 } | { type:"build", bldgId } | { type:"heroSkill" } | { type:"discard", need }
+  let actionMode = null; // null | { type:"card", idx, card, step, picked1 } | { type:"buildMode", pickedCell } | { type:"heroSkill" } | { type:"discard", need }
   let pinnedTip = null;
+  let lastRenderedWeather = null;
   let bannerTimer = null;
   let toastTimer = null;
 
@@ -3936,6 +4293,7 @@ const UI = (() => {
     });
 
     bindStaticTipTriggers();
+    if (typeof WeatherFX !== "undefined") WeatherFX.init($("weather-canvas"));
     $("avatar-shu").innerHTML = AVATARS.shu;
     $("avatar-wei").innerHTML = AVATARS.wei;
     updateFactionSelection();
@@ -3944,11 +4302,15 @@ const UI = (() => {
 
   function showScreen(name) {
     closeModal();
+    closeBuildBubble();
     hidePreview(true);
     document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
     $("screen-" + name).classList.add("active");
     if (name === "map") renderMapScreen();
-    if (name === "battle") renderBattle();
+    if (name === "battle") {
+      renderBattle();
+      if (typeof WeatherFX !== "undefined") setTimeout(() => WeatherFX.resize(), 40);
+    }
   }
 
   function selectFaction(f) {
@@ -4245,6 +4607,12 @@ const UI = (() => {
 
     const wfx = $("weather-fx");
     if (wfx) wfx.className = "weather-fx " + b.weather;
+    const plane = $("sandtable-plane");
+    if (plane) plane.className = "sandtable-3d-plane weather-" + b.weather;
+    if (lastRenderedWeather !== b.weather) {
+      lastRenderedWeather = b.weather;
+      if (typeof WeatherFX !== "undefined") WeatherFX.setWeather(b.weather);
+    }
 
     // Opponent Quote & Stage 2 Lv Bu Backdrop
     const qEl = $("opp-quote");
@@ -4266,8 +4634,12 @@ const UI = (() => {
     $("e-city-hp-txt").textContent = `${est.cityHp}/${est.cityMaxHp}`;
 
     const pLvName = pst.isLuoyang ? (pst.cityLv >= 4 ? "4级洛阳" : "迁都洛阳") : `${pst.cityLv}级${CITY_LEVELS[pst.cityLv].name}`;
-    $("p-city-banner").className = "city-player-plaque" + (pst.isLuoyang ? " luoyang" : "");
-    $("p-city-title").textContent = `🏰 我方·${pLvName}${pst.cityRevive ? " ✨续命" : ""}`;
+    const upCost = Game.getCityUpgradeCost("player");
+    const inBuildMode = !!(actionMode && actionMode.type === "buildMode");
+    $("p-city-banner").className = "city-player-plaque" + (pst.isLuoyang ? " luoyang" : "") + (inBuildMode && upCost > 0 ? " build-city-up" : "");
+    $("p-city-title").textContent = inBuildMode && upCost > 0
+      ? `🏰 点此升级主城 (${upCost}金)`
+      : `🏰 我方·${pLvName}${pst.cityRevive ? " ✨续命" : ""}`;
     $("p-city-hp-fill").style.width = `${Math.max(0, (pst.cityHp / pst.cityMaxHp) * 100)}%`;
     $("p-city-hp-fill").style.background = pst.isLuoyang ? "linear-gradient(90deg, #d8a330, #ffe17d)" : "linear-gradient(90deg, #2d9e74, #6ef0bd)";
     $("p-city-hp-txt").textContent = `${pst.cityHp}/${pst.cityMaxHp}`;
@@ -4282,7 +4654,12 @@ const UI = (() => {
     // Stance & Action Plaques
     $("stance-attack").classList.toggle("active", deployStance === "attack");
     $("stance-defend").classList.toggle("active", deployStance === "defend");
-    $("btn-plaque-build").disabled = b.busy || b.phase !== "player" || !!b.winner;
+    const buildBtn = $("btn-plaque-build");
+    buildBtn.disabled = b.busy || b.phase !== "player" || !!b.winner;
+    buildBtn.classList.toggle("active-mode", inBuildMode);
+    buildBtn.innerHTML = inBuildMode
+      ? `<span class="plaque-orn">❖</span>取消<span class="plaque-orn">❖</span>`
+      : `<span class="plaque-orn">❖</span>建设<span class="plaque-orn">❖</span>`;
     const endBtn = $("btn-end-turn");
     endBtn.disabled = b.busy || b.phase !== "player" || !!b.winner;
     if (actionMode && actionMode.type === "discard") {
@@ -4334,6 +4711,7 @@ const UI = (() => {
 
   function toggleHeroSkill() {
     if (actionMode && actionMode.type === "heroSkill") { cancelAction(); return; }
+    closeBuildBubble();
     const heroEntry = Game.findHeroOnBoard("player");
     if (!heroEntry) return;
     const u = heroEntry.u;
@@ -4416,15 +4794,30 @@ const UI = (() => {
         const cell = b.board[r][c];
         const div = document.createElement("div");
         let cls = "cell";
+        if (r === 6) cls += " river-row";
         const locked = (Game.isTerritoryRow("player", r) && !Game.isTerritoryUnlocked("player", r)) ||
                        (Game.isTerritoryRow("enemy", r) && !Game.isTerritoryUnlocked("enemy", r));
         if (locked) cls += " locked";
-        if (isCellValidTarget(r, c)) cls += " target-valid";
-        if (actionMode && actionMode.picked1 && actionMode.picked1.r === r && actionMode.picked1.c === c) cls += " target-selected";
+
+        let buildTagHtml = "";
+        if (actionMode && actionMode.type === "buildMode") {
+          const isTerrSpot = Game.isTerritoryRow("player", r) && Game.isTerritoryUnlocked("player", r) && !cell.bldg;
+          const isFrontSpot = Game.isFrontlineRow("player", r) && !cell.bldg && (!cell.unit || cell.unit.side === "player");
+          const isBarTech = cell.bldg && cell.bldg.side === "player" && cell.bldg.id === "barracks";
+          if (isTerrSpot) { cls += " build-terr"; buildTagHtml = `<span class="build-tag">内政</span>`; }
+          else if (isFrontSpot) { cls += " build-front"; buildTagHtml = `<span class="build-tag front">工事</span>`; }
+          else if (isBarTech) { cls += " build-tech"; buildTagHtml = `<span class="build-tag tech">科技</span>`; }
+          if (actionMode.pickedCell && actionMode.pickedCell.r === r && actionMode.pickedCell.c === c) cls += " build-picked";
+        } else {
+          if (isCellValidTarget(r, c)) cls += " target-valid";
+          if (actionMode && actionMode.picked1 && actionMode.picked1.r === r && actionMode.picked1.c === c) cls += " target-selected";
+        }
+
         div.className = cls;
         div.style.zIndex = String(r + 5); // Strict row depth ordering so lower pieces never clip behind upper pieces!
         div.dataset.r = r;
         div.dataset.c = c;
+        if (buildTagHtml) div.innerHTML += buildTagHtml;
 
         if (cell.surface) {
           const st = cell.surface.type;
@@ -4530,6 +4923,7 @@ const UI = (() => {
   function onCardClick(idx, cardEl) {
     const b = Game.getBattle();
     if (!b || b.busy || b.phase !== "player" || b.winner) return;
+    closeBuildBubble();
     const pst = b.sides.player;
 
     if (actionMode && actionMode.type === "discard") {
@@ -4584,16 +4978,29 @@ const UI = (() => {
       return;
     }
 
-    if (!isCellValidTarget(r, c)) {
-      showToast("请选择金色发光的合法格子，或点上方「取消 ✕」");
+    if (actionMode.type === "buildMode") {
+      const cell = b.board[r][c];
+      if (cell.bldg && cell.bldg.side === "player" && cell.bldg.id === "barracks") {
+        closeBuildBubble();
+        openBarracksModal();
+        return;
+      }
+      const isTerrSpot = Game.isTerritoryRow("player", r) && Game.isTerritoryUnlocked("player", r) && !cell.bldg;
+      const isFrontSpot = Game.isFrontlineRow("player", r) && !cell.bldg && (!cell.unit || cell.unit.side === "player");
+      if (!isTerrSpot && !isFrontSpot) {
+        closeBuildBubble();
+        showToast("请点击高亮的【内政】或【工事】空格，或点下方【我方主城】升级");
+        return;
+      }
+      actionMode.pickedCell = { r, c };
+      renderBattle();
+      const cellEl = $("board-grid").querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+      openBuildBubbleForCell(r, c, isTerrSpot ? "territory" : "frontline", cellEl ? cellEl.getBoundingClientRect() : null);
       return;
     }
 
-    if (actionMode.type === "build") {
-      Game.buildAt("player", actionMode.bldgId, r, c);
-      actionMode = null;
-      hidePreview(true);
-      renderBattle();
+    if (!isCellValidTarget(r, c)) {
+      showToast("请选择金色发光的合法格子，或点上方「取消 ✕」");
       return;
     }
 
@@ -4639,6 +5046,13 @@ const UI = (() => {
   }
 
   function onPlayerCityClick() {
+    if (actionMode && actionMode.type === "buildMode") {
+      const upCost = Game.getCityUpgradeCost("player");
+      if (upCost <= 0) { showToast("主城已达当前最高等级"); return; }
+      const rect = $("p-city-banner").getBoundingClientRect();
+      openCityUpgradeBubble(rect);
+      return;
+    }
     if (actionMode && actionMode.type === "card" && actionMode.card.refId === "qixing") {
       const idx = actionMode.idx;
       actionMode = null;
@@ -4650,6 +5064,7 @@ const UI = (() => {
     const b = Game.getBattle();
     if (!b || b.busy || b.phase !== "player" || b.winner) return;
     actionMode = null;
+    closeBuildBubble();
     hidePreview(true);
     const pst = b.sides.player;
     const excess = pst.hand.length - Game.getHandLimit("player");
@@ -4665,6 +5080,7 @@ const UI = (() => {
 
   function cancelAction() {
     actionMode = null;
+    closeBuildBubble();
     hidePreview(true);
     renderBattle();
   }
@@ -4676,60 +5092,106 @@ const UI = (() => {
     renderBattle();
   }
 
-  // ===== Clean On-Demand Antique Modals (Always Easy to Close + Auto-Close on Pick!) =====
-  function openBuildModal() {
+  // ===== In-Board Build Mode & Anchored Build Bubble Popover =====
+  function toggleBuildMode() {
     const b = Game.getBattle();
-    if (!b || b.busy || b.phase !== "player") return;
-    actionMode = null;
+    if (!b || b.busy || b.phase !== "player" || b.winner) return;
+    if (actionMode && actionMode.type === "buildMode") {
+      cancelAction();
+      return;
+    }
+    closeModal();
+    closeBuildBubble();
+    hidePreview(true);
+    actionMode = { type: "buildMode", pickedCell: null };
+    SFX.card();
+    renderBattle();
+  }
+
+  function closeBuildBubble() {
+    const bb = $("build-bubble");
+    if (bb) bb.classList.remove("open");
+    if (actionMode && actionMode.type === "buildMode" && actionMode.pickedCell) {
+      actionMode.pickedCell = null;
+      renderBattle();
+    }
+  }
+
+  function positionBubbleNear(anchorRect) {
+    const bb = $("build-bubble");
+    bb.classList.add("open");
+    const bw = bb.offsetWidth || 260;
+    const bh = bb.offsetHeight || 220;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let left = anchorRect ? (anchorRect.left + anchorRect.width / 2 - bw / 2) : (vw / 2 - bw / 2);
+    let top = anchorRect ? (anchorRect.top - bh - 10) : (vh / 2 - bh / 2);
+    if (top < 86) top = anchorRect ? Math.min(vh - bh - 12, anchorRect.bottom + 10) : 92;
+    left = Math.max(8, Math.min(vw - bw - 8, left));
+    top = Math.max(52, Math.min(vh - bh - 12, top));
+    bb.style.left = Math.round(left) + "px";
+    bb.style.top = Math.round(top) + "px";
+  }
+
+  function openBuildBubbleForCell(r, c, zone, anchorRect) {
+    const b = Game.getBattle();
     const pst = b.sides.player;
-    const pLvName = pst.isLuoyang ? (pst.cityLv >= 4 ? "4级洛阳" : "迁都洛阳") : `${pst.cityLv}级${CITY_LEVELS[pst.cityLv].name}`;
-    const upCost = Game.getCityUpgradeCost("player");
-    const hasBar = Game.hasBuilding("player", "barracks");
-    const bList = ["farm", "altar", "barracks", pst.faction === "shu" ? "wonder_shu" : "wonder_wei", "barricade", "tower"];
+    const listIds = zone === "territory"
+      ? ["farm", "altar", "barracks", pst.faction === "shu" ? "wonder_shu" : "wonder_wei"]
+      : ["barricade", "tower"];
 
-    const html = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(200,159,84,0.12);border:1px solid rgba(200,159,84,0.45);margin-bottom:12px;flex-wrap:wrap">
-        <div>
-          <strong style="color:var(--gold-text);font-size:14px">🏰 ${pLvName}</strong>
-          <div style="font-size:11.5px;color:var(--ink-dim)">当前金钱 ${pst.gold}/${Game.getGoldCap("player")} · 收税 ${CITY_LEVELS[pst.cityLv].tax}/回合</div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          ${upCost > 0 ? `<button class="btn btn-sm btn-primary" id="md-up-city" ${pst.gold < upCost ? "disabled" : ""}>升级主城 (${upCost}金)</button>` : `<span style="color:#8af0c4;font-size:12px;font-weight:700">已满级</span>`}
-          <button class="btn btn-sm btn-jade" id="md-bar-tech" ${!hasBar ? "disabled" : ""}>⛺ 兵营科技 (${pst.unlockedTroops.length})</button>
-        </div>
-      </div>
+    $("bb-title").textContent = `${zone === "territory" ? "🏗️ 内政领土" : "🛡️ 前线工事"} · 道 ${c + 1}`;
+    const listEl = $("bb-list");
+    listEl.innerHTML = listIds.map(id => {
+      const def = BUILDINGS[id];
+      const locked = def.reqCity && pst.cityLv < def.reqCity;
+      const can = !locked && Game.canBuildAt("player", id, r, c);
+      const shortSub = locked ? `🔒 需先升 ${def.reqCity} 级郡城` : def.desc;
+      return `<button class="bb-item" data-bb-id="${id}" ${can ? "" : "disabled"}>
+        <div class="bb-item-top"><span>${def.icon} ${def.name}</span><span class="bb-item-cost">${def.cost} 金</span></div>
+        <div class="bb-item-sub">${shortSub}</div>
+      </button>`;
+    }).join("");
 
-      <p style="font-size:12px;color:var(--ink-dim);margin:0 0 10px">点击下方任意建筑后，窗口会<strong>自动关闭</strong>，再点击棋盘上金色发光格即可建成：</p>
-      <div class="choice-grid">
-        ${bList.map(id => {
-          const def = BUILDINGS[id];
-          const locked = def.reqCity && pst.cityLv < def.reqCity;
-          const can = !locked && pst.gold >= def.cost;
-          return `<div class="choice-card ${can ? "" : "disabled"}" data-pick-bldg="${id}">
-            <h4><span>${def.icon} ${def.name}</span><span style="color:var(--gold-text)">${def.cost}金</span></h4>
-            <p>${locked ? `🔒 需先升 ${def.reqCity} 级郡城` : def.desc}</p>
-          </div>`;
-        }).join("")}
-      </div>
-    `;
-    openModal("❖ 建设与主城科技 ❖", html);
-
-    const upBtn = $("md-up-city");
-    if (upBtn) upBtn.onclick = () => { if (Game.upgradeCity("player")) openBuildModal(); };
-    const barBtn = $("md-bar-tech");
-    if (barBtn) barBtn.onclick = () => openBarracksModal();
-    document.querySelectorAll("[data-pick-bldg]").forEach(el => {
-      el.onclick = () => {
-        if (el.classList.contains("disabled")) { showToast("金钱不足或主城等级未达标"); return; }
-        const id = el.dataset.pickBldg;
-        closeModal(); // AUTO-CLOSE immediately so board is 100% visible!
-        actionMode = { type: "build", bldgId: id };
-        const def = BUILDINGS[id];
-        showPreview({ icon: def.icon, title: `建造 · ${def.name}`, cost: `${def.cost} 金`, meta: `${def.zone === "territory" ? "后方领土区" : "前线工事区"} · 生命 ${def.hp}`, desc: def.desc }, true);
-        SFX.card();
-        renderBattle();
+    listEl.querySelectorAll("[data-bb-id]").forEach(btn => {
+      const id = btn.dataset.bbId;
+      const def = BUILDINGS[id];
+      btn.onmouseenter = () => showPreview({ icon: def.icon, title: def.name, cost: `${def.cost} 金`, meta: `${zone === "territory" ? "内政领土建筑" : "前线防御工事"} · 生命 ${def.hp}`, desc: def.desc }, false);
+      btn.onmouseleave = () => hidePreview(false);
+      btn.onclick = () => {
+        if (Game.buildAt("player", id, r, c)) {
+          hidePreview(true);
+          actionMode = { type: "buildMode", pickedCell: null };
+          $("build-bubble").classList.remove("open");
+          renderBattle();
+        }
       };
     });
+
+    positionBubbleNear(anchorRect);
+  }
+
+  function openCityUpgradeBubble(anchorRect) {
+    const b = Game.getBattle();
+    const pst = b.sides.player;
+    const upCost = Game.getCityUpgradeCost("player");
+    const nextLv = pst.cityLv + 1;
+    const nextInfo = CITY_LEVELS[nextLv];
+    const can = pst.gold >= upCost;
+    $("bb-title").textContent = `🏰 升级主城 → ${nextLv}级 ${nextInfo.name}`;
+    const listEl = $("bb-list");
+    listEl.innerHTML = `
+      <button class="bb-item" id="bb-do-upgrade" ${can ? "" : "disabled"}>
+        <div class="bb-item-top"><span>👑 扩建为 ${nextLv}级【${nextInfo.name}】</span><span class="bb-item-cost">${upCost} 金</span></div>
+        <div class="bb-item-sub">收税升至 ${nextInfo.tax}/回合 · 存储上限 ${nextInfo.cap} · 解锁新内政领土行${nextLv === 2 ? "与 2 级名兵进阶" : ""}</div>
+      </button>
+    `;
+    $("bb-do-upgrade").onclick = () => {
+      if (Game.upgradeCity("player")) {
+        $("build-bubble").classList.remove("open");
+        renderBattle();
+      }
+    };
+    positionBubbleNear(anchorRect);
   }
 
   function openBarracksModal() {
@@ -5276,7 +5738,7 @@ const UI = (() => {
       return;
     }
     let msg = "";
-    if (actionMode.type === "build") msg = `🏗️ 建造【${BUILDINGS[actionMode.bldgId].name}】：点击棋盘金色高亮格`;
+    if (actionMode.type === "buildMode") msg = `🏗️ 点【内政/工事】格建造 · 点主城升级`;
     else if (actionMode.type === "heroSkill") msg = `🌟 发动英雄技能：点击棋盘金色目标格`;
     else if (actionMode.type === "discard") msg = `手牌超上限！请点下方红框手牌弃置 ${actionMode.need} 张`;
     else if (actionMode.type === "card") {
@@ -5401,7 +5863,7 @@ const UI = (() => {
     init, showScreen, selectFaction, launchGame, backToMapOrTitle, openDeckEditor,
     cancelAction, setStance, onEndTurnClick, onPlayerCityClick, toggleHeroSkill,
     hidePreview, playEnemyCardShowcase,
-    openBuildModal, openBarracksModal, openWeatherModal, openRelicsModal, openLogModal, openMenuModal, openRulesModal, closeModal
+    toggleBuildMode, closeBuildBubble, openBarracksModal, openWeatherModal, openRelicsModal, openLogModal, openMenuModal, openRulesModal, closeModal
   };
 })();
 
