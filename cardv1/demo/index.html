@@ -955,6 +955,9 @@ html, body {
 .card-gem span { transform: rotate(-45deg); font-size: 10.5px; font-weight: 900; line-height: 1; }
 .card-gem.gold { background: linear-gradient(135deg, #f3c85c, #996214); border: 1.5px solid #fff3c0; color: #190e04; }
 .card-gem.fate { background: linear-gradient(135deg, #9b6cf2, #4d2292); border: 1.5px solid #ebdcff; color: #fff; }
+.card-gem.conscript { background: linear-gradient(135deg, #2fb381, #13593e); border: 1.5px solid #b4ffe0; color: #fff; }
+.card-gem.conscript-hero { background: linear-gradient(135deg, #d94638, #781710); border: 1.5px solid #ffe59c; color: #fff5d6; }
+.card-gem.conscript span, .card-gem.conscript-hero span { font-size: 9.5px; }
 
 .card-kind-pill {
   position: absolute; top: 5px; right: 5px; z-index: 3;
@@ -1917,7 +1920,7 @@ function resolveBldgCardSpec(bId, lv, faction) {
 // ===== Heroes =====
 const HEROES = {
   liubei: {
-    id: "liubei", name: "刘备", faction: "shu", role: "civil", cost: 2, costType: "fate",
+    id: "liubei", name: "刘备", faction: "shu", role: "civil", cost: 0, costType: "conscript",
     range: 1, speed: 1, isMelee: true,
     titles: { 1: "织鞋贩履·刘备", 2: "仁德新野·刘备", 3: "荆州称霸·刘备" },
     stars: {
@@ -1935,7 +1938,7 @@ const HEROES = {
     desc: "文官·步兵。打出民兵+1民心且下张民兵-2金；2★新民兵+2/+2；3★打出民兵铺满全5道空营帐并全员+2/+2！首次登场洗入《桃园结义》。"
   },
   caocao: {
-    id: "caocao", name: "曹操", faction: "wei", role: "martial", cost: 4, costType: "fate",
+    id: "caocao", name: "曹操", faction: "wei", role: "martial", cost: 0, costType: "conscript",
     range: 1, speed: 2, isMelee: true, isCav: true,
     titles: { 1: "刺董校尉·曹操", 2: "挟天子令·曹操", 3: "魏武挥鞭·曹操" },
     stars: {
@@ -1953,7 +1956,7 @@ const HEROES = {
     desc: "武将·骑兵（2移速）。1★【献刀】精准刺杀；2★【屠城】毁工事轰城夺金；3★【迁都】主城变洛阳血量翻倍回满！首次登场洗入《奉天子令不臣》。"
   },
   zhangbao: {
-    id: "zhangbao", name: "张宝", faction: "neutral", role: "civil", cost: 2, costType: "fate",
+    id: "zhangbao", name: "张宝", faction: "neutral", role: "civil", cost: 0, costType: "conscript",
     range: 2, speed: 1, isMelee: false,
     titles: { 1: "地公将军·张宝", 2: "太平妖道·张宝", 3: "太平妖道·张宝" },
     stars: { 1: { atk: 3, hp: 10, taskTarget: 99, taskName: "" }, 2: { atk: 4, hp: 12, taskTarget: 99, taskName: "" }, 3: { atk: 4, hp: 12, taskTarget: 99, taskName: "" } },
@@ -1962,7 +1965,7 @@ const HEROES = {
     desc: "黄巾首领（可俘虏招降！），远程妖术支援并可释放【太平妖雷】点杀敌军。"
   },
   huaxiong: {
-    id: "huaxiong", name: "华雄", faction: "neutral", role: "martial", cost: 2, costType: "fate",
+    id: "huaxiong", name: "华雄", faction: "neutral", role: "martial", cost: 0, costType: "conscript",
     range: 1, speed: 2, isMelee: true, isCav: true,
     titles: { 1: "西凉猛将·华雄", 2: "西凉猛将·华雄", 3: "西凉猛将·华雄" },
     stars: { 1: { atk: 6, hp: 15, taskTarget: 99, taskName: "" }, 2: { atk: 6, hp: 15, taskTarget: 99, taskName: "" }, 3: { atk: 6, hp: 15, taskTarget: 99, taskName: "" } },
@@ -1971,7 +1974,7 @@ const HEROES = {
     desc: "西凉悍将（可俘虏招降！），2 移速重骑冲阵，爆发极猛。"
   },
   lvbu: {
-    id: "lvbu", name: "吕布", faction: "neutral", role: "martial", cost: 3, costType: "fate",
+    id: "lvbu", name: "吕布", faction: "neutral", role: "martial", cost: 0, costType: "conscript",
     range: 1, speed: 2, isMelee: true, isCav: true,
     titles: { 1: "无双战姬·吕布", 2: "无双战姬·吕布", 3: "无双战姬·吕布" },
     stars: { 1: { atk: 8, hp: 20, taskTarget: 99, taskName: "" }, 2: { atk: 8, hp: 20, taskTarget: 99, taskName: "" }, 3: { atk: 8, hp: 20, taskTarget: 99, taskName: "" } },
@@ -1981,21 +1984,21 @@ const HEROES = {
   }
 };
 
-// ===== Deputies (Halved Gold Cost 10–12金 + Scaled Combat Stats!) =====
+// ===== Deputies (0 Gold! Conscript 1 Friendly Soldier -> Summon Deputy!) =====
 const DEPUTIES = {
-  chendao: { id: "chendao", name: "陈到", faction: "shu", role: "martial", cost: 10, costType: "gold", atk: 5, hp: 12, range: 1, speed: 1, isMelee: true,  desc: "【白耳坚守】驻守受击-2伤。保护同/邻道文官免远程点杀；【刘备彩蛋】受击为刘备+1民心。" },
-  mizhu:   { id: "mizhu",   name: "糜竺", faction: "shu", role: "civil",   cost: 10, costType: "gold", atk: 2, hp: 6,  range: 2, speed: 1, isMelee: false, desc: "①每回合+3金 ②金钱上限+10。羁绊（蜀英雄）：首张民兵-2金；【刘备彩蛋】登场检索《桃园结义》。" },
-  liaohua: { id: "liaohua", name: "廖化", faction: "shu", role: "martial", cost: 10, costType: "gold", atk: 5, hp: 11, range: 1, speed: 1, isMelee: true,  desc: "【百战先锋】首次阵亡直接洗回牌库顶且下次-5金。羁绊：+1攻；无己方英雄存活时临时+2/+2。" },
-  fazheng: { id: "fazheng", name: "法正", faction: "shu", role: "civil",   cost: 10, costType: "gold", atk: 3, hp: 6,  range: 2, speed: 1, isMelee: false, desc: "①主城/英雄受伤标记攻击者下次受双倍伤 ②空间锦囊-3金。高地攻击+1伤；刘备升星拆1敌工事。" },
-  masu:    { id: "masu",    name: "马谡", faction: "shu", role: "civil",   cost: 10, costType: "gold", atk: 3, hp: 6,  range: 2, speed: 1, isMelee: false, desc: "①站高地时全军高地减伤变-2 ②每回合多抽1牌。羁绊（蜀文官）：天象锦囊-1天命。" },
-  zhoucang:{ id: "zhoucang",name: "周仓", faction: "shu", role: "martial", cost: 10, costType: "gold", atk: 6, hp: 11, range: 1, speed: 2, isMelee: true,  desc: "【疾步扛刀】步兵却有2移速，攻击后令同道己方英雄本回合+2攻。" },
+  chendao: { id: "chendao", name: "陈到", faction: "shu", role: "martial", cost: 0, costType: "conscript", atk: 5, hp: 12, range: 1, speed: 1, isMelee: true,  desc: "【白耳坚守】驻守受击-2伤。保护同/邻道文官免远程点杀；【刘备彩蛋】受击为刘备+1民心。" },
+  mizhu:   { id: "mizhu",   name: "糜竺", faction: "shu", role: "civil",   cost: 0, costType: "conscript", atk: 2, hp: 6,  range: 2, speed: 1, isMelee: false, desc: "①每回合+3金 ②金钱上限+10。羁绊（蜀英雄）：首张民兵-2金；【刘备彩蛋】登场检索《桃园结义》。" },
+  liaohua: { id: "liaohua", name: "廖化", faction: "shu", role: "martial", cost: 0, costType: "conscript", atk: 5, hp: 11, range: 1, speed: 1, isMelee: true,  desc: "【百战先锋】首次阵亡直接洗回牌库顶并令下张民兵免费。羁绊：+1攻；无己方英雄存活时临时+2/+2。" },
+  fazheng: { id: "fazheng", name: "法正", faction: "shu", role: "civil",   cost: 0, costType: "conscript", atk: 3, hp: 6,  range: 2, speed: 1, isMelee: false, desc: "①主城/英雄受伤标记攻击者下次受双倍伤 ②空间锦囊-3金。高地攻击+1伤；刘备升星拆1敌工事。" },
+  masu:    { id: "masu",    name: "马谡", faction: "shu", role: "civil",   cost: 0, costType: "conscript", atk: 3, hp: 6,  range: 2, speed: 1, isMelee: false, desc: "①站高地时全军高地减伤变-2 ②每回合多抽1牌。羁绊（蜀文官）：天象锦囊-1天命。" },
+  zhoucang:{ id: "zhoucang",name: "周仓", faction: "shu", role: "martial", cost: 0, costType: "conscript", atk: 6, hp: 11, range: 1, speed: 2, isMelee: true,  desc: "【疾步扛刀】步兵却有2移速，攻击后令同道己方英雄本回合+2攻。" },
 
-  caohong: { id: "caohong", name: "曹洪", faction: "wei", role: "martial", cost: 10, costType: "gold", atk: 5, hp: 12, range: 1, speed: 2, isMelee: true,  isCav: true, desc: "【护主急驰】同/邻道英雄受击-1；【曹操彩蛋】代死替曹操挡致命伤并回6血！" },
-  manchong:{ id: "manchong",name: "满宠", faction: "wei", role: "civil",   cost: 10, costType: "gold", atk: 3, hp: 6,  range: 2, speed: 1, isMelee: false, desc: "①每回合+3金 ②拆敌工事额外+4金。曹操发动屠城额外回复+1天命。" },
-  yujin:   { id: "yujin",   name: "于禁", faction: "wei", role: "martial", cost: 10, costType: "gold", atk: 5, hp: 13, range: 1, speed: 1, isMelee: true,  desc: "【严阵筑垒】登场在前方空格免费架1座14血拒鹿！己方工事血上限+3。" },
-  lejin:   { id: "lejin",   name: "乐进", faction: "wei", role: "martial", cost: 10, costType: "gold", atk: 6, hp: 10, range: 1, speed: 1, isMelee: true,  isSiege: true, desc: "【每战先登】攻城与拆工事双倍伤，拆毁回3血，且计入曹操2★任务进度！" },
-  xunyou:  { id: "xunyou",  name: "荀攸", faction: "wei", role: "civil",   cost: 12, costType: "gold", atk: 3, hp: 7,  range: 2, speed: 1, isMelee: false, desc: "①手牌上限+2（7→9） ②每弃1张牌对随机敌军打3伤。常规锦囊-3金。" },
-  chengyu: { id: "chengyu", name: "程昱", faction: "wei", role: "civil",   cost: 12, costType: "gold", atk: 3, hp: 7,  range: 2, speed: 1, isMelee: false, desc: "①雾天全军视野扩大至2格 ②敌方每回合收税-3金。每次变天抽1牌。" }
+  caohong: { id: "caohong", name: "曹洪", faction: "wei", role: "martial", cost: 0, costType: "conscript", atk: 5, hp: 12, range: 1, speed: 2, isMelee: true,  isCav: true, desc: "【护主急驰】同/邻道英雄受击-1；【曹操彩蛋】代死替曹操挡致命伤并回6血！" },
+  manchong:{ id: "manchong",name: "满宠", faction: "wei", role: "civil",   cost: 0, costType: "conscript", atk: 3, hp: 6,  range: 2, speed: 1, isMelee: false, desc: "①每回合+3金 ②拆敌工事额外+4金。曹操发动屠城额外回复+1天命。" },
+  yujin:   { id: "yujin",   name: "于禁", faction: "wei", role: "martial", cost: 0, costType: "conscript", atk: 5, hp: 13, range: 1, speed: 1, isMelee: true,  desc: "【严阵筑垒】登场在前方空格免费架1座14血拒鹿！己方工事血上限+3。" },
+  lejin:   { id: "lejin",   name: "乐进", faction: "wei", role: "martial", cost: 0, costType: "conscript", atk: 6, hp: 10, range: 1, speed: 1, isMelee: true,  isSiege: true, desc: "【每战先登】攻城与拆工事双倍伤，拆毁回3血，且计入曹操2★任务进度！" },
+  xunyou:  { id: "xunyou",  name: "荀攸", faction: "wei", role: "civil",   cost: 0, costType: "conscript", atk: 3, hp: 7,  range: 2, speed: 1, isMelee: false, desc: "①手牌上限+2（7→9） ②每弃1张牌对随机敌军打3伤。常规锦囊-3金。" },
+  chengyu: { id: "chengyu", name: "程昱", faction: "wei", role: "civil",   cost: 0, costType: "conscript", atk: 3, hp: 7,  range: 2, speed: 1, isMelee: false, desc: "①雾天全军视野扩大至2格 ②敌方每回合收税-3金。每次变天抽1牌。" }
 };
 
 // ===== Tactics + City-Injected Cards (Farm / Altar / Defense Fortifications / Wonders!) =====
@@ -2051,7 +2054,7 @@ const RELICS = {
   jade_shard:    { id: "jade_shard",    name: "玉玺残片",     rarity: "legendary", cat: "经济", desc: "战斗开局 +2 天命且每回合 +1 天命；代价：每回合基础收税 -2 金。" },
 
   mirror_plate:  { id: "mirror_plate",  name: "将领护心镜",   rarity: "common",    cat: "英雄", desc: "己方英雄登场时额外获得 +4 血量。" },
-  summon_token:  { id: "summon_token",  name: "传国点将令",   rarity: "rare",      cat: "英雄", desc: "核心主将英雄起手必在手牌，首次召唤英雄天命消耗 -1（最低1）。" },
+  summon_token:  { id: "summon_token",  name: "传国点将令",   rarity: "rare",      cat: "英雄", desc: "核心主将英雄起手必在手牌，每场首次点将召唤英雄仅需收编 1 名己方士兵！" },
   spring_annals: { id: "spring_annals", name: "春秋竹简",     rarity: "legendary", cat: "英雄", desc: "己方所有英雄 1→2★ 与 2→3★ 任务需求一律 -1！" },
 
   straw_sandals: { id: "straw_sandals", name: "织席草履",     rarity: "legendary", cat: "专属·蜀", faction: "shu", desc: "【刘备专属】每场前 2 张民兵免费（0金）；触发提拔时目标与结义全员额外 +1 攻。" },
@@ -2114,8 +2117,9 @@ function getCardMeta(card) {
     const bAtk = h.stars[1].atk + (card.upgraded ? 1 : 0);
     const bHp  = h.stars[1].hp + (card.upgraded ? 3 : 0);
     return {
-      name: `${h.name}${upTag}`, typeLabel: `英雄卡 · ${h.role === "civil" ? "文官" : "武将"}`, cost: h.cost, costType: h.costType,
-      desc: h.desc + "（在场占卡，阵亡方归牌堆）", stats: `${bAtk}/${bHp} 步${h.speed}`
+      name: `${h.name}${upTag}`, typeLabel: `英雄 · 点将2兵或1偏将`, cost: 0, costType: "conscript", costLabel: "2兵",
+      desc: "【点将·0金0命】收编场上 2 名己方士兵 或 1 名己方偏将 即可驾临（被收编原卡归还弃牌堆）！\n" + h.desc,
+      stats: `${bAtk}/${bHp} 步${h.speed}`
     };
   }
   if (card.kind === "deputy") {
@@ -2123,8 +2127,9 @@ function getCardMeta(card) {
     const bAtk = d.atk + (card.upgraded ? 1 : 0);
     const bHp  = d.hp + (card.upgraded ? 2 : 0);
     return {
-      name: `${d.name}${upTag}`, typeLabel: `偏将卡 · ${d.role === "civil" ? "文官" : "武将"}`, cost: d.cost, costType: d.costType,
-      desc: d.desc + "（在场占卡，阵亡方归牌堆）", stats: `${bAtk}/${bHp} 射${d.range}`
+      name: `${d.name}${upTag}`, typeLabel: `偏将 · 点将1兵`, cost: 0, costType: "conscript", costLabel: "1兵",
+      desc: "【点将·0金】收编场上 1 名己方士兵即可登场（原士兵卡归还弃牌堆，且可作为召唤英雄的直通兵源）！\n" + d.desc,
+      stats: `${bAtk}/${bHp} 射${d.range}`
     };
   }
   const t = TACTICS[card.refId];
@@ -2251,6 +2256,7 @@ function createGrandMapCities(faction) {
 
 // ===== Glossary & Terrain Tips =====
 const GLOSSARY = {
+  "点将":     "偏将=0金+收编1名己方士兵；英雄=0金0命+收编2名己方士兵或1名己方偏将！被收编原卡立刻归还弃牌堆重抽。",
   "训练卡":   "由大地图专业兵营注入卡组（0金），选中场上己方民兵（2级含1级兵）原地转职为对应兵种并回满血。",
   "城建注入": "由大地图封地建筑自动注入出战卡组的卡牌；大地图升级建筑后，该卡牌自动同步进化！",
   "在场占卡": "单位卡召唤上场后暂离牌库与弃牌堆，仅当该棋子阵亡后，原卡才回到弃牌堆重新参与抽牌。",
@@ -3342,9 +3348,9 @@ const Game = (() => {
       }
 
       if (u.refId === "liaohua" && !u.liaohuaReturned && deadSide === "player" && u.sourceCard) {
-        u.sourceCard.tempDiscount = 5;
         battle.sides.player.drawPile.push(u.sourceCard);
-        addLog(`廖化【百战先锋】阵亡洗回牌库顶，下次仅需 5 金！`, "hero");
+        battle.sides.player.freeMinfuThisTurn = true;
+        addLog(`廖化【百战先锋】阵亡洗回牌库顶并令下张民兵免费！`, "hero");
       } else if (u.sourceCard && deadSide === "player") {
         battle.sides.player.discardPile.push(u.sourceCard);
         addLog(`🃏 ${u.name} 阵亡，原卡已归还弃牌堆等待重抽。`, "");
@@ -3432,6 +3438,73 @@ const Game = (() => {
     if (type === "fire" && cur && cur.type === "ice") { battle.board[r][c].surface = null; return; }
     if (type === "ice" && cur && cur.type === "fire") { battle.board[r][c].surface = null; return; }
     battle.board[r][c].surface = { type, turns, owner };
+  }
+
+  function getHeroTroopNeed(side) {
+    const st = battle.sides[side];
+    return (hasRelic(side, "summon_token") && !st.heroSummonedThisBattle) ? 1 : 2;
+  }
+
+  // Conscript Summoning: Deputy = 1 troop (0 gold); Hero = 2 troops (or 1 with 传国点将令) OR 1 deputy (0 gold, 0 fate)!
+  function playConscriptUnit(side, cardIdx, sacrifices, deployR, deployC, stance = "attack") {
+    const st = battle.sides[side];
+    const card = st.hand[cardIdx];
+    if (!card || (card.kind !== "deputy" && card.kind !== "hero")) return false;
+    if (allUnits(side).some(x => x.u.refId === card.refId)) return false;
+
+    const sacUnits = sacrifices.map(pos => ({ pos, u: battle.board[pos.r][pos.c].unit })).filter(x => x.u && x.u.side === side);
+    if (sacUnits.length !== sacrifices.length) return false;
+
+    if (card.kind === "deputy") {
+      if (sacUnits.length !== 1 || sacUnits[0].u.kind !== "troop") return false;
+    } else {
+      const needT = getHeroTroopNeed(side);
+      const isOneDeputy = sacUnits.length === 1 && sacUnits[0].u.kind === "deputy";
+      const isTroopsOk = sacUnits.length === needT && sacUnits.every(x => x.u.kind === "troop");
+      if (!isOneDeputy && !isTroopsOk) return false;
+    }
+
+    // Clear sacrificed units FIRST & return their sourceCards to discardPile!
+    const sacNames = [];
+    sacUnits.forEach(({ pos, u }) => {
+      sacNames.push(u.name);
+      if (u.sourceCard && side === "player") st.discardPile.push(u.sourceCard);
+      battle.board[pos.r][pos.c].unit = null;
+      hooks.onImpact(pos.r, pos.c, "summon");
+      hooks.onFloat(pos.r, pos.c, `点将收编`, "#ffe388");
+    });
+
+    // Verify deploy cell is an empty camp cell (after clearing sacrifices, in-place camp spawn works cleanly!)
+    if (deployR !== campRow(side) || battle.board[deployR][deployC].unit) {
+      return false;
+    }
+
+    st.hand.splice(cardIdx, 1);
+    SFX.levelUp();
+
+    if (card.kind === "hero") {
+      st.heroSummonedThisBattle = true;
+      const u = spawnUnit(side, deployR, deployC, { kind: "hero", refId: card.refId, stance, sourceCard: card, upgradedCard: !!card.upgraded });
+      hooks.onImpact(deployR, deployC, "summon");
+      addLog(`🌟 点将统兵（收编 ${sacNames.join("+")}，原卡已返牌堆）→ 英雄【${HEROES[card.refId].titles[u.star]}】驾临（道${deployC + 1}）！`, "hero");
+      hooks.onBanner(`点将驾临 · ${HEROES[card.refId].titles[u.star]}`, `收编 ${sacNames.join(" + ")} 登场 · 原士兵/偏将卡已返还牌堆`);
+      const hDef = HEROES[card.refId];
+      const ht = st.heroTask[card.refId];
+      if (hDef.derivativeCard && ht && !ht.derivativeAdded) {
+        ht.derivativeAdded = true;
+        st.drawPile.push(makeCardInstance("tactic", hDef.derivativeCard));
+        st.drawPile = shuffle(st.drawPile);
+        addLog(`📜 专属衍生卡《${TACTICS[hDef.derivativeCard].name}》已洗入牌库！`, "hero");
+      }
+    } else {
+      spawnUnit(side, deployR, deployC, { kind: "deputy", refId: card.refId, stance, sourceCard: card, upgradedCard: !!card.upgraded });
+      hooks.onImpact(deployR, deployC, "summon");
+      hooks.onFloat(deployR, deployC, `${DEPUTIES[card.refId].name}点将登场!`, "#d8b4ff");
+      addLog(`⚔️ 点将收编【${sacNames.join("+")}】（原卡已返牌堆）→ 偏将【${DEPUTIES[card.refId].name}】登场（道${deployC + 1}）！`, "good");
+    }
+
+    hooks.onRender();
+    return true;
   }
 
   // ===== 6. Playing Cards (Unit Occupation, Training Cards, City-Injected Cards, Tactics!) =====
@@ -4149,8 +4222,8 @@ const Game = (() => {
     startBattle, startTurn, endPlayerTurn, switchWeather, changeWeatherByFate,
     hasRelic, isFrontlineRow, isHighland, isCrossingRiver, isRiverCell, isIced, campRow, dirOf,
     allUnits, allForts, findHeroOnBoard, findDeputyOnBoard, getGoldCap, getHandLimit, getEffectiveCardCost,
-    getIncomeBreakdown, getFateBreakdown, placeFort, spawnUnit, trainUnitAt,
-    playUnitCard, playTrainCard, castTactic, useHeroSkill, discardHandIndex,
+    getIncomeBreakdown, getFateBreakdown, getHeroTroopNeed, placeFort, spawnUnit, trainUnitAt,
+    playUnitCard, playConscriptUnit, playTrainCard, castTactic, useHeroSkill, discardHandIndex,
     dealDamageToUnit, dealDamageToFort, dealDamageToCity, setSurface,
     addGold, addFate, addLog, drawCards, computeVisibility, sleep, triggerEnemyCardShowcase
   };
@@ -5030,6 +5103,18 @@ const UI = (() => {
       }
       return false;
     }
+    if (actionMode.type === "conscript") {
+      const card = actionMode.card;
+      const picked = actionMode.picked || [];
+      if (actionMode.needCampPick) {
+        return r === 5 && (!cell.unit || picked.some(p => p.r === r && p.c === c));
+      }
+      if (!cell.unit || cell.unit.side !== "player") return false;
+      if (picked.some(p => p.r === r && p.c === c)) return false;
+      if (card.kind === "deputy") return cell.unit.kind === "troop";
+      if (picked.length === 0) return cell.unit.kind === "troop" || cell.unit.kind === "deputy";
+      return cell.unit.kind === "troop";
+    }
     if (actionMode.type === "card") {
       const card = actionMode.card;
       if (card.kind === "train") {
@@ -5075,6 +5160,7 @@ const UI = (() => {
         let cls = "cell";
         if (isCellValidTarget(r, c)) cls += " target-valid";
         if (actionMode && actionMode.picked1 && actionMode.picked1.r === r && actionMode.picked1.c === c) cls += " target-selected";
+        if (actionMode && actionMode.picked && actionMode.picked.some(p => p.r === r && p.c === c)) cls += " target-selected";
         div.className = cls;
         div.style.zIndex = String(r + 5);
         div.dataset.r = r; div.dataset.c = c;
@@ -5137,11 +5223,26 @@ const UI = (() => {
     const availW = Math.min(window.innerWidth, zone.parentElement ? zone.parentElement.clientWidth : window.innerWidth) - 24;
     const overlap = n > 1 ? Math.min(-8, Math.floor((availW - cardW) / (n - 1)) - cardW) : 0;
 
+    const pTroops = Game.allUnits("player").filter(x => x.u.kind === "troop").length;
+    const pDeputies = Game.allUnits("player").filter(x => x.u.kind === "deputy").length;
+    const heroNeedT = Game.getHeroTroopNeed("player");
+
     pst.hand.forEach((card, idx) => {
       const meta = getCardMeta(card);
       const effCost = Game.getEffectiveCardCost("player", card);
-      const affordable = meta.costType === "gold" ? pst.gold >= effCost : pst.fate >= effCost;
-      const isSelected = actionMode && actionMode.type === "card" && actionMode.idx === idx;
+      let affordable = true;
+      let gemCls = meta.costType;
+      let gemTxt = String(effCost);
+      if (card.kind === "deputy") {
+        affordable = pTroops >= 1 && !Game.allUnits("player").some(x => x.u.refId === card.refId);
+        gemCls = "conscript"; gemTxt = "1兵";
+      } else if (card.kind === "hero") {
+        affordable = (pDeputies >= 1 || pTroops >= heroNeedT) && !Game.allUnits("player").some(x => x.u.refId === card.refId);
+        gemCls = "conscript-hero"; gemTxt = heroNeedT === 1 ? "1兵" : "2兵";
+      } else {
+        affordable = meta.costType === "gold" ? pst.gold >= effCost : pst.fate >= effCost;
+      }
+      const isSelected = actionMode && (actionMode.type === "card" || actionMode.type === "conscript") && actionMode.idx === idx;
       const isDiscard = actionMode && actionMode.type === "discard";
       const art = getArtForCard(card);
       const offset = idx - mid;
@@ -5157,7 +5258,7 @@ const UI = (() => {
       div.innerHTML = `
         <img class="card-art" src="${art}" alt="${meta.name}" />
         <div class="card-vignette"></div>
-        <div class="card-gem ${meta.costType}"><span>${effCost}</span></div>
+        <div class="card-gem ${gemCls}"><span>${gemTxt}</span></div>
         <div class="card-kind-pill">${kindShort}</div>
         <div class="card-plate">
           <div class="card-name">${meta.name}</div>
@@ -5187,7 +5288,7 @@ const UI = (() => {
       else { actionMode.need = excess; renderBattle(); }
       return;
     }
-    if (actionMode && actionMode.type === "card" && actionMode.idx === idx) { cancelAction(); return; }
+    if (actionMode && (actionMode.type === "card" || actionMode.type === "conscript") && actionMode.idx === idx) { cancelAction(); return; }
 
     const card = pst.hand[idx];
     const meta = getCardMeta(card);
@@ -5196,6 +5297,26 @@ const UI = (() => {
       if (cardEl) { cardEl.classList.remove("shake"); void cardEl.offsetWidth; cardEl.classList.add("shake"); }
       showToast(msg);
     };
+
+    if (card.kind === "deputy" || card.kind === "hero") {
+      if (Game.allUnits("player").some(x => x.u.refId === card.refId)) {
+        shake(`【${meta.name}】已在场上，同名人物唯一`); return;
+      }
+      const pTroops = Game.allUnits("player").filter(x => x.u.kind === "troop");
+      const pDeputies = Game.allUnits("player").filter(x => x.u.kind === "deputy");
+      const needT = Game.getHeroTroopNeed("player");
+      if (card.kind === "deputy" && pTroops.length < 1) {
+        shake(`⚔️ 点将【${meta.name}】需场上至少有 1 名己方士兵（先打民兵上场！）`); return;
+      }
+      if (card.kind === "hero" && pDeputies.length < 1 && pTroops.length < needT) {
+        shake(`👑 点将【${meta.name}】需场上至少有 ${needT} 名己方士兵 或 1 名己方偏将！`); return;
+      }
+      actionMode = { type: "conscript", idx, card, picked: [], needCampPick: false };
+      SFX.card();
+      showPreview(buildCardTip(card, effCost), true);
+      renderBattle();
+      return;
+    }
 
     if (meta.costType === "gold" && pst.gold < effCost) { shake(`💰 金钱不足！需要 ${effCost} 金（还差 ${effCost - pst.gold} 金）`); return; }
     if (meta.costType === "fate" && pst.fate < effCost) { shake(`🔮 天命不足！需要 ${effCost} 天命`); return; }
@@ -5235,6 +5356,40 @@ const UI = (() => {
     if (!isCellValidTarget(r, c)) {
       showToast("请点击棋盘上金色发光的合法目标格，或点上方「取消 ✕」");
       return;
+    }
+
+    if (actionMode.type === "conscript") {
+      const { idx, card, picked } = actionMode;
+      if (actionMode.needCampPick) {
+        actionMode = null; hidePreview(true);
+        Game.playConscriptUnit("player", idx, picked, r, c, deployStance);
+        return;
+      }
+      const clickedU = b.board[r][c].unit;
+      picked.push({ r, c });
+      const needT = card.kind === "deputy" ? 1 : Game.getHeroTroopNeed("player");
+      const ready = (card.kind === "deputy" && picked.length >= 1) ||
+                    (card.kind === "hero" && (clickedU.kind === "deputy" || picked.length >= needT));
+      if (!ready) { SFX.card(); renderBattle(); return; }
+      const campSac = picked.find(p => p.r === 5);
+      if (campSac) {
+        actionMode = null; hidePreview(true);
+        Game.playConscriptUnit("player", idx, picked, 5, campSac.c, deployStance);
+        return;
+      }
+      const emptyCamps = [];
+      for (let col = 0; col < COLS; col++) if (!b.board[5][col].unit) emptyCamps.push(col);
+      if (emptyCamps.length === 0) {
+        showToast("我方营帐已满！请先腾出空营帐或收编营帐内士兵");
+        cancelAction(); return;
+      }
+      if (emptyCamps.length === 1) {
+        actionMode = null; hidePreview(true);
+        Game.playConscriptUnit("player", idx, picked, 5, emptyCamps[0], deployStance);
+        return;
+      }
+      actionMode.needCampPick = true;
+      SFX.card(); renderBattle(); return;
     }
 
     if (actionMode.type === "heroSkill") {
@@ -5475,9 +5630,9 @@ const UI = (() => {
   function openRulesModal() {
     openModal("📖 cardv1 · 新版核心玩法速查", `
       <div style="font-size:13px;line-height:1.7;color:#ece0c9">
-        <p><strong>1. 大地图内政季（备战与升级）：</strong>每季 3 点政令 + 军资。<strong>🔍搜寻</strong>盲盒捞名将奇物；<strong>🏗️城建</strong>在空槽建单线建筑（屯田/观星坛/5种专业兵营/拒鹿与箭楼防营），建成即向卡组注入对应牌，升 2 级卡牌同步进化！</p>
-        <p><strong>2. 5×7 快节奏沙盘战斗：</strong>砍掉局内建城打工！部署当回合即能行动，第 2 回合过河血拼！打【训练卡】将场上民兵原地变为 1级兵/2级名兵（高一级基本两下一个低一级！）。</p>
-        <p><strong>3. 在场占卡：</strong>民兵/偏将/英雄卡召唤上场后暂离牌库，阵亡才回到弃牌堆重抽；敌方每回合明牌预告下回合意图，方便策略破局。</p>
+        <p><strong>1. 点将统兵（0金招偏将 · 0金0命招英雄！）：</strong>民兵(5金)是兵源底座；收编场上 <strong>1 名己方士兵</strong>即可 0 金点将召出【偏将】；收编 <strong>2 名士兵 或 1 名偏将</strong>即可 0 金 0 天命召出【英雄】！被收编的原卡立即归还弃牌堆重抽，天命专用于英雄技能与超自然大计！</p>
+        <p><strong>2. 大地图内政季 + 战后俘虏招降：</strong>每季 3 政令：搜寻、城建（空槽建单线建筑往卡组注入可升级卡牌，含防御工事卡）、内政、军情；破城后可俘虏敌方主将与王牌卡，花军资招降混搭进卡组或押入【俘虏营】！</p>
+        <p><strong>3. 5×6 中线河流沙盘：</strong>敌营-高地-北岸｜汉水界线｜南岸-高地-我营，单位不站水里；高级兵严格两下斩低级兵，单位在场占卡、阵亡方返牌堆。</p>
       </div>
     `);
   }
@@ -5494,7 +5649,13 @@ const UI = (() => {
 
   function buildCardTip(card, effCost) {
     const meta = getCardMeta(card);
-    return { thumb: getArtForCard(card), title: meta.name, cost: `${effCost}${meta.costType === "fate" ? " 天命" : " 金"}`, meta: `${meta.typeLabel} · ${meta.stats}`, desc: meta.desc };
+    let costTxt = `${effCost}${meta.costType === "fate" ? " 天命" : " 金"}`;
+    if (card.kind === "deputy") costTxt = "点将 1 兵";
+    if (card.kind === "hero") {
+      const n = (Game.getBattle() ? Game.getHeroTroopNeed("player") : 2);
+      costTxt = n === 1 ? "点将 1 兵/1 偏将" : "点将 2 兵/1 偏将";
+    }
+    return { thumb: getArtForCard(card), title: meta.name, cost: costTxt, meta: `${meta.typeLabel} · ${meta.stats}`, desc: meta.desc };
   }
 
   function buildWeatherTip() {
@@ -5588,7 +5749,17 @@ const UI = (() => {
     const bar = $("prompt-bar"), tipBox = $("hover-preview");
     if (!actionMode) { bar.classList.remove("show"); if (tipBox) { tipBox.classList.remove("below-prompt"); tipBox.style.top = ""; } return; }
     let msg = "";
-    if (actionMode.type === "heroSkill") {
+    if (actionMode.type === "conscript") {
+      const m = getCardMeta(actionMode.card);
+      if (actionMode.needCampPick) msg = `👑 《${m.name}》点将完毕 → 点击金色空营帐降临！`;
+      else if (actionMode.card.kind === "deputy") msg = `⚔️ 点将《${m.name}》：点击场上 1 名己方士兵收编登场`;
+      else {
+        const needT = Game.getHeroTroopNeed("player");
+        msg = actionMode.picked.length === 0
+          ? `👑 点将《${m.name}》：点 1 名偏将直接登场，或选 ${needT} 名己方士兵`
+          : `👑 点将《${m.name}》：已选 1/${needT} 士兵，请点第 2 名己方士兵`;
+      }
+    } else if (actionMode.type === "heroSkill") {
       const cao = Game.findHeroOnBoard("player", "caocao");
       msg = (cao && cao.u.star >= 2) ? "🌟 屠城：点敌方工事或直接点上方【敌方主城】条！" : "🌟 英雄技能：点击金色高亮目标格";
     } else if (actionMode.type === "discard") msg = `手牌超上限！请点下方红框手牌弃置 ${actionMode.need} 张`;
