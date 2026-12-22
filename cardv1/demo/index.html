@@ -4224,6 +4224,8 @@ const Game = (() => {
       for (let s = 0; s < maxSteps; s++) {
         const nextR = curR + dir;
         if (nextR < 0 || nextR >= ROWS) break;
+        // Units can NEVER step into the opponent's camp row (preserves camp for deployment & blocking!)
+        if (nextR === campRow(opp)) break;
         const nextCell = battle.board[nextR][col];
         if (nextCell.unit) break;
         if (nextCell.bldg && nextCell.bldg.side === opp) break;
@@ -4273,6 +4275,8 @@ const Game = (() => {
           target = { type: "bldg", r: tr, c: col, dist: d }; break;
         }
         if (tc.unit && tc.unit.side === opp) { target = { type: "unit", r: tr, c: col, dist: d }; break; }
+        // Standing right in front of opponent's camp (d===1, tr===campRow(opp)): if camp is empty, directly siege opponent's Main City!
+        if (d === 1 && tr === campRow(opp) && !tc.unit && !tc.bldg) { target = { type: "city" }; break; }
       }
       if (!target) break;
 
