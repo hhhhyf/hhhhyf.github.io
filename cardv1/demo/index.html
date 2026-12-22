@@ -338,22 +338,18 @@ html, body {
   background: radial-gradient(ellipse at 50% 45%, rgba(178,180,206,0.22), rgba(18,18,32,0.48) 88%);
 }
 
-/* Direct Weather Visuals Reflected on the 3D 5x13 Sandtable */
+/* Direct Weather Visuals Reflected on the 3D 5x13 Sandtable (NO filter so preserve-3d stays active and units stand upright!) */
 .sandtable-3d-plane.weather-sunny {
-  filter: brightness(1.09) saturate(1.12);
   box-shadow: 0 0 0 1.5px #e6be6c, 0 0 28px rgba(255,212,110,0.28), 0 14px 28px rgba(0,0,0,0.85);
 }
 .sandtable-3d-plane.weather-rain {
-  filter: brightness(0.92) saturate(0.92) hue-rotate(-6deg);
   box-shadow: 0 0 0 1.5px #6eb6e6, 0 0 26px rgba(80,175,240,0.34), 0 14px 28px rgba(0,0,0,0.88);
 }
 .sandtable-3d-plane.weather-snow {
-  filter: brightness(1.03) saturate(0.76) hue-rotate(8deg);
   box-shadow: 0 0 0 2px #b6e3ff, inset 0 0 30px rgba(210,242,255,0.58), 0 0 26px rgba(155,220,255,0.36);
 }
 .sandtable-3d-plane.weather-snow .cell { border-color: rgba(198,236,255,0.48); }
 .sandtable-3d-plane.weather-fog {
-  filter: saturate(0.78) contrast(0.95);
   box-shadow: 0 0 0 1.5px #a8a2c4, 0 0 26px rgba(160,155,195,0.35), 0 14px 28px rgba(0,0,0,0.88);
 }
 /* River row reacts visibly to Sunny (golden ford glint) vs Rain (deep surging rapids) */
@@ -550,24 +546,26 @@ html, body {
 .surf-badge { position: absolute; top: 0; left: 2px; font-size: 8.5px; text-shadow: 0 1px 2px #000; z-index: 3; pointer-events: none; }
 .fog-mask { position: absolute; inset: 0; z-index: 8; pointer-events: none; background: radial-gradient(circle, rgba(30,28,42,0.88), rgba(14,13,22,0.94)); display: flex; align-items: center; justify-content: center; font-size: 11px; color: rgba(205,194,225,0.45); }
 
-/* Compact Architectural Building Miniature (No Chunky Box!) */
+/* Compact Architectural Building Miniature (Upright in 3D!) */
 .bldg-token {
-  position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%) rotateX(calc(var(--tilt) * -0.5));
-  padding: 1px 5px; border-radius: 5px;
-  display: inline-flex; align-items: center; gap: 2px;
-  font-size: 9.5px; font-weight: 800; pointer-events: none; white-space: nowrap;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.82);
+  position: absolute; bottom: 2px; left: 50%;
+  transform: translateX(-50%) rotateX(calc(var(--tilt) * -1));
+  transform-origin: center bottom;
+  padding: 2px 7px; border-radius: 6px;
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 800; pointer-events: none; white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.86);
 }
-.bldg-token.side-player { background: linear-gradient(180deg, rgba(28,88,66,0.95), rgba(14,48,36,0.97)); border: 1px solid #88efc6; color: #e6fff5; }
-.bldg-token.side-enemy  { background: linear-gradient(180deg, rgba(132,34,26,0.95), rgba(74,18,14,0.97)); border: 1px solid #f49286; color: #ffe6e2; }
-.bldg-token.has-unit { opacity: 0.45; }
-.bldg-hp { color: #ffdf82; font-size: 9px; margin-left: 1px; }
+.bldg-token.side-player { background: linear-gradient(180deg, rgba(28,88,66,0.96), rgba(14,48,36,0.98)); border: 1.2px solid #88efc6; color: #e6fff5; }
+.bldg-token.side-enemy  { background: linear-gradient(180deg, rgba(132,34,26,0.96), rgba(74,18,14,0.98)); border: 1.2px solid #f49286; color: #ffe6e2; }
+.bldg-token.has-unit { opacity: 0.5; }
+.bldg-hp { color: #ffdf82; font-size: 10.5px; margin-left: 1px; }
 
-/* ===== CONCEPT-ART STYLE CIRCULAR PEDESTAL FIGURINE UNITS (NO CHUNKY RECTANGLES, NO CLIPPING!) ===== */
+/* ===== CONCEPT-ART STYLE UPRIGHT CIRCULAR PEDESTAL FIGURINE UNITS ===== */
 .unit-token {
   position: relative;
-  width: 44px; height: 42px;
-  transform: rotateX(calc(var(--tilt) * -1)) translateY(-5px);
+  width: 56px; height: 54px;
+  transform: rotateX(calc(var(--tilt) * -1)) translateY(-4px);
   transform-origin: center bottom;
   pointer-events: none;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
@@ -575,33 +573,35 @@ html, body {
 
 .unit-stance-btn {
   position: absolute;
-  right: 2px;
-  bottom: 2px;
+  right: 1px;
+  bottom: 1px;
   z-index: 8;
   width: 22px;
   height: 22px;
   padding: 0;
-  border: 1px solid rgba(255, 224, 122, 0.72);
+  border: 1px solid rgba(255, 224, 122, 0.78);
   border-radius: 50%;
-  background: rgba(25, 27, 34, 0.86);
+  background: rgba(25, 27, 34, 0.9);
   color: #ffe27a;
   font-size: 12px;
   line-height: 20px;
   cursor: pointer;
+  transform: rotateX(calc(var(--tilt) * -1));
+  transform-origin: center bottom;
 }
 
-.unit-stance-btn:hover { transform: scale(1.08); }
+.unit-stance-btn:hover { transform: rotateX(calc(var(--tilt) * -1)) scale(1.1); }
 /* Glowing circular tabletop pedestal */
 .unit-pedestal {
   position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
-  width: 38px; height: 11px; border-radius: 50%;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.88);
+  width: 44px; height: 13px; border-radius: 50%;
+  box-shadow: 0 3px 9px rgba(0,0,0,0.88);
 }
 .unit-token.side-player .unit-pedestal { background: radial-gradient(ellipse, #88f7ca, #186448 75%); border: 1.2px solid #b4ffe2; }
 .unit-token.side-player.faction-wei .unit-pedestal { background: radial-gradient(ellipse, #8ec4ff, #1c4a8f 75%); border: 1.2px solid #c0dcff; }
 .unit-token.side-enemy .unit-pedestal { background: radial-gradient(ellipse, #ff8f82, #8a1f17 75%); border: 1.2px solid #ffbab2; }
 .unit-token.is-hero .unit-pedestal {
-  width: 44px; height: 13px;
+  width: 50px; height: 15px;
   background: radial-gradient(ellipse, #fff3b0, #c88618 75%) !important;
   border: 1.5px solid #fff8d6 !important;
   box-shadow: 0 0 14px rgba(255,215,102,0.9), 0 3px 8px rgba(0,0,0,0.9);
@@ -610,34 +610,34 @@ html, body {
 /* Upright Circular Miniature Portrait Medallion */
 .unit-medallion {
   position: relative; z-index: 2;
-  width: 30px; height: 30px; border-radius: 50%;
+  width: 40px; height: 40px; border-radius: 50%;
   overflow: hidden; margin-bottom: 3px;
-  box-shadow: 0 3px 9px rgba(0,0,0,0.85);
+  box-shadow: 0 4px 11px rgba(0,0,0,0.88);
   background: #1a120c;
 }
-.unit-token.side-player .unit-medallion { border: 2px solid #82f0c4; }
-.unit-token.side-player.faction-wei .unit-medallion { border: 2px solid #8cc0ff; }
-.unit-token.side-enemy .unit-medallion { border: 2px solid #f48678; }
-.unit-token.is-hero .unit-medallion { width: 35px; height: 35px; border: 2.2px solid #ffe07a !important; box-shadow: 0 0 12px rgba(255,218,108,0.68); }
+.unit-token.side-player .unit-medallion { border: 2.2px solid #82f0c4; }
+.unit-token.side-player.faction-wei .unit-medallion { border: 2.2px solid #8cc0ff; }
+.unit-token.side-enemy .unit-medallion { border: 2.2px solid #f48678; }
+.unit-token.is-hero .unit-medallion { width: 46px; height: 46px; border: 2.5px solid #ffe07a !important; box-shadow: 0 0 14px rgba(255,218,108,0.75); }
 .unit-medallion img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
 
-/* Thin HP bar above head (just like board-scene-hanshui-v2.png!) */
+/* Thin HP bar above head */
 .unit-hpbar {
-  position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
-  width: 32px; height: 4px; border-radius: 3px; z-index: 4;
-  background: rgba(0,0,0,0.75); border: 0.5px solid rgba(255,255,255,0.3); overflow: hidden;
+  position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
+  width: 38px; height: 4.5px; border-radius: 3px; z-index: 4;
+  background: rgba(0,0,0,0.8); border: 0.5px solid rgba(255,255,255,0.35); overflow: hidden;
 }
 .unit-hpbar-fill { height: 100%; }
 
 /* Crisp corner stat orbs (ATK left / HP right) */
 .pip-atk, .pip-hp {
-  position: absolute; bottom: 1px; z-index: 5;
-  min-width: 15px; height: 15px; padding: 0 2px; border-radius: 50%;
-  font-size: 9px; font-weight: 900; line-height: 15px; text-align: center;
-  box-shadow: 0 1px 4px #000;
+  position: absolute; bottom: 0; z-index: 5;
+  min-width: 19px; height: 19px; padding: 0 3px; border-radius: 50%;
+  font-size: 11px; font-weight: 900; line-height: 17px; text-align: center;
+  box-shadow: 0 2px 5px #000;
 }
-.pip-atk { left: -3px; background: linear-gradient(180deg, #e5a938, #945d12); color: #190e04; border: 1px solid #ffefb3; }
-.pip-hp  { right: -3px; background: linear-gradient(180deg, #329e6c, #175438); color: #fff; border: 1px solid #9ffad0; }
+.pip-atk { left: -4px; background: linear-gradient(180deg, #f0b844, #9c6212); color: #190e04; border: 1.2px solid #fff2be; }
+.pip-hp  { right: -4px; background: linear-gradient(180deg, #36b078, #175a3c); color: #fff; border: 1.2px solid #a8fce0; }
 .unit-token.side-enemy .pip-hp { background: linear-gradient(180deg, #cc3c2e, #781912); border-color: #ffb0a6; }
 .pip-hp.damaged { background: linear-gradient(180deg, #e04234, #7c1810) !important; }
 
@@ -1090,9 +1090,11 @@ html, body {
   .city-enemy-plaque { width: 66%; font-size: 9.5px; padding: 2px 6px; }
   .city-player-plaque { width: 95%; max-width: 100%; font-size: 9.5px; padding: 2px 6px; gap: 4px; }
   .city-hp-bar { width: 60px; }
-  .unit-medallion { width: 25px; height: 25px; }
-  .unit-token.is-hero .unit-medallion { width: 30px; height: 30px; }
-  .unit-pedestal { width: 32px; height: 9px; }
+  .unit-token { width: 46px; height: 46px; }
+  .unit-medallion { width: 34px; height: 34px; }
+  .unit-token.is-hero .unit-medallion { width: 40px; height: 40px; }
+  .unit-pedestal { width: 38px; height: 11px; }
+  .pip-atk, .pip-hp { min-width: 17px; height: 17px; font-size: 10px; line-height: 15px; }
 }
 </style>
 </head>
