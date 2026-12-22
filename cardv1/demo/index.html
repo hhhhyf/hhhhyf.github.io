@@ -509,30 +509,60 @@ html, body {
   transform-style: preserve-3d;
   border: 2.5px solid #5c3d22;
   border-radius: 6px;
-  background: url("assets/board-tex-7.jpg") center / 100% 100% no-repeat;
+  background: url("assets/board-tex-6.jpg") center / 100% 100% no-repeat;
   box-shadow: 0 0 0 1.5px #ba904c, 0 14px 28px rgba(0,0,0,0.85);
   overflow: visible;
   pointer-events: auto;
 }
 
-/* Subtle left rim terrain tags (7 rows) */
+/* Subtle left rim terrain tags (6 rows) */
 .rim-labels {
   position: absolute; left: -34px; top: 0; bottom: 0; width: 31px;
-  display: grid; grid-template-rows: repeat(7, 1fr);
+  display: grid; grid-template-rows: repeat(6, 1fr);
   font-size: 9px; font-weight: 700; text-align: center; align-items: center; pointer-events: none;
 }
 .rim-lbl {
   background: rgba(18,12,9,0.84); border: 1px solid rgba(200,159,84,0.45);
   border-radius: 3px; padding: 1px; color: #eddab4; line-height: 1.1;
 }
-.rim-lbl.river { background: rgba(18,74,102,0.92); border-color: #7bd6f5; color: #dcf8ff; }
 .rim-lbl.camp  { background: rgba(78,52,22,0.9); border-color: #ecc474; color: #ffebb8; }
 
 .board-grid {
   position: absolute; inset: 0;
-  display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(7, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(6, 1fr);
   transform-style: preserve-3d;
 }
+
+/* Central River Dividing Line between r=2 (北岸) and r=3 (南岸) — Units never stand in water! */
+.river-midline {
+  position: absolute; left: -2px; right: -2px; top: 50%; height: 12px;
+  transform: translateY(-50%); z-index: 12; pointer-events: none;
+  background: linear-gradient(90deg, rgba(28,118,158,0.82), rgba(76,184,224,0.92), rgba(28,118,158,0.82));
+  border-top: 1.5px solid rgba(185,240,255,0.75);
+  border-bottom: 1.5px solid rgba(185,240,255,0.75);
+  box-shadow: 0 0 14px rgba(56,178,225,0.68);
+  display: flex; align-items: center; justify-content: center;
+}
+.river-midline span {
+  font-size: 8.5px; font-weight: 900; letter-spacing: 1px; padding: 0 8px; border-radius: 99px;
+  background: rgba(10,36,54,0.88); color: #d8f6ff; border: 0.8px solid rgba(155,232,255,0.65);
+  white-space: nowrap;
+}
+.river-midline.sunny {
+  background: linear-gradient(90deg, rgba(46,150,185,0.78), rgba(255,224,132,0.85), rgba(46,150,185,0.78));
+  box-shadow: 0 0 16px rgba(255,214,112,0.72);
+}
+.river-midline.sunny span { background: rgba(78,52,14,0.9); color: #ffefba; border-color: #ffe285; }
+.river-midline.rain {
+  background: linear-gradient(90deg, rgba(16,66,108,0.94), rgba(52,138,196,0.95), rgba(16,66,108,0.94));
+  box-shadow: 0 0 18px rgba(72,164,235,0.85);
+}
+.river-midline.frozen {
+  background: linear-gradient(90deg, rgba(168,236,255,0.92), rgba(235,252,255,0.98), rgba(168,236,255,0.92)) !important;
+  box-shadow: 0 0 22px rgba(175,240,255,0.98) !important;
+  border-color: #ffffff !important;
+}
+.river-midline.frozen span { background: rgba(18,68,98,0.92); color: #e8fbff; border-color: #ffffff; }
 
 /* Enemy Next-Turn Telegraphed Intent Ribbon */
 .intent-ribbon {
@@ -1212,9 +1242,9 @@ html, body {
   <section id="screen-title" class="screen active">
     <div class="title-card">
       <div class="title-header">
-        <div class="title-badge">CARDV1 · 大地图治国备战 × 5×7 快节奏沙盘 DEMO</div>
+        <div class="title-badge">CARDV1 · 大地图治国俘虏 × 5×6 中线河流沙盘 DEMO</div>
         <h1>烛光沙盘 · 三国美少女霸业</h1>
-        <p>大地图《群英传》内政季（搜寻 / 城建注卡进化 / 内政 / 军情） · 局内纯粹 5×7 极速出牌对弈</p>
+        <p>大地图《群英传》内政季（搜寻 / 城建注卡 / 内政 / 俘虏招降） · 5×6 中线河流快节奏对弈</p>
       </div>
 
       <div class="faction-grid">
@@ -1247,7 +1277,7 @@ html, body {
 
       <div class="mode-bar">
         <button class="btn btn-jade" onclick="UI.launchGame(false)">🗺️ 进入三国大地图霸业（推荐 · 体验内政季与建城注卡）</button>
-        <button class="btn btn-primary" onclick="UI.launchGame(true)">⚔️ 立刻入座试打一局（5×7 快节奏沙盘）</button>
+        <button class="btn btn-primary" onclick="UI.launchGame(true)">⚔️ 立刻入座试打一局（5×6 极速沙盘）</button>
       </div>
     </div>
   </section>
@@ -1303,6 +1333,10 @@ html, body {
         <span class="eb-main">🃏 整编</span>
         <span class="eb-sub" id="map-deck-sub">卡组 10 张</span>
       </button>
+      <button id="cmd-prison" class="edict-btn" onclick="UI.openPrisonModal()">
+        <span class="eb-main">⛓️ 俘虏营</span>
+        <span class="eb-sub" id="map-prison-sub">关押 0 人</span>
+      </button>
       <button id="cmd-relics" class="edict-btn" onclick="UI.openMapRelicsModal()">
         <span class="eb-main">💎 奇物</span>
         <span class="eb-sub" id="map-relic-sub">已携 1 件</span>
@@ -1351,12 +1385,13 @@ html, body {
           <div id="enemy-intent" class="intent-ribbon">⚠️ 敌方下回合意图：侦察中…</div>
         </div>
 
-        <!-- ROW 2: Live 3D 5×7 Fast Sandtable Board -->
+        <!-- ROW 2: Live 3D 5×6 Fast Sandtable Board + Central River Dividing Line -->
         <div class="stage-board-zone">
           <div class="sandtable-3d-wrap">
             <div id="sandtable-plane" class="sandtable-3d-plane">
               <div id="rim-labels" class="rim-labels"></div>
               <div id="board-grid" class="board-grid"></div>
+              <div id="river-midline" class="river-midline"><span>🌊 汉水界线 · 跨河止步</span></div>
               <div id="fx-layer" class="fx-layer"></div>
             </div>
           </div>
@@ -1736,22 +1771,20 @@ const WeatherFX = (() => {
 
 // ===== data.js =====
 // cardv1 v2 Data: Three Kingdoms Grand Map (Season Edicts, Search, Single-Line City Buildings -> Upgradeable Deck Cards) + 5x7 Fast Sandtable Combat
-const ROWS = 7;
+const ROWS = 6;
 const COLS = 5;
 
 const ROW_TYPES = [
   "e_camp", // 0 敌方营帐
   "e_high", // 1 敌方高地
-  "e_land", // 2 敌方土地
-  "river",  // 3 汉水河流
-  "p_land", // 4 我方土地
-  "p_high", // 5 我方高地
-  "p_camp"  // 6 我方营帐
+  "e_land", // 2 敌方土地 (北岸，与 r=3 之间为汉水河流中线！)
+  "p_land", // 3 我方土地 (南岸)
+  "p_high", // 4 我方高地
+  "p_camp"  // 5 我方营帐
 ];
 
 const ROW_LABELS = [
   "敌方营帐", "敌方高地", "敌方土地",
-  "🌊 河流",
   "我方土地", "我方高地", "我方营帐"
 ];
 
@@ -1765,35 +1798,35 @@ const WEATHER_ORDER = ["sunny", "rain", "fog", "snow"];
 
 // Grand Map Base City Levels (Upgraded ONLY on the Grand Map using Supplies!)
 const BASE_CITY_LEVELS = {
-  1: { name: "营寨", slots: 4, upgradeSupplies: 45, battleHp: 45, battleTax: 8,  goldCap: 18, minfuCount: 4, maxBldgLv: 1 },
-  2: { name: "郡城", slots: 6, upgradeSupplies: 85, battleHp: 55, battleTax: 12, goldCap: 28, minfuCount: 5, maxBldgLv: 2 },
-  3: { name: "王都", slots: 8, upgradeSupplies: 0,  battleHp: 68, battleTax: 16, goldCap: 42, minfuCount: 6, maxBldgLv: 2 }
+  1: { name: "营寨", slots: 4, upgradeSupplies: 45, battleHp: 30, battleTax: 8,  goldCap: 18, minfuCount: 4, maxBldgLv: 1 },
+  2: { name: "郡城", slots: 6, upgradeSupplies: 85, battleHp: 38, battleTax: 12, goldCap: 28, minfuCount: 5, maxBldgLv: 2 },
+  3: { name: "王都", slots: 8, upgradeSupplies: 0,  battleHp: 48, battleTax: 16, goldCap: 42, minfuCount: 6, maxBldgLv: 2 }
 };
 
-// ===== Troop Definitions (Upper tier ~2-shots lower tier!) =====
+// ===== Troop Definitions (Mathematically tuned: Upper tier strictly ~2-shots Lower tier!) =====
 const TROOPS = {
   minfu:     { id: "minfu",     name: "民兵",     tier: 0, branch: "base",    atk: 1, hp: 2,  range: 1, speed: 1, isMelee: true,  desc: "0级民兵（1/2）。大地图建专业兵营后，局内打【训练卡】即可原地转职为强力高级兵！" },
-  swordsman: { id: "swordsman", name: "刀兵",     tier: 1, branch: "sword",   atk: 3, hp: 6,  range: 1, speed: 1, isMelee: true,  desc: "1级标准抗线步兵（3/6），一刀斩民兵。" },
-  spearman:  { id: "spearman",  name: "长枪手",   tier: 1, branch: "spear",   atk: 4, hp: 5,  range: 1, speed: 1, isMelee: true,  desc: "1级高攻破阵长枪（4/5），正面互殴强势。" },
-  archer:    { id: "archer",    name: "弓箭手",   tier: 1, branch: "archer",  atk: 3, hp: 3,  range: 2, speed: 1, isMelee: false, desc: "1级远程输出（3/3，射程2，晴天4伤）。" },
-  cavalry:   { id: "cavalry",   name: "骑兵",     tier: 1, branch: "cavalry", atk: 4, hp: 4,  range: 1, speed: 2, isMelee: true,  isCav: true, desc: "1级高速突进骑兵（4/4，步数2）。" },
-  siege:     { id: "siege",     name: "攻城车",   tier: 1, branch: "siege",   atk: 3, hp: 6,  range: 2, speed: 1, isMelee: false, isSiege: true, desc: "1级攻城器械（3/6，射程2，对工事与主城双倍伤害=6伤）。" },
+  swordsman: { id: "swordsman", name: "刀兵",     tier: 1, branch: "sword",   atk: 3, hp: 7,  range: 1, speed: 1, isMelee: true,  desc: "1级标准抗线步兵（3/7），1下斩民兵，被2级名兵严格2下击杀。" },
+  spearman:  { id: "spearman",  name: "长枪手",   tier: 1, branch: "spear",   atk: 4, hp: 6,  range: 1, speed: 1, isMelee: true,  desc: "1级高攻破阵长枪（4/6），正面互殴强势。" },
+  archer:    { id: "archer",    name: "弓箭手",   tier: 1, branch: "archer",  atk: 3, hp: 4,  range: 2, speed: 1, isMelee: false, desc: "1级远程输出（3/4，射程2，晴天4伤）。" },
+  cavalry:   { id: "cavalry",   name: "骑兵",     tier: 1, branch: "cavalry", atk: 4, hp: 5,  range: 1, speed: 2, isMelee: true,  isCav: true, desc: "1级高速突进骑兵（4/5，步数2）。" },
+  siege:     { id: "siege",     name: "攻城车",   tier: 1, branch: "siege",   atk: 3, hp: 7,  range: 2, speed: 1, isMelee: false, isSiege: true, desc: "1级攻城器械（3/7，射程2，对工事与主城双倍伤害=6伤）。" },
 
-  // 蜀 2级三国名兵（全面加强，两下斩杀1级兵！）
-  tengjia:   { id: "tengjia",   name: "藤甲兵",   tier: 2, branch: "sword",   faction: "shu", atk: 5, hp: 12, range: 1, speed: 1, isMelee: true,  desc: "【藤甲护身】受非火焰伤害 -2（最低1）；受着火与火攻伤害翻倍。" },
-  baier:     { id: "baier",     name: "白耳兵",   tier: 2, branch: "spear",   faction: "shu", atk: 6, hp: 11, range: 1, speed: 1, isMelee: true,  desc: "【死守护驾】驻守受击 -2 伤；被提拔或处于结义时额外回 3 血。" },
+  // 蜀 2级三国名兵（精准5攻/12-13血，严格2下带走1级兵！）
+  tengjia:   { id: "tengjia",   name: "藤甲兵",   tier: 2, branch: "sword",   faction: "shu", atk: 5, hp: 13, range: 1, speed: 1, isMelee: true,  desc: "【藤甲护身】受非火焰伤害 -2（最低1）；受着火与火攻伤害翻倍。" },
+  baier:     { id: "baier",     name: "白耳兵",   tier: 2, branch: "spear",   faction: "shu", atk: 5, hp: 12, range: 1, speed: 1, isMelee: true,  desc: "【死守护驾】驻守受击 -2 伤；被提拔或处于结义时额外回 3 血。" },
   liannu:    { id: "liannu",    name: "连弩兵",   tier: 2, branch: "archer",  faction: "shu", atk: 3, hp: 6,  range: 2, speed: 1, isMelee: false, desc: "【诸葛连射】每次自动行动连射 2 次（每轮 6 伤，晴天 8 伤！）。" },
-  wudang:    { id: "wudang",    name: "无当飞军", tier: 2, branch: "archer",  faction: "shu", atk: 5, hp: 7,  range: 2, speed: 1, isMelee: false, desc: "【山林伏射】无视雾天与河流停步；站高地时射程 +1（前方 3 格）。" },
+  wudang:    { id: "wudang",    name: "无当飞军", tier: 2, branch: "archer",  faction: "shu", atk: 5, hp: 7,  range: 2, speed: 1, isMelee: false, desc: "【山林伏射】无视雾天与跨河停步；站高地时射程 +1（前方 3 格）。" },
   baima:     { id: "baima",     name: "白马义从", tier: 2, branch: "cavalry", faction: "shu", atk: 5, hp: 7,  range: 2, speed: 2, isMelee: false, isCav: true, desc: "【骑射游击】2移速+2射程；射击后身后为空自动后撤 1 格风筝。" },
-  jinglan:   { id: "jinglan",   name: "井阑",     tier: 2, branch: "siege",   faction: "shu", atk: 4, hp: 12, range: 2, speed: 1, isMelee: false, isSiege: true, desc: "【登高俯射】自带高地 -1 减伤，攻城双倍（8伤），无视敌高地与拒鹿。" },
+  jinglan:   { id: "jinglan",   name: "井阑",     tier: 2, branch: "siege",   faction: "shu", atk: 4, hp: 13, range: 2, speed: 1, isMelee: false, isSiege: true, desc: "【登高俯射】自带高地 -1 减伤，攻城双倍（8伤），无视敌高地与拒鹿。" },
 
-  // 魏 2级三国名兵（全面加强，两下斩杀1级兵！）
-  xianzhen:  { id: "xianzhen",  name: "陷阵营",   tier: 2, branch: "sword",   faction: "wei", atk: 6, hp: 12, range: 1, speed: 1, isMelee: true,  isSiege: true, desc: "【死战破城】攻城双倍（12伤），首次濒死保留 1 血不死！" },
-  qingzhou:  { id: "qingzhou",  name: "青州兵",   tier: 2, branch: "sword",   faction: "wei", atk: 6, hp: 11, range: 1, speed: 1, isMelee: true,  desc: "【收编掠夺】击杀敌军或拆毁工事额外获得 +5 金。" },
-  xiandeng:  { id: "xiandeng",  name: "先登死士", tier: 2, branch: "spear",   faction: "wei", atk: 6, hp: 10, range: 1, speed: 1, isMelee: true,  desc: "【先登克骑】对抗移速 ≥2 的单位（骑兵等）攻击 +3 且免冲锋加伤。" },
+  // 魏 2级三国名兵
+  xianzhen:  { id: "xianzhen",  name: "陷阵营",   tier: 2, branch: "sword",   faction: "wei", atk: 5, hp: 13, range: 1, speed: 1, isMelee: true,  isSiege: true, desc: "【死战破城】攻城双倍（10伤），首次濒死保留 1 血不死！" },
+  qingzhou:  { id: "qingzhou",  name: "青州兵",   tier: 2, branch: "sword",   faction: "wei", atk: 5, hp: 12, range: 1, speed: 1, isMelee: true,  desc: "【收编掠夺】击杀敌军或拆毁工事额外获得 +5 金。" },
+  xiandeng:  { id: "xiandeng",  name: "先登死士", tier: 2, branch: "spear",   faction: "wei", atk: 5, hp: 11, range: 1, speed: 1, isMelee: true,  desc: "【先登克骑】对抗移速 ≥2 的单位（骑兵等）攻击 +3 且免冲锋加伤。" },
   shenshe:   { id: "shenshe",   name: "神射营",   tier: 2, branch: "archer",  faction: "wei", atk: 5, hp: 7,  range: 2, speed: 1, isMelee: false, desc: "【破甲重箭】远程重击（5伤，晴天6伤），命中目标附带破甲（下次受击 +2 伤）。" },
-  hubao:     { id: "hubao",     name: "虎豹骑",   tier: 2, branch: "cavalry", faction: "wei", atk: 6, hp: 10, range: 1, speed: 2, isMelee: true,  isCav: true, desc: "【铁骑冲锋】本回合移动 ≥2 格后近战攻击伤害 +3（9伤破阵！）。" },
-  xiliang:   { id: "xiliang",   name: "西凉铁骑", tier: 2, branch: "cavalry", faction: "wei", atk: 6, hp: 11, range: 1, speed: 2, isMelee: true,  isCav: true, desc: "【雪原铁蹄】雪天或结冰地表 +2 攻；近战击杀溢出伤害穿透身后 1 格。" },
+  hubao:     { id: "hubao",     name: "虎豹骑",   tier: 2, branch: "cavalry", faction: "wei", atk: 5, hp: 11, range: 1, speed: 2, isMelee: true,  isCav: true, desc: "【铁骑冲锋】本回合移动 ≥2 格后近战伤害 +2（7伤一枪挑穿1级刀兵！）。" },
+  xiliang:   { id: "xiliang",   name: "西凉铁骑", tier: 2, branch: "cavalry", faction: "wei", atk: 5, hp: 12, range: 1, speed: 2, isMelee: true,  isCav: true, desc: "【雪原铁蹄】雪天或结冰地表 +2 攻；近战击杀溢出伤害穿透身后 1 格。" },
   pili:      { id: "pili",      name: "霹雳车",   tier: 2, branch: "siege",   faction: "wei", atk: 5, hp: 11, range: 3, speed: 1, isMelee: false, isSiege: true, desc: "【巨石溅射】3格超远射程，攻城双倍（10伤），向左右邻格各溅射 2 伤。" }
 };
 
@@ -1924,21 +1957,27 @@ const HEROES = {
     range: 2, speed: 1, isMelee: false,
     titles: { 1: "地公将军·张宝", 2: "太平妖道·张宝", 3: "太平妖道·张宝" },
     stars: { 1: { atk: 3, hp: 10, taskTarget: 99, taskName: "" }, 2: { atk: 4, hp: 12, taskTarget: 99, taskName: "" }, 3: { atk: 4, hp: 12, taskTarget: 99, taskName: "" } },
-    desc: "黄巾首领，远程妖术支援黄巾前锋。"
+    skillName: { 1: "太平妖雷", 2: "太平妖雷", 3: "太平妖雷" },
+    skillDesc: { 1: "【1天命】召唤妖雷劈击任意 1 名敌方单位造成 4 点火焰伤害！", 2: "【1天命】劈击敌军 4 点火焰伤害。", 3: "【1天命】劈击敌军 4 点火焰伤害。" },
+    desc: "黄巾首领（可俘虏招降！），远程妖术支援并可释放【太平妖雷】点杀敌军。"
   },
   huaxiong: {
     id: "huaxiong", name: "华雄", faction: "neutral", role: "martial", cost: 2, costType: "fate",
     range: 1, speed: 2, isMelee: true, isCav: true,
     titles: { 1: "西凉猛将·华雄", 2: "西凉猛将·华雄", 3: "西凉猛将·华雄" },
     stars: { 1: { atk: 6, hp: 15, taskTarget: 99, taskName: "" }, 2: { atk: 6, hp: 15, taskTarget: 99, taskName: "" }, 3: { atk: 6, hp: 15, taskTarget: 99, taskName: "" } },
-    desc: "西凉悍将，高速重骑压阵。"
+    skillName: { 1: "西凉斩将", 2: "西凉斩将", 3: "西凉斩将" },
+    skillDesc: { 1: "【1天命】令华雄本回合获得 +3 攻并立刻回复 3 血！", 2: "【1天命】+3攻回3血。", 3: "【1天命】+3攻回3血。" },
+    desc: "西凉悍将（可俘虏招降！），2 移速重骑冲阵，爆发极猛。"
   },
   lvbu: {
     id: "lvbu", name: "吕布", faction: "neutral", role: "martial", cost: 3, costType: "fate",
     range: 1, speed: 2, isMelee: true, isCav: true,
     titles: { 1: "无双战姬·吕布", 2: "无双战姬·吕布", 3: "无双战姬·吕布" },
     stars: { 1: { atk: 8, hp: 20, taskTarget: 99, taskName: "" }, 2: { atk: 8, hp: 20, taskTarget: 99, taskName: "" }, 3: { atk: 8, hp: 20, taskTarget: 99, taskName: "" } },
-    desc: "虎牢关无双骑将，高移速高攻碾压防线。"
+    skillName: { 1: "天下无双", 2: "天下无双", 3: "天下无双" },
+    skillDesc: { 1: "【1天命】方天画戟横扫：对选定敌军及其左右邻格造成 5 点巨额伤害！", 2: "【1天命】横扫3格5伤。", 3: "【1天命】横扫3格5伤。" },
+    desc: "虎牢关无双骑将（可俘虏招降的顶级跨势力王牌！），高移速高攻横扫沙场。"
   }
 };
 
@@ -2103,65 +2142,105 @@ function createGrandMapCities(faction) {
   const rivalCity = faction === "shu"
     ? {
         id: "c_boss", x: 89, y: 48, name: "赤壁霸府", title: "终局决战 · 魏武曹操",
-        enemyName: "曹操（魏）", enemyHero: "caocao", cityHp: 62, startWeather: "rain",
+        enemyName: "曹操（魏）", enemyHero: "caocao", cityHp: 45, startWeather: "rain",
         suppliesReward: 120, next: [],
+        captivePreview: "曹操 / 虎豹骑 / 陷阵营 / 火烧连营",
+        captivePool: [
+          { kind: "hero", refId: "caocao", tier: "hero" },
+          { kind: "train", refId: "hubao", tier: "elite" },
+          { kind: "train", refId: "xianzhen", tier: "elite" },
+          { kind: "tactic", refId: "huoshao", tier: "elite" }
+        ],
         quote: "「宁教我负天下人！尔等且接我虎豹重骑与火攻！」",
-        intel: "敌主将【曹操】坐镇，雨天开局；擅长重骑【虎豹骑】突击与《火烧连营》焚烧前线。建议建【长枪/先登营】或【箭楼防营】应对！",
+        intel: "敌主将【曹操】坐镇，雨天开局；擅长重骑【虎豹骑】与《火烧连营》。建议用【先登/白耳营】或【箭楼防营】克制！",
         initForts: [{ r: 1, c: 2, id: "barricade_1" }],
         initUnits: [{ r: 0, c: 2, kind: "troop", refId: "swordsman", stance: "attack" }],
         aiStyle: "boss_wei"
       }
     : {
         id: "c_boss", x: 89, y: 48, name: "长坂仁城", title: "终局决战 · 仁德刘备",
-        enemyName: "刘备（蜀）", enemyHero: "liubei", cityHp: 62, startWeather: "fog",
+        enemyName: "刘备（蜀）", enemyHero: "liubei", cityHp: 45, startWeather: "fog",
         suppliesReward: 120, next: [],
+        captivePreview: "刘备 / 连弩兵 / 白耳兵 / 水淹七军",
+        captivePool: [
+          { kind: "hero", refId: "liubei", tier: "hero" },
+          { kind: "train", refId: "liannu", tier: "elite" },
+          { kind: "train", refId: "baier", tier: "elite" },
+          { kind: "tactic", refId: "shuiyan", tier: "elite" }
+        ],
         quote: "「民心所向，大义在我！全军随我结义破敌！」",
-        intel: "敌主将【刘备】坐镇，雾天开局；擅长高地【连弩兵】与【白耳兵】阵地反推。建议带【火烧连营】或【虎豹骑】迅速破局！",
+        intel: "敌主将【刘备】坐镇，雾天开局；擅长高地【连弩兵】与【白耳兵】阵地反推。建议带《火烧连营》或【虎豹骑】破局！",
         initForts: [{ r: 1, c: 2, id: "tower_1" }],
         initUnits: [{ r: 0, c: 2, kind: "troop", refId: "spearman", stance: "attack" }],
         aiStyle: "boss_shu"
       };
 
   return [
-    {
-      id: "c_home", x: 11, y: 52, name: startName, isHome: true, next: ["c_yellow"]
-    },
+    { id: "c_home", x: 11, y: 52, name: startName, isHome: true, next: ["c_yellow"] },
     {
       id: "c_yellow", x: 30, y: 52, name: "黄巾前哨", title: "第一城 · 黄巾前哨",
-      enemyName: "地公将军 · 张宝", enemyHero: "zhangbao", cityHp: 38, startWeather: "sunny",
+      enemyName: "地公将军 · 张宝", enemyHero: "zhangbao", cityHp: 24, startWeather: "sunny",
       suppliesReward: 48, next: ["c_huaxiong", "c_bandit"],
+      captivePreview: "张宝(英雄) / 刀兵训练 / 万箭齐发 / 草木皆兵",
+      captivePool: [
+        { kind: "hero", refId: "zhangbao", tier: "hero" },
+        { kind: "train", refId: "swordsman", tier: "common" },
+        { kind: "tactic", refId: "wanjian", tier: "common" },
+        { kind: "tactic", refId: "caomu", tier: "common" }
+      ],
       quote: "「苍天已死，黄天当立！随我跨河破营！」",
-      intel: "晴天开局！黄巾军以民兵与刀兵为主，第 2 回合派出远程英雄【张宝】并施放《万箭齐发》。大地图先建 1 座兵营即可两刀碾压！",
+      intel: "晴天开局！黄巾军以民兵与刀兵为主，第 2 回合派出远程英雄【张宝】并施放《万箭齐发》。破城可俘虏【张宝】与《万箭齐发》！",
       initForts: [],
       initUnits: [{ r: 0, c: 1, kind: "troop", refId: "minfu", stance: "attack" }],
       aiStyle: "yellow_turban"
     },
     {
       id: "c_huaxiong", x: 52, y: 28, name: "汜水粮道", title: "上路分叉 · 汜水关",
-      enemyName: "西凉猛将 · 华雄", enemyHero: "huaxiong", cityHp: 46, startWeather: "rain",
+      enemyName: "西凉猛将 · 华雄", enemyHero: "huaxiong", cityHp: 30, startWeather: "rain",
       suppliesReward: 68, next: ["c_hulao"],
+      captivePreview: "华雄(英雄) / 西凉铁骑 / 骑兵训练 / 南蛮入侵",
+      captivePool: [
+        { kind: "hero", refId: "huaxiong", tier: "hero" },
+        { kind: "train", refId: "xiliang", tier: "elite" },
+        { kind: "train", refId: "cavalry", tier: "common" },
+        { kind: "tactic", refId: "nanman", tier: "common" }
+      ],
       quote: "「吾乃西凉华雄，谁敢与我一战！」",
-      intel: "雨天开局（金钱+20%、渡河减速）！华雄率骑兵冲锋、中路架设拒鹿。破城奖励丰厚【68 军资】，适合速升 2 级郡城！",
+      intel: "雨天开局！华雄率骑兵冲锋、中路架拒鹿。破城奖丰厚 68 军资，并可俘虏【西凉猛将·华雄】与 2 级【西凉铁骑】训练卡！",
       initForts: [{ r: 1, c: 2, id: "barricade_1" }],
       initUnits: [{ r: 0, c: 3, kind: "troop", refId: "cavalry", stance: "attack" }],
       aiStyle: "huaxiong"
     },
     {
       id: "c_bandit", x: 52, y: 74, name: "黑山秘寨", title: "下路分叉 · 黑山寨",
-      enemyName: "太平妖道 · 张宝", enemyHero: "zhangbao", cityHp: 44, startWeather: "snow",
+      enemyName: "太平妖道 · 张宝", enemyHero: "zhangbao", cityHp: 28, startWeather: "snow",
       suppliesReward: 55, bonusRelic: true, next: ["c_hulao"],
+      captivePreview: "张宝(英雄) / 无当飞军 / 冰封千里 / 连环计",
+      captivePool: [
+        { kind: "hero", refId: "zhangbao", tier: "hero" },
+        { kind: "train", refId: "wudang", tier: "elite" },
+        { kind: "tactic", refId: "bingfeng", tier: "elite" },
+        { kind: "tactic", refId: "lianhuan", tier: "common" }
+      ],
       quote: "「风雪漫天，尔等弓箭尽废，受死吧！」",
-      intel: "雪天开局（金钱-25%、远程冷却+1）！敌方以近战步兵与箭塔固守。破城额外赠送 **1 件稀有/传说奇物**！",
+      intel: "雪天开局！敌方步兵与箭塔固守。破城额外赠送奇物，并可俘虏 2 级【无当飞军】与《冰封千里》！",
       initForts: [{ r: 1, c: 1, id: "tower_1" }],
       initUnits: [{ r: 0, c: 2, kind: "troop", refId: "swordsman", stance: "attack" }],
       aiStyle: "yellow_turban"
     },
     {
       id: "c_hulao", x: 71, y: 48, name: "虎牢雄关", title: "精英关隘 · 虎牢关",
-      enemyName: "无双战姬 · 吕布", enemyHero: "lvbu", cityHp: 54, startWeather: "sunny",
+      enemyName: "无双战姬 · 吕布", enemyHero: "lvbu", cityHp: 36, startWeather: "sunny",
       suppliesReward: 85, next: ["c_boss"],
+      captivePreview: "无双战姬·吕布 / 虎豹骑 / 陷阵营 / 火烧连营",
+      captivePool: [
+        { kind: "hero", refId: "lvbu", tier: "hero" },
+        { kind: "train", refId: "hubao", tier: "elite" },
+        { kind: "train", refId: "xianzhen", tier: "elite" },
+        { kind: "tactic", refId: "huoshao", tier: "elite" }
+      ],
       quote: "「人中吕布，马中赤兔！谁敢接我方天画戟？」",
-      intel: "高危精英战！晴天开局，中路预置【拒鹿+箭塔】，吕布与 2 级【虎豹骑】猛攻！建议在大地图升 2 级郡城并进化 2 级兵营或用内政改天气克制！",
+      intel: "高危精英战！晴天开局，吕布与 2 级【虎豹骑】猛攻！破城可俘虏顶级跨势力王牌【无双战姬·吕布】与【虎豹骑】！",
       initForts: [{ r: 1, c: 2, id: "barricade_1" }, { r: 1, c: 3, id: "tower_1" }],
       initUnits: [{ r: 0, c: 2, kind: "troop", refId: "cavalry", stance: "attack" }],
       aiStyle: "lvbu"
@@ -2194,12 +2273,11 @@ const GLOSSARY = {
 };
 
 const TERRAIN_INFO = {
-  e_camp: { name: "敌方营帐", thumb: "assets/city-enemy.jpg",  desc: "敌军出生行与主城最后防线，击穿同道敌军后下回合即可直攻敌方主城！" },
-  e_high: { name: "敌方高地", thumb: "assets/board-tex-7.jpg", desc: "战略高地：处于高地作战受击伤害 -1（最低 1 点）。" },
-  e_land: { name: "敌方土地", thumb: "assets/board-tex-7.jpg", desc: "中场常规接敌地形，双方主力交锋与动态地表叠加区域。" },
-  river:  { name: "汉水河流", thumb: "assets/board-tex-7.jpg", desc: "天然天堑：普通单位踏入停步。晴天或结冰解除阻挡，雨天渡河减速。" },
-  p_land: { name: "我方土地", thumb: "assets/board-tex-7.jpg", desc: "我方前线阵地，可打出《设拒鹿》《筑箭塔》等城防防御卡直接布防！" },
-  p_high: { name: "我方高地", thumb: "assets/board-tex-7.jpg", desc: "我方高地：受击减伤 -1（马谡在场 -2）；亦可打出防御工事卡固守。" },
+  e_camp: { name: "敌方营帐", thumb: "assets/city-enemy.jpg",  desc: "敌军出生行与主城最后防线，击穿同道敌军后即可直攻敌方主城！" },
+  e_high: { name: "敌方高地", thumb: "assets/board-tex-6.jpg", desc: "战略高地：处于高地作战受击伤害 -1（最低 1 点）。" },
+  e_land: { name: "敌方土地（北岸）", thumb: "assets/board-tex-6.jpg", desc: "紧邻汉水河流中线北岸；跨越中线进入此处视为渡河（默认停步，晴天/冰桥解禁）。" },
+  p_land: { name: "我方土地（南岸）", thumb: "assets/board-tex-6.jpg", desc: "紧邻汉水河流中线南岸，可打《设拒鹿》《筑箭塔》在此卡住渡河敌军！" },
+  p_high: { name: "我方高地", thumb: "assets/board-tex-6.jpg", desc: "我方高地：受击减伤 -1（马谡在场 -2）；亦可立箭塔与前排拒鹿形成二线火力网。" },
   p_camp: { name: "我方营帐", thumb: "assets/city-player.jpg", desc: "我方单位唯一部署行！打民兵/偏将/英雄卡后点击此处部署，部署当回合即可行动。" }
 };
 
@@ -2221,7 +2299,12 @@ function getArtForCard(card) {
     const tr = TROOPS[card.refId];
     return getArtForUnit({ kind: "troop", branch: tr ? tr.branch : "sword" });
   }
-  if (card.kind === "hero") return card.refId === "liubei" ? "assets/card-shu-hero.jpg" : "assets/hero-wei.jpg";
+  if (card.kind === "hero") {
+    if (card.refId === "liubei") return "assets/card-shu-hero.jpg";
+    if (card.refId === "caocao") return "assets/hero-wei.jpg";
+    if (card.refId === "lvbu" || card.refId === "huaxiong") return "assets/card-wei-hero.jpg";
+    return "assets/card-civil.jpg";
+  }
   if (card.kind === "deputy") {
     const d = DEPUTIES[card.refId];
     if (d && d.role === "civil") return "assets/card-civil.jpg";
@@ -2314,6 +2397,7 @@ const Game = (() => {
       deck: createStarterDeck(faction),
       pool: [],
       relics: ["march_pouch"],
+      prisoners: [],       // 大地图俘虏营（暂押的敌方战俘，有军资随时招降或处斩）
       cities,
       ownedCityIds: ["c_home"],
       activeCityId: null,
@@ -2565,17 +2649,65 @@ const Game = (() => {
     return gain;
   }
 
-  // ===== 2. Battle Helpers (5x7 Fast Sandtable!) =====
+  // ===== Captive Recruitment & Prison System (《三国群英传》战后俘虏招降/大牢/处斩) =====
+  function generateBattleCaptives(cityStage) {
+    const pool = (cityStage && cityStage.captivePool && cityStage.captivePool.length)
+      ? cityStage.captivePool.slice()
+      : [{ kind: "hero", refId: "zhangbao", tier: "hero" }, { kind: "train", refId: "swordsman", tier: "common" }, { kind: "tactic", refId: "wanjian", tier: "common" }];
+    // Always include the stage hero if present + 2 others
+    const heroItem = pool.find(x => x.tier === "hero");
+    const rest = shuffle(pool.filter(x => x !== heroItem));
+    const chosen = heroItem ? [heroItem, ...rest.slice(0, 2)] : rest.slice(0, 3);
+    const priceMap = { hero: { buy: 55, exec: 30, tag: "敌方主将" }, elite: { buy: 35, exec: 20, tag: "精锐王牌" }, common: { buy: 20, exec: 12, tag: "敌军战俘" } };
+    return chosen.map(item => {
+      const p = priceMap[item.tier] || priceMap.common;
+      return {
+        uid: uid("cap"), kind: item.kind, refId: item.refId, tier: item.tier,
+        tierLabel: p.tag, recruitCost: p.buy, executeGain: p.exec,
+        fromCity: cityStage ? cityStage.name : "敌城"
+      };
+    });
+  }
+
+  function recruitCaptive(cap, prisonIdx = -1) {
+    if (!campaign || !cap) return { ok: false, msg: "无效俘虏" };
+    if (campaign.supplies < cap.recruitCost) return { ok: false, msg: `军资不足（招降需 ${cap.recruitCost} 军资，可先押入大牢！）` };
+    campaign.supplies -= cap.recruitCost;
+    campaign.deck.push(makeCardInstance(cap.kind, cap.refId));
+    if (prisonIdx >= 0) campaign.prisoners.splice(prisonIdx, 1);
+    SFX.levelUp();
+    const m = getCardMeta(cap);
+    return { ok: true, msg: `🎉 成功招降【${m.name}】归顺麾下，已加入出战卡组！` };
+  }
+
+  function executeCaptive(cap, prisonIdx = -1) {
+    if (!campaign || !cap) return { ok: false, msg: "无效俘虏" };
+    campaign.supplies += cap.executeGain;
+    if (prisonIdx >= 0) campaign.prisoners.splice(prisonIdx, 1);
+    SFX.hit();
+    const m = getCardMeta(cap);
+    return { ok: true, msg: `⚔️ 已处置俘虏【${m.name}】，缴获军资 +${cap.executeGain} 💰！` };
+  }
+
+  function imprisonCaptive(cap) {
+    if (!campaign || !cap) return { ok: false, msg: "无效俘虏" };
+    campaign.prisoners.push(cap);
+    SFX.card();
+    const m = getCardMeta(cap);
+    return { ok: true, msg: `⛓️ 已将【${m.name}】押入大地图俘虏营，攒够军资随时可招降！` };
+  }
+
+  // ===== 2. Battle Helpers (5x6 Sandtable + Central River Dividing Line!) =====
   function hasRelic(side, id) { return side === "player" && !!battle && battle.relics.includes(id); }
   function otherSide(side) { return side === "player" ? "enemy" : "player"; }
-  function campRow(side) { return side === "player" ? 6 : 0; }
+  function campRow(side) { return side === "player" ? 5 : 0; }
   function dirOf(side) { return side === "player" ? -1 : 1; }
-  function isHighland(r) { return r === 1 || r === 5; }
-  function isFrontlineRow(side, r) { return side === "player" ? (r === 4 || r === 5) : (r === 1 || r === 2); }
+  function isHighland(r) { return r === 1 || r === 4; }
+  function isFrontlineRow(side, r) { return side === "player" ? (r === 3 || r === 4) : (r === 1 || r === 2); }
+  function isCrossingRiver(r1, r2) { return (r1 === 3 && r2 === 2) || (r1 === 2 && r2 === 3); }
   function isRiverCell(r, c) {
     const cell = battle.board[r][c];
-    if (cell.surface && cell.surface.type === "flood") return true;
-    return r === 3;
+    return !!(cell.surface && cell.surface.type === "flood");
   }
   function isIced(r, c) { const s = battle.board[r][c].surface; return !!(s && s.type === "ice"); }
 
@@ -2728,6 +2860,7 @@ const Game = (() => {
       nextWeather: nextW,
       weatherCountdown: 3,
       weatherDoubledThisTurn: false,
+      riverFrozenTurns: 0, // 冰封河流中线形成冰桥剩余回合！
       relics: campaign.relics.slice(),
       moraleBonus: (pre && pre.type === "morale") ? 2 : 0,
       enemyIntent: null,
@@ -2779,8 +2912,8 @@ const Game = (() => {
     // Apply start-of-battle relics
     if (hasRelic("player", "march_pouch")) battle.sides.player.gold += 6;
     if (hasRelic("player", "jade_shard")) addFate("player", 2);
-    if (hasRelic("player", "stirrup")) spawnUnit("player", 6, 2, { kind: "troop", refId: "minfu", stance: "attack" });
-    if (hasRelic("player", "eight_stones")) placeFort("player", 5, 2, "barricade_1");
+    if (hasRelic("player", "stirrup")) spawnUnit("player", 5, 2, { kind: "troop", refId: "minfu", stance: "attack" });
+    if (hasRelic("player", "eight_stones")) placeFort("player", 4, 2, "barricade_1");
 
     // Draw opening hand (4 cards, +2 if preBattle draw buff)
     const openDraw = (pre && pre.type === "draw") ? 6 : 4;
@@ -3290,7 +3423,7 @@ const Game = (() => {
   }
 
   function igniteEnemyFrontline(casterSide) {
-    const targetRow = casterSide === "player" ? 2 : 4;
+    const targetRow = casterSide === "player" ? 2 : 3;
     for (let c = 1; c <= 3; c++) setSurface(targetRow, c, "fire", 3, casterSide);
   }
 
@@ -3566,25 +3699,21 @@ const Game = (() => {
       });
     } else if (refId === "bingfeng") {
       SFX.ice();
-      if (info.r === 3) {
-        for (let cc = 0; cc < COLS; cc++) {
-          setSurface(3, cc, "ice", 2, side);
-          hooks.onImpact(3, cc, "summon");
-          const u = battle.board[3][cc].unit;
-          if (u && u.side === opp) { u.frozenTurns = 1; hooks.onFloat(3, cc, "❄️冻结", "#9be7ff"); }
-        }
-      } else {
-        const uniq = [...new Set([Math.max(0, info.c - 1), info.c, Math.min(COLS - 1, info.c + 1)])];
-        uniq.forEach(cc => {
-          setSurface(info.r, cc, "ice", 2, side);
-          const u = battle.board[info.r][cc].unit;
-          if (u && u.side === opp) { u.frozenTurns = 1; hooks.onFloat(info.r, cc, "❄️冻结", "#9be7ff"); }
-        });
+      if (info.r === 2 || info.r === 3) {
+        battle.riverFrozenTurns = 2;
+        addLog("❄️ 【冰封千里】将汉水河流中线冻成冰桥（2回合），全线跨河无停步惩罚！", "hero");
       }
+      const uniq = [...new Set([Math.max(0, info.c - 1), info.c, Math.min(COLS - 1, info.c + 1)])];
+      uniq.forEach(cc => {
+        setSurface(info.r, cc, "ice", 2, side);
+        hooks.onImpact(info.r, cc, "summon");
+        const u = battle.board[info.r][cc].unit;
+        if (u && u.side === opp) { u.frozenTurns = 1; hooks.onFloat(info.r, cc, "❄️冻结", "#9be7ff"); }
+      });
     } else if (refId === "shuiyan") {
       const col = info.c;
       const dmg = (battle.weather === "rain" ? 10 : 5) + upBonus;
-      const startR = side === "player" ? 0 : 3, endR = side === "player" ? 3 : 6;
+      const startR = side === "player" ? 0 : 3, endR = side === "player" ? 2 : 5;
       for (let rr = startR; rr <= endR; rr++) {
         setSurface(rr, col, "flood", 2, side);
         hooks.onImpact(rr, col, "hit");
@@ -3706,6 +3835,46 @@ const Game = (() => {
         return true;
       }
     }
+
+    // Recruited Enemy Heroes (张宝 / 华雄 / 吕布) Playable Active Skills!
+    if (h.refId === "zhangbao") {
+      if (st.fate < 1) return false;
+      const target = battle.board[targetR][targetC].unit;
+      if (!target || target.side !== "enemy") return false;
+      st.fate -= 1; st.heroSkillUsedThisTurn = true;
+      SFX.fire();
+      hooks.onBolt(heroEntry.r, heroEntry.c, targetR, targetC);
+      dealDamageToUnit(targetR, targetC, 4, { isFire: true, isRanged: true, attacker: h });
+      addLog(`⚡ 张宝发动【太平妖雷】劈击 ${target.name} 造成 4 点火伤！`, "hero");
+      hooks.onRender();
+      return true;
+    }
+    if (h.refId === "huaxiong") {
+      if (st.fate < 1) return false;
+      st.fate -= 1; st.heroSkillUsedThisTurn = true;
+      h.tempAtk += 3; h.hp = Math.min(h.maxHp, h.hp + 3);
+      SFX.levelUp();
+      hooks.onImpact(heroEntry.r, heroEntry.c, "summon");
+      hooks.onFloat(heroEntry.r, heroEntry.c, "西凉斩将 +3攻/+3血!", "#ffd86b");
+      addLog(`🔥 华雄发动【西凉斩将】本回合 +3 攻并回复 3 血！`, "hero");
+      hooks.onRender();
+      return true;
+    }
+    if (h.refId === "lvbu") {
+      if (st.fate < 1) return false;
+      const target = battle.board[targetR][targetC].unit;
+      if (!target || target.side !== "enemy") return false;
+      st.fate -= 1; st.heroSkillUsedThisTurn = true;
+      SFX.fire();
+      [Math.max(0, targetC - 1), targetC, Math.min(COLS - 1, targetC + 1)].filter((v, i, a) => a.indexOf(v) === i).forEach(cc => {
+        if (battle.board[targetR][cc].unit && battle.board[targetR][cc].unit.side === "enemy") {
+          dealDamageToUnit(targetR, cc, 5, { attacker: h });
+        }
+      });
+      addLog(`🔥 吕布发动【天下无双】方天画戟横扫造成 5 伤！`, "hero");
+      hooks.onRender();
+      return true;
+    }
     return false;
   }
 
@@ -3774,7 +3943,7 @@ const Game = (() => {
       }
     }
 
-    // 3. Surface ticks
+    // 3. Surface & Frozen River Bridge ticks
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const cell = battle.board[r][c], s = cell.surface;
       if (!s) continue;
@@ -3784,6 +3953,7 @@ const Game = (() => {
       }
       if (side === "enemy") { s.turns -= 1; if (s.turns <= 0) cell.surface = null; }
     }
+    if (side === "enemy" && battle.riverFrozenTurns > 0) battle.riverFrozenTurns -= 1;
     hooks.onRender();
     await sleep(140);
   }
@@ -3794,19 +3964,19 @@ const Game = (() => {
     if (u.frozenTurns > 0) { hooks.onFloat(startR, col, "❄️冰封", "#9be7ff"); return; }
     if (battle.sides[opp].emptyLaneShields.includes(col)) { hooks.onFloat(startR, col, "空城止步!", "#ffe58a"); return; }
 
-    let curR = startR, movedSteps = 0;
+    let curR = startR, movedSteps = 0, crossedInRain = false;
 
     if (u.stance === "attack") {
-      let maxSteps = u.speed;
-      if (battle.weather === "rain" && isRiverCell(curR, col) && !isIced(curR, col) && !hasRelic(side, "pontoon") && u.refId !== "wudang") {
-        maxSteps = Math.min(1, maxSteps);
-      }
+      const maxSteps = u.speed;
       for (let s = 0; s < maxSteps; s++) {
         const nextR = curR + dir;
         if (nextR < 0 || nextR >= ROWS) break;
         const nextCell = battle.board[nextR][col];
         if (nextCell.unit) break;
         if (nextCell.bldg && nextCell.bldg.side === opp) break;
+
+        const crossing = isCrossingRiver(curR, nextR);
+        const bypassRiver = battle.weather === "sunny" || battle.riverFrozenTurns > 0 || hasRelic(side, "pontoon") || u.refId === "wudang";
 
         battle.board[nextR][col].unit = u;
         battle.board[curR][col].unit = null;
@@ -3819,7 +3989,12 @@ const Game = (() => {
         hooks.onRender();
         await sleep(135);
 
-        if (isRiverCell(curR, col) && !isIced(curR, col) && battle.weather !== "sunny" && !hasRelic(side, "pontoon") && u.refId !== "wudang") break;
+        // Central River Line rule: crossing lands on opposite shore & stops remaining steps unless Sunny / Ice Bridge / Pontoon / Wudang!
+        if (crossing && !bypassRiver) {
+          if (battle.weather === "rain") crossedInRain = true;
+          hooks.onFloat(curR, col, battle.weather === "rain" ? "🌧️涉水受阻" : "🌊渡河止步", "#8ad8ff");
+          break;
+        }
       }
     }
 
@@ -3850,9 +4025,9 @@ const Game = (() => {
 
       let atk = u.atk + (u.tempAtk || 0);
       if (isRanged && battle.weather === "sunny") atk += (battle.weatherDoubledThisTurn ? 2 : 1);
-      if (u.refId === "hubao" && movedSteps >= 2 && !isRanged) {
+      if (u.refId === "hubao" && movedSteps >= 2 && !crossedInRain && !isRanged) {
         const immune = target.type === "unit" && battle.board[target.r][target.c].unit.refId === "xiandeng";
-        if (!immune) atk += 3;
+        if (!immune) atk += 2;
       }
       if (u.refId === "xiliang" && (battle.weather === "snow" || isIced(curR, col))) atk += 2;
       if (u.refId === "xiandeng" && target.type === "unit" && battle.board[target.r][target.c].unit.speed >= 2) atk += 3;
@@ -3913,8 +4088,8 @@ const Game = (() => {
     const vis = Array.from({ length: ROWS }, () => Array(COLS).fill(true));
     if (!battle || battle.weather !== "fog" || battle.weatherDoubledThisTurn) return vis;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) vis[r][c] = false;
-    for (let c = 0; c < COLS; c++) vis[6][c] = true; // Player camp always visible
-    if (hasRelic("player", "pontoon")) for (let c = 0; c < COLS; c++) { vis[1][c] = true; vis[5][c] = true; }
+    for (let c = 0; c < COLS; c++) vis[5][c] = true; // Player camp always visible
+    if (hasRelic("player", "pontoon")) for (let c = 0; c < COLS; c++) { vis[1][c] = true; vis[4][c] = true; }
     const radius = findDeputyOnBoard("player", "chengyu") ? 2 : 1;
     allUnits("player").forEach(({ u, r, c }) => {
       const rad = u.refId === "wudang" ? 3 : radius;
@@ -3970,8 +4145,9 @@ const Game = (() => {
     startNewCampaign, getCampaign, getBattle, getReachableCities, getCityInjectedCards, getEffectiveBattleDeck,
     upgradeBaseCity, buildCitySlot, upgradeCitySlot, demolishCitySlot,
     doSearch, doTaxLevy, doUpgradeDeckCard, doRemoveDeckCard, doPreBattleBlessing, buyMarketItem, conquerActiveCity,
+    generateBattleCaptives, recruitCaptive, executeCaptive, imprisonCaptive,
     startBattle, startTurn, endPlayerTurn, switchWeather, changeWeatherByFate,
-    hasRelic, isFrontlineRow, isHighland, isRiverCell, isIced, campRow, dirOf,
+    hasRelic, isFrontlineRow, isHighland, isCrossingRiver, isRiverCell, isIced, campRow, dirOf,
     allUnits, allForts, findHeroOnBoard, findDeputyOnBoard, getGoldCap, getHandLimit, getEffectiveCardCost,
     getIncomeBreakdown, getFateBreakdown, placeFort, spawnUnit, trainUnitAt,
     playUnitCard, playTrainCard, castTactic, useHeroSkill, discardHandIndex,
@@ -4219,6 +4395,7 @@ const UI = (() => {
     $("map-supplies").textContent = `💰 军资 ${camp.supplies}`;
     $("map-citylv").textContent = `🏰 ${camp.baseCityLv}级${lvInfo.name} (${usedSlots}/${lvInfo.slots}槽)`;
     $("map-deck-sub").textContent = `共 ${fullDeckLen} 张（含${usedSlots}注卡）`;
+    $("map-prison-sub").textContent = `关押 ${camp.prisoners.length} 人`;
     $("map-relic-sub").textContent = `已携 ${camp.relics.length} 件`;
 
     const buffEl = $("map-prebuff");
@@ -4291,7 +4468,10 @@ const UI = (() => {
           <div style="font-size:12px;color:var(--ink-dim);margin-top:2px">开局天气：<strong>${actualW.icon} ${actualW.name}天</strong>${camp.preBattleBuff && camp.preBattleBuff.type === "weather" ? "（已被我方祈天锁定！）" : ""} · 破城奖 <strong>+${city.suppliesReward} 军资</strong>${city.bonusRelic ? " + 稀有奇物" : ""}</div>
         </div>
       </div>
-      <p style="font-size:13px;line-height:1.65;color:#f2e5ce;margin:0 0 14px">${city.intel}</p>
+      <p style="font-size:13px;line-height:1.65;color:#f2e5ce;margin:0 0 10px">${city.intel}</p>
+      <div style="padding:7px 10px;border-radius:8px;background:rgba(245,216,139,0.1);border:1px solid rgba(245,216,139,0.42);font-size:12px;color:#ffe69e;margin-bottom:12px">
+        ⛓️ 破城可俘虏王牌：<strong>${city.captivePreview || "敌军名将与兵书"}</strong>（战后可花军资招降收编进卡组！）
+      </div>
       ${camp.edicts > 0 ? `<div style="font-size:12px;color:#9ef5ca;margin-bottom:12px">💡 提示：你本季还有 <strong>${camp.edicts} 点政令</strong> 未使用，可先返回做搜寻/城建/内政准备，也可直接出征！</div>` : ""}
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn-crimson" id="go-battle-btn" style="flex:1">⚔️ 誓师出征 · 攻打${city.name}</button>
@@ -4645,6 +4825,53 @@ const UI = (() => {
     });
   }
 
+  // ===== ⛓️ 大地图俘虏营 Modal (随时花军资招降或处斩换钱!) =====
+  function openPrisonModal() {
+    const camp = Game.getCampaign();
+    if (!camp) return;
+    if (camp.prisoners.length === 0) {
+      openModal("⛓️ 大地图俘虏营（当前 0 人）", `
+        <p style="font-size:13px;color:var(--ink-dim);line-height:1.65">大牢暂空！攻破敌方城池后，可从敌方卡池俘获敌将与王牌卡，当场军资不足时可先押入此处，攒够军资再来招降收编进卡组！</p>
+      `);
+      return;
+    }
+    const html = `
+      <p style="font-size:12px;color:var(--ink-dim);margin-top:0">当前府库军资：<strong>${camp.supplies} 💰</strong>。招降可直接编入你的出战卡组（支持跨势力混搭！），处斩可立即换取军资：</p>
+      <div class="choice-grid">
+        ${camp.prisoners.map((cap, idx) => {
+          const m = getCardMeta(cap);
+          const art = getArtForCard(cap);
+          const canBuy = camp.supplies >= cap.recruitCost;
+          return `<div class="slot-card">
+            <div class="slot-head"><span>⛓️ ${m.name}</span><span style="font-size:11px;color:#ffe285">${cap.tierLabel}</span></div>
+            <div class="slot-card-preview">
+              <img src="${art}" alt=""/>
+              <div style="min-width:0;flex:1">
+                <div style="font-size:11px;color:#9ef5ca">${m.cost}${m.costType === "fate" ? "命" : "金"} · ${m.stats}</div>
+                <div style="font-size:10.5px;color:var(--ink-dim);line-height:1.32;margin-top:2px">${m.desc.slice(0, 56)}…</div>
+              </div>
+            </div>
+            <div class="slot-actions">
+              <button class="btn btn-xs btn-primary" style="flex:1" data-pr-buy="${idx}" ${canBuy ? "" : "disabled"}>💰 招降 (${cap.recruitCost}资)</button>
+              <button class="btn btn-xs btn-crimson" data-pr-exec="${idx}">⚔️ 处斩 (+${cap.executeGain}资)</button>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    `;
+    openModal(`⛓️ 大地图俘虏营（关押 ${camp.prisoners.length} 人 · 军资 ${camp.supplies} 💰）`, html);
+    document.querySelectorAll("[data-pr-buy]").forEach(btn => btn.onclick = () => {
+      const idx = Number(btn.dataset.prBuy);
+      const r = Game.recruitCaptive(camp.prisoners[idx], idx);
+      showToast(r.msg); renderMapScreen(); openPrisonModal();
+    });
+    document.querySelectorAll("[data-pr-exec]").forEach(btn => btn.onclick = () => {
+      const idx = Number(btn.dataset.prExec);
+      const r = Game.executeCaptive(camp.prisoners[idx], idx);
+      showToast(r.msg); renderMapScreen(); openPrisonModal();
+    });
+  }
+
   function openMapRelicsModal() {
     const camp = Game.getCampaign();
     if (!camp) return;
@@ -4676,6 +4903,22 @@ const UI = (() => {
     if (wfx) wfx.className = "weather-fx " + b.weather;
     const plane = $("sandtable-plane");
     if (plane) plane.className = "sandtable-3d-plane weather-" + b.weather;
+    const rLine = $("river-midline");
+    if (rLine) {
+      if (b.riverFrozenTurns > 0) {
+        rLine.className = "river-midline frozen";
+        rLine.innerHTML = `<span>❄️ 汉水冰桥（余${b.riverFrozenTurns}回合）· 全线无惩罚通行</span>`;
+      } else if (b.weather === "sunny") {
+        rLine.className = "river-midline sunny";
+        rLine.innerHTML = `<span>☀️ 晴日汉水 · 解禁跨河冲锋</span>`;
+      } else if (b.weather === "rain") {
+        rLine.className = "river-midline rain";
+        rLine.innerHTML = `<span>🌧️ 暴涨汉水 · 涉水受阻禁冲锋</span>`;
+      } else {
+        rLine.className = "river-midline";
+        rLine.innerHTML = `<span>🌊 汉水界线 · 跨河抵岸止步</span>`;
+      }
+    }
     if (lastRenderedWeather !== b.weather) {
       lastRenderedWeather = b.weather;
       if (typeof WeatherFX !== "undefined") WeatherFX.setWeather(b.weather);
@@ -4758,8 +5001,12 @@ const UI = (() => {
     const heroEntry = Game.findHeroOnBoard("player");
     if (!heroEntry) return;
     const u = heroEntry.u, hDef = HEROES[u.refId];
-    if (u.refId === "caocao" && u.star === 1 && Game.allUnits("enemy").length === 0) {
-      showToast("敌方场上暂无单位，无法发动【献刀】"); return;
+    if (u.refId === "huaxiong") {
+      Game.useHeroSkill(heroEntry.r, heroEntry.c, false);
+      return;
+    }
+    if ((u.refId === "caocao" && u.star === 1 || u.refId === "zhangbao" || u.refId === "lvbu") && Game.allUnits("enemy").length === 0) {
+      showToast("敌方场上暂无目标单位"); return;
     }
     const cost = (u.refId === "caocao" && u.star >= 3) ? 0 : 1;
     actionMode = { type: "heroSkill" };
@@ -4776,6 +5023,7 @@ const UI = (() => {
       if (!heroEntry) return false;
       const h = heroEntry.u;
       if (h.refId === "liubei") return cell.unit && cell.unit.side === "player";
+      if (h.refId === "zhangbao" || h.refId === "lvbu") return cell.unit && cell.unit.side === "enemy";
       if (h.refId === "caocao") {
         if (h.star === 1) return cell.unit && cell.unit.side === "enemy";
         return cell.bldg && cell.bldg.side === "enemy";
@@ -4789,16 +5037,16 @@ const UI = (() => {
         if (!cell.unit || cell.unit.side !== "player" || cell.unit.kind !== "troop") return false;
         return tr.tier === 1 ? cell.unit.tier === 0 : cell.unit.tier <= 1;
       }
-      if (card.kind === "minfu") return r === 6 && !cell.unit;
+      if (card.kind === "minfu") return r === 5 && !cell.unit;
       if (card.kind === "hero" || card.kind === "deputy") {
         const already = Game.allUnits("player").some(x => x.u.refId === card.refId);
-        return !already && r === 6 && !cell.unit;
+        return !already && r === 5 && !cell.unit;
       }
       if (card.kind === "tactic") {
         const tgt = TACTICS[card.refId].target;
         if (tgt === "p_front_empty") return Game.isFrontlineRow("player", r) && !cell.bldg && (!cell.unit || cell.unit.side === "player");
         if (tgt === "lane") return true;
-        if (tgt === "p_camp_empty") return r === 6 && !cell.unit;
+        if (tgt === "p_camp_empty") return r === 5 && !cell.unit;
         if (tgt === "two_enemy_units") return cell.unit && cell.unit.side === "enemy";
         if (tgt === "two_player_units") return cell.unit && cell.unit.side === "player";
         if (tgt === "empty_player_lane") return !Game.allUnits("player").some(x => x.c === c);
@@ -4814,8 +5062,8 @@ const UI = (() => {
     const b = Game.getBattle();
     const rimEl = $("rim-labels");
     if (rimEl && rimEl.children.length === 0) {
-      const shortLabels = ["敌营", "高地", "土地", "河流", "土地", "高地", "我营"];
-      rimEl.innerHTML = shortLabels.map((lbl, r) => `<div class="rim-lbl${r === 3 ? " river" : ((r === 0 || r === 6) ? " camp" : "")}">${lbl}</div>`).join("");
+      const shortLabels = ["敌营", "高地", "北岸", "南岸", "高地", "我营"];
+      rimEl.innerHTML = shortLabels.map((lbl, r) => `<div class="rim-lbl${(r === 0 || r === 5) ? " camp" : ""}">${lbl}</div>`).join("");
     }
 
     const grid = $("board-grid");
@@ -4825,7 +5073,6 @@ const UI = (() => {
         const cell = b.board[r][c];
         const div = document.createElement("div");
         let cls = "cell";
-        if (r === 3) cls += " river-row";
         if (isCellValidTarget(r, c)) cls += " target-valid";
         if (actionMode && actionMode.picked1 && actionMode.picked1.r === r && actionMode.picked1.c === c) cls += " target-selected";
         div.className = cls;
@@ -5154,40 +5401,75 @@ const UI = (() => {
     }
 
     const suppliesGain = Game.conquerActiveCity();
-    const fac = camp.faction;
-    const depPool = Object.values(DEPUTIES).filter(d => d.faction === fac).map(d => ({ kind: "deputy", refId: d.id }));
-    const tacPool = ["lianhuan", "shuiyan", "bingfeng", "qixing", "shuntian", "touliang", "pofu", "jieshi", "caomu"].map(id => ({ kind: "tactic", refId: id }));
-    const cardChoices = [depPool[Math.floor(Math.random() * depPool.length)], tacPool[Math.floor(Math.random() * 4)], tacPool[4 + Math.floor(Math.random() * 5)]];
-    const availRelics = Object.values(RELICS).filter(r => !camp.relics.includes(r.id) && (!r.faction || r.faction === fac));
-    const relicChoices = availRelics.sort(() => Math.random() - 0.5).slice(0, 3);
+    const captives = Game.generateBattleCaptives(b.stage);
+    const handled = [false, false, false];
+    let bonusRelicGiven = null;
+    if (b.stage.bonusRelic) {
+      const avail = Object.values(RELICS).filter(r => !camp.relics.includes(r.id) && (!r.faction || r.faction === camp.faction));
+      if (avail.length) {
+        bonusRelicGiven = avail[Math.floor(Math.random() * avail.length)];
+        camp.relics.push(bonusRelicGiven.id);
+      }
+    }
 
-    let pCard = false, pRelic = false;
-    const done = () => { if (pCard && pRelic) { closeModal(); showScreen("map"); } };
-
-    openModal(`🎉 攻克【${b.stage.name}】· 进入第 ${camp.season} 季！`, `
-      <div style="padding:8px 12px;border-radius:8px;background:rgba(62,180,137,0.16);border:1px solid #82f0c4;font-size:12.5px;margin-bottom:12px">
-        🚩 版图扩张！获得破城军资 <strong>+${suppliesGain} 💰</strong>，政令已恢复为 <strong>3/3 ⚡</strong>！
-      </div>
-      <h4 style="margin:0 0 8px;color:var(--gold-text)">1. 择 1 张战利品新卡收入卡组</h4>
-      <div class="choice-grid" style="margin-bottom:12px">${cardChoices.map((c, i) => {
-        const m = getCardMeta(c);
-        return `<div class="choice-card" data-rc="${i}"><h4><span>${m.name}</span><span>${m.cost}${m.costType === "fate" ? "命" : "金"}</span></h4><p>${m.desc}</p></div>`;
-      }).join("")}</div>
-      <h4 style="margin:0 0 8px;color:#9cd4ff">2. 择 1 件奇物带入后续关卡</h4>
-      <div class="choice-grid">${relicChoices.map((r, i) => `<div class="choice-card" data-rr="${i}"><h4><span>💎 ${r.name}</span><span style="font-size:11px">${r.cat}</span></h4><p>${r.desc}</p></div>`).join("")}</div>
-    `);
-    document.querySelectorAll("[data-rc]").forEach(el => el.onclick = () => {
-      if (pCard) return; pCard = true;
-      const c = cardChoices[Number(el.dataset.rc)]; camp.deck.push(makeCardInstance(c.kind, c.refId));
-      el.style.borderColor = "#74f8c9"; document.querySelectorAll("[data-rc]").forEach(x => { if (x !== el) x.classList.add("disabled"); });
-      SFX.card(); done();
-    });
-    document.querySelectorAll("[data-rr]").forEach(el => el.onclick = () => {
-      if (pRelic) return; pRelic = true;
-      camp.relics.push(relicChoices[Number(el.dataset.rr)].id);
-      el.style.borderColor = "#74f8c9"; document.querySelectorAll("[data-rr]").forEach(x => { if (x !== el) x.classList.add("disabled"); });
-      SFX.levelUp(); done();
-    });
+    const renderCaptiveModal = () => {
+      const allDone = handled.every(Boolean);
+      openModal(`🎉 攻克【${b.stage.name}】· 俘虏押解（当前军资 ${camp.supplies} 💰）`, `
+        <div style="padding:8px 12px;border-radius:8px;background:rgba(62,180,137,0.16);border:1px solid #82f0c4;font-size:12.5px;margin-bottom:12px">
+          🚩 版图扩张！获得破城军资 <strong>+${suppliesGain} 💰</strong>，第 ${camp.season} 季政令恢复 <strong>3/3 ⚡</strong>！
+          ${bonusRelicGiven ? `<br>💎 额外缴获奇物：【${bonusRelicGiven.name}】！` : ""}
+        </div>
+        <p style="font-size:12px;color:var(--ink-dim);margin:0 0 10px">从敌方卡池俘获以下 3 名战俘/秘籍——可花军资<strong>招降收编</strong>、先<strong>押入大牢</strong>待后招降，或<strong>处斩换军资</strong>：</p>
+        <div class="choice-grid" style="margin-bottom:14px">
+          ${captives.map((cap, i) => {
+            const m = getCardMeta(cap);
+            const art = getArtForCard(cap);
+            const done = handled[i];
+            const canBuy = !done && camp.supplies >= cap.recruitCost;
+            return `<div class="slot-card" style="${done ? "opacity:0.48" : ""}">
+              <div class="slot-head"><span>⛓️ ${m.name}</span><span style="font-size:11px;color:#ffe285">${cap.tierLabel}</span></div>
+              <div class="slot-card-preview">
+                <img src="${art}" alt=""/>
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:11px;color:#9ef5ca">${m.cost}${m.costType === "fate" ? "命" : "金"} · ${m.stats}</div>
+                  <div style="font-size:10px;color:var(--ink-dim);line-height:1.3;margin-top:2px">${m.desc.slice(0, 52)}…</div>
+                </div>
+              </div>
+              ${done ? `<div style="text-align:center;font-size:11.5px;color:#9ef5ca;font-weight:800">✅ 已处置</div>` : `
+                <div class="slot-actions" style="flex-wrap:wrap">
+                  <button class="btn btn-xs btn-primary" style="flex:1" data-cap-buy="${i}" ${canBuy ? "" : "disabled"}>💰 招降(${cap.recruitCost}资)</button>
+                  <button class="btn btn-xs" data-cap-jail="${i}">⛓️ 大牢</button>
+                  <button class="btn btn-xs btn-crimson" data-cap-exec="${i}">⚔️ +${cap.executeGain}资</button>
+                </div>
+              `}
+            </div>`;
+          }).join("")}
+        </div>
+        <button class="btn btn-jade" id="btn-cap-finish" style="width:100%">
+          ${allDone ? "🗺️ 返回大地图开启新一季！" : "⛓️ 其余全部押入大牢并返回大地图"}
+        </button>
+      `);
+      document.querySelectorAll("[data-cap-buy]").forEach(btn => btn.onclick = () => {
+        const i = Number(btn.dataset.capBuy);
+        const r = Game.recruitCaptive(captives[i]);
+        showToast(r.msg); if (r.ok) { handled[i] = true; renderCaptiveModal(); }
+      });
+      document.querySelectorAll("[data-cap-jail]").forEach(btn => btn.onclick = () => {
+        const i = Number(btn.dataset.capJail);
+        const r = Game.imprisonCaptive(captives[i]);
+        showToast(r.msg); handled[i] = true; renderCaptiveModal();
+      });
+      document.querySelectorAll("[data-cap-exec]").forEach(btn => btn.onclick = () => {
+        const i = Number(btn.dataset.capExec);
+        const r = Game.executeCaptive(captives[i]);
+        showToast(r.msg); handled[i] = true; renderCaptiveModal();
+      });
+      $("btn-cap-finish").onclick = () => {
+        captives.forEach((cap, i) => { if (!handled[i]) Game.imprisonCaptive(cap); });
+        closeModal(); showScreen("map");
+      };
+    };
+    renderCaptiveModal();
   }
 
   function openRulesModal() {
@@ -5421,7 +5703,7 @@ const UI = (() => {
 
   return {
     init, showScreen, selectFaction, launchGame, backToMapOrTitle,
-    openSearchModal, openGrandCityModal, openAffairsModal, openDeckEditor, openMapRelicsModal,
+    openSearchModal, openGrandCityModal, openAffairsModal, openDeckEditor, openPrisonModal, openMapRelicsModal,
     cancelAction, setStance, onEndTurnClick, onPlayerCityClick, onEnemyCityClick, toggleHeroSkill,
     hidePreview, playEnemyCardShowcase,
     openWeatherModal, openRelicsModal, openLogModal, openMenuModal, openRulesModal, closeModal
