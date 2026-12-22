@@ -572,9 +572,44 @@ html, body {
   box-shadow: 0 3px 10px rgba(0,0,0,0.65); max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
-/* Training & City-Injected Card Frame Accents */
+/* Training, City-Injected & Hero Skill Derivative Card Frame Accents */
 .card.type-train { border-color: #7ef2c4; box-shadow: 0 8px 20px rgba(0,0,0,0.86), 0 0 12px rgba(102,240,185,0.28); }
+.card.type-heroSkill {
+  border-color: #ff94c2;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.88), 0 0 16px rgba(255,120,180,0.42);
+}
+.card.type-heroSkill .card-kind-pill {
+  background: linear-gradient(90deg, #8c2458, #581438);
+  border-color: #ffb8d8; color: #ffe6f2;
+}
 .card.from-bldg .card-kind-pill { background: rgba(24,78,58,0.92); border-color: #82f0c4; color: #dcfff0; }
+
+/* Bouncing Sacrifice / Conscript Cue Badge directly over eligible units on board! */
+.sac-cue {
+  position: absolute; top: 1px; left: 50%;
+  transform: translateX(-50%) rotateX(calc(var(--tilt) * -1)) translateZ(24px);
+  z-index: 30; pointer-events: none; white-space: nowrap;
+  padding: 2px 6px; border-radius: 99px;
+  font-size: 9.5px; font-weight: 900; letter-spacing: 0.4px;
+  background: linear-gradient(180deg, #d63e2d, #821810);
+  color: #fff6cf; border: 1.4px solid #ffe791;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.9), 0 0 12px rgba(255,180,70,0.75);
+  animation: sacBounce 0.65s ease-in-out infinite alternate;
+}
+.sac-cue.direct {
+  background: linear-gradient(180deg, #e0a326, #87550a);
+  color: #fffce8; border-color: #fff4bc;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.9), 0 0 16px rgba(255,216,96,0.92);
+}
+.sac-cue.picked {
+  background: linear-gradient(180deg, #279c6e, #12583d);
+  color: #e6fff5; border-color: #96ffd6;
+  animation: none;
+}
+@keyframes sacBounce {
+  from { transform: translate(-50%, 0) rotateX(calc(var(--tilt) * -1)) translateZ(24px); }
+  to   { transform: translate(-50%, -4px) rotateX(calc(var(--tilt) * -1)) translateZ(28px); }
+}
 .cell {
   position: relative;
   border: 0.5px solid rgba(247, 208, 123, 0.28);
@@ -1399,15 +1434,6 @@ html, body {
             </div>
           </div>
 
-          <!-- Hearthstone-style Floating Hero Skill Orb -->
-          <div id="hero-orb-wrap" class="hero-orb-wrap">
-            <button id="hero-orb-btn" class="hero-orb" onclick="UI.toggleHeroSkill()">
-              <span id="hero-orb-cost" class="hero-orb-cost">1命</span>
-              <span id="hero-orb-name">仁德提拔</span>
-            </button>
-            <div id="hero-orb-task" class="hero-orb-task">民心 0/3</div>
-          </div>
-
           <!-- Player Main City Bar -->
           <div id="p-city-banner" class="city-player-plaque" onclick="UI.onPlayerCityClick()">
             <span id="p-city-title">🏰 我方·1级营寨</span>
@@ -2095,6 +2121,18 @@ function createStarterDeck(faction) {
 
 function getCardMeta(card) {
   const upTag = card.upgraded ? "+" : "";
+  if (card.kind === "heroSkill") {
+    const h = HEROES[card.refId];
+    const st = card.star || 1;
+    const cost = (card.refId === "caocao" && st >= 3) ? 0 : 1;
+    return {
+      name: h.skillName[st],
+      typeLabel: `英雄技能衍生 · ${h.name}${"★".repeat(st)}`,
+      cost, costType: "fate",
+      desc: `【在场衍生卡·不占手牌上限】${h.skillDesc[st]}（英雄离场自动消散，下回合仍在场时自动补发）`,
+      stats: "英雄衍生技"
+    };
+  }
   if (card.kind === "train") {
     const tr = TROOPS[card.refId];
     return {
@@ -2301,6 +2339,9 @@ function extractGlossaryTerms(text, extraKeys = []) {
 }
 
 function getArtForCard(card) {
+  if (card.kind === "heroSkill") {
+    return getArtForCard({ kind: "hero", refId: card.refId });
+  }
   if (card.kind === "train") {
     const tr = TROOPS[card.refId];
     return getArtForUnit({ kind: "troop", branch: tr ? tr.branch : "sword" });
@@ -2883,7 +2924,7 @@ const Game = (() => {
           hand: [], drawPile: pDeck, discardPile: [], graveyard: [],
           minfuPlayedThisBattle: 0, minfuPlayedThisTurn: 0, minfuDiscountNext: 0, freeMinfuThisTurn: false,
           tacticsPlayedThisBattle: 0, tacticsPlayedThisTurn: 0,
-          heroSummonedThisBattle: false, heroSkillUsedThisTurn: false,
+          heroSummonedThisBattle: false, heroSkillUsedThisTurn: false, usedHeroSkillsThisTurn: [],
           caochuanPending: 0, caochuanFull: false, emptyLaneShields: [],
           heroTask: {
             liubei: { progress: 0, star: 1, derivativeAdded: false },
@@ -2959,6 +3000,7 @@ const Game = (() => {
     st.minfuPlayedThisTurn = 0;
     st.tacticsPlayedThisTurn = 0;
     st.heroSkillUsedThisTurn = false;
+    st.usedHeroSkillsThisTurn = [];
     st.freeMinfuThisTurn = false;
     st.emptyLaneShields = [];
     if (side === "player") st.caochuanFull = false;
@@ -3000,11 +3042,14 @@ const Game = (() => {
 
     if (st.isLuoyang) st.cityHp = Math.min(st.cityMaxHp, st.cityHp + 6);
 
-    // 3. Draw Cards (2/turn)
-    if (side === "player" && battle.turn > 1) {
-      let drawN = 2;
-      if (findDeputyOnBoard("player", "masu")) drawN += 1;
-      drawCards("player", drawN);
+    // 3. Draw Cards (2/turn) & Grant Hero Skill Derivative Cards for all alive player heroes!
+    if (side === "player") {
+      if (battle.turn > 1) {
+        let drawN = 2;
+        if (findDeputyOnBoard("player", "masu")) drawN += 1;
+        drawCards("player", drawN);
+      }
+      syncHeroSkillCards(true);
     }
 
     if (side === "player") {
@@ -3189,17 +3234,19 @@ const Game = (() => {
     if (ht.star === 1 && ht.progress >= need2) {
       ht.star = 2;
       if (heroEntry) { heroEntry.u.star = 2; heroEntry.u.atk += 2; heroEntry.u.maxHp += 6; heroEntry.u.hp += 6; hooks.onFloat(heroEntry.r, heroEntry.c, "★★ 仁德新野!", "#ffe373"); }
+      syncHeroSkillCards(false);
       SFX.levelUp();
-      addLog(`🌟 【刘备】升至 2★「仁德新野」！新民兵登场 +2/+2！`, "hero");
-      hooks.onBanner("★★ 刘备升星 · 仁德新野", "打出民兵额外 +2/+2 · 仁德提拔联动结义全员！");
+      addLog(`🌟 【刘备】升至 2★「仁德新野」！技能衍生卡同步进化！`, "hero");
+      hooks.onBanner("★★ 刘备升星 · 仁德新野", "打出民兵额外 +2/+2 · 衍生卡《仁德提拔+》已升级！");
       if (findDeputyOnBoard(side, "fazheng")) destroyRandomEnemyFort(side);
     }
     if (ht.star === 2 && ht.progress >= need3) {
       ht.star = 3;
       if (heroEntry) { heroEntry.u.star = 3; heroEntry.u.atk += 3; heroEntry.u.maxHp += 8; heroEntry.u.hp += 8; hooks.onFloat(heroEntry.r, heroEntry.c, "★★★ 荆州称霸!", "#ffd24d"); }
+      syncHeroSkillCards(false);
       SFX.levelUp();
-      addLog(`👑 【刘备】升至终结 3★「荆州称霸」！打出民兵铺满全 5 道空营帐并全员 +2/+2！`, "hero");
-      hooks.onBanner("★★★ 终结形态 · 荆州称霸", "打出民兵铺满全 5 道空营帐并全军强化！");
+      addLog(`👑 【刘备】升至终结 3★「荆州称霸」！技能衍生卡进化为《携民北伐》！`, "hero");
+      hooks.onBanner("★★★ 终结形态 · 荆州称霸", "打出民兵铺满全 5 道空营帐 · 衍生卡进化《携民北伐》！");
       if (findDeputyOnBoard(side, "fazheng")) destroyRandomEnemyFort(side);
     }
   }
@@ -3218,9 +3265,10 @@ const Game = (() => {
       if (ht.progress >= need) {
         ht.star = 2; ht.progress = 0;
         if (heroEntry) { heroEntry.u.star = 2; heroEntry.u.atk += 3; heroEntry.u.maxHp += 10; heroEntry.u.hp += 10; hooks.onFloat(heroEntry.r, heroEntry.c, "★★ 挟天子令!", "#ffe373"); }
+        syncHeroSkillCards(false);
         SFX.levelUp();
-        addLog(`🌟 【曹操】升至 2★「挟天子令」！解锁【屠城】技能！`, "hero");
-        hooks.onBanner("★★ 曹操升星 · 挟天子令", "发动【屠城】毁工事夺金或直轰敌城 8 伤！");
+        addLog(`🌟 【曹操】升至 2★「挟天子令」！技能衍生卡进化为《屠城》！`, "hero");
+        hooks.onBanner("★★ 曹操升星 · 挟天子令", "衍生卡进化为《屠城》：毁工事夺金或轰城 8 伤！");
       }
     } else if (ht.star === 2 && kind === "siege_act") {
       ht.progress += 1;
@@ -3232,6 +3280,7 @@ const Game = (() => {
         st.isLuoyang = true;
         st.cityMaxHp = st.cityMaxHp * 2;
         st.cityHp = st.cityMaxHp;
+        syncHeroSkillCards(false);
         SFX.levelUp();
         addLog(`👑 【曹操】升至终结 3★「魏武挥鞭」！发动【迁都洛阳】——主城血量翻倍回满（${st.cityHp}血），免费 0 费【屠城】！`, "hero");
         hooks.onBanner("★★★ 魏武挥鞭 · 迁都洛阳", `主城变洛阳回满 ${st.cityHp} 血 · 免费 0 费屠城！`);
@@ -3356,6 +3405,7 @@ const Game = (() => {
         addLog(`🃏 ${u.name} 阵亡，原卡已归还弃牌堆等待重抽。`, "");
       }
 
+      if (u.kind === "hero" && deadSide === "player") syncHeroSkillCards(false);
       if (u.kind === "troop" || u.kind === "deputy") {
         battle.sides[deadSide].graveyard.push({ kind: u.kind, refId: u.refId, name: u.name });
       }
@@ -3470,8 +3520,9 @@ const Game = (() => {
       sacNames.push(u.name);
       if (u.sourceCard && side === "player") st.discardPile.push(u.sourceCard);
       battle.board[pos.r][pos.c].unit = null;
-      hooks.onImpact(pos.r, pos.c, "summon");
-      hooks.onFloat(pos.r, pos.c, `点将收编`, "#ffe388");
+      hooks.onImpact(pos.r, pos.c, "fire");
+      hooks.onFloat(pos.r, pos.c, `献祭编入→返牌`, "#ffe388");
+      if (pos.r !== deployR || pos.c !== deployC) hooks.onBolt(pos.r, pos.c, deployR, deployC);
     });
 
     // Verify deploy cell is an empty camp cell (after clearing sacrifices, in-place camp spawn works cleanly!)
@@ -3496,6 +3547,8 @@ const Game = (() => {
         st.drawPile = shuffle(st.drawPile);
         addLog(`📜 专属衍生卡《${TACTICS[hDef.derivativeCard].name}》已洗入牌库！`, "hero");
       }
+      // Immediately grant this hero's In-Play Skill Derivative Card into hand!
+      syncHeroSkillCards(true);
     } else {
       spawnUnit(side, deployR, deployC, { kind: "deputy", refId: card.refId, stance, sourceCard: card, upgradedCard: !!card.upgraded });
       hooks.onImpact(deployR, deployC, "summon");
@@ -3849,7 +3902,134 @@ const Game = (() => {
     }
   }
 
-  // Hero Active Skill (All 1★/2★/3★ skills guaranteed responsive!)
+  // Hero Skill Derivative Cards Management (Auto-grant while alive, evolve on star-up, vanish on death, exempt from hand limit!)
+  function syncHeroSkillCards(grantMissing = false) {
+    if (!battle) return;
+    const pst = battle.sides.player;
+    const aliveHeroes = allUnits("player").filter(x => x.u.kind === "hero");
+    const aliveMap = Object.fromEntries(aliveHeroes.map(x => [x.u.refId, x.u]));
+
+    pst.hand = pst.hand.filter(c => {
+      if (c.kind !== "heroSkill") return true;
+      const hu = aliveMap[c.refId];
+      if (!hu) return false;
+      c.star = hu.star;
+      return true;
+    });
+
+    if (grantMissing) {
+      aliveHeroes.forEach(({ u }) => {
+        const used = (pst.usedHeroSkillsThisTurn || []).includes(u.refId);
+        const alreadyInHand = pst.hand.some(c => c.kind === "heroSkill" && c.refId === u.refId);
+        if (!used && !alreadyInHand && HEROES[u.refId] && HEROES[u.refId].skillName) {
+          pst.hand.unshift(makeCardInstance("heroSkill", u.refId, { star: u.star, ephemeral: true }));
+        }
+      });
+    }
+  }
+
+  function getNormalHandCount(side) {
+    if (!battle) return 0;
+    return battle.sides[side].hand.filter(c => c.kind !== "heroSkill").length;
+  }
+
+  // Play a Hero Skill Derivative Card from Hand (supports multiple heroes on board!)
+  function playHeroSkillCard(cardIdx, targetR, targetC, targetCity = false) {
+    if (battle.busy || battle.phase !== "player") return false;
+    const st = battle.sides.player;
+    const card = st.hand[cardIdx];
+    if (!card || card.kind !== "heroSkill") return false;
+    const heroEntry = findHeroOnBoard("player", card.refId);
+    if (!heroEntry) { syncHeroSkillCards(false); hooks.onRender(); return false; }
+    const h = heroEntry.u;
+    const cost = (h.refId === "caocao" && h.star >= 3) ? 0 : 1;
+    if (st.fate < cost) return false;
+
+    const finishCast = () => {
+      st.fate -= cost;
+      st.hand.splice(cardIdx, 1);
+      if (!st.usedHeroSkillsThisTurn) st.usedHeroSkillsThisTurn = [];
+      st.usedHeroSkillsThisTurn.push(h.refId);
+      hooks.onRender();
+      return true;
+    };
+
+    if (h.refId === "liubei") {
+      const target = battle.board[targetR][targetC].unit;
+      if (!target || target.side !== "player") return false;
+      SFX.levelUp();
+      healAndPromoteWithSworn(target, targetR, targetC, 3, true, h.star >= 3);
+      if (h.star >= 3) {
+        allUnits("player").forEach(({ u, r, c }) => { u.atk += 2; hooks.onImpact(r, c, "summon"); hooks.onFloat(r, c, "北伐 +2攻!", "#ffd86b"); });
+        addLog(`👑 刘备发动衍生卡《携民北伐》！全军永久 +2 攻！`, "hero");
+      } else addLog(`🌟 刘备发动衍生卡《${HEROES.liubei.skillName[h.star]}》回血并提拔 ${target.name}！`, "hero");
+      return finishCast();
+    }
+
+    if (h.refId === "caocao") {
+      if (h.star === 1) {
+        const target = battle.board[targetR][targetC].unit;
+        if (!target || target.side !== "enemy") return false;
+        const dmg = hasRelic("player", "seven_star") ? 7 : 5;
+        hooks.onBolt(heroEntry.r, heroEntry.c, targetR, targetC);
+        dealDamageToUnit(targetR, targetC, dmg, { attacker: h });
+        if (target.kind !== "hero") advanceCaoCaoTask("player", "hero_dmg");
+        addLog(`🗡️ 曹操发动衍生卡《献刀》刺杀 ${target.name} 造成 ${dmg} 伤！`, "hero");
+        return finishCast();
+      } else {
+        SFX.fire();
+        if (targetCity) {
+          dealDamageToCity("enemy", 8, h);
+          addGold("player", 5, "曹操屠城轰城");
+        } else {
+          const b = battle.board[targetR][targetC].bldg;
+          if (!b || b.side !== "enemy") return false;
+          battle.board[targetR][targetC].bldg = null;
+          hooks.onImpact(targetR, targetC, "fire");
+          hooks.onFloat(targetR, targetC, "🔥屠城 +8金!", "#ff9955");
+          addGold("player", 8, `曹操屠城【${b.name}】`);
+          advanceCaoCaoTask("player", "siege_act");
+        }
+        if (hasRelic("player", "seven_star") || findDeputyOnBoard("player", "manchong")) addFate("player", 1);
+        return finishCast();
+      }
+    }
+
+    if (h.refId === "zhangbao") {
+      const target = battle.board[targetR][targetC].unit;
+      if (!target || target.side !== "enemy") return false;
+      SFX.fire();
+      hooks.onBolt(heroEntry.r, heroEntry.c, targetR, targetC);
+      dealDamageToUnit(targetR, targetC, 4, { isFire: true, isRanged: true, attacker: h });
+      addLog(`⚡ 张宝发动衍生卡《太平妖雷》劈击 ${target.name} 造成 4 点火伤！`, "hero");
+      return finishCast();
+    }
+
+    if (h.refId === "huaxiong") {
+      h.tempAtk += 3; h.hp = Math.min(h.maxHp, h.hp + 3);
+      SFX.levelUp();
+      hooks.onImpact(heroEntry.r, heroEntry.c, "summon");
+      hooks.onFloat(heroEntry.r, heroEntry.c, "西凉斩将 +3攻/+3血!", "#ffd86b");
+      addLog(`🔥 华雄发动衍生卡《西凉斩将》本回合 +3 攻并回复 3 血！`, "hero");
+      return finishCast();
+    }
+
+    if (h.refId === "lvbu") {
+      const target = battle.board[targetR][targetC].unit;
+      if (!target || target.side !== "enemy") return false;
+      SFX.fire();
+      [Math.max(0, targetC - 1), targetC, Math.min(COLS - 1, targetC + 1)].filter((v, i, a) => a.indexOf(v) === i).forEach(cc => {
+        if (battle.board[targetR][cc].unit && battle.board[targetR][cc].unit.side === "enemy") {
+          dealDamageToUnit(targetR, cc, 5, { attacker: h });
+        }
+      });
+      addLog(`🔥 吕布发动衍生卡《天下无双》横扫造成 5 伤！`, "hero");
+      return finishCast();
+    }
+    return false;
+  }
+
+  // Hero Active Skill (legacy wrapper kept for compatibility)
   function useHeroSkill(targetR, targetC, targetCity = false) {
     if (battle.busy || battle.phase !== "player") return false;
     const st = battle.sides.player;
@@ -4221,9 +4401,9 @@ const Game = (() => {
     generateBattleCaptives, recruitCaptive, executeCaptive, imprisonCaptive,
     startBattle, startTurn, endPlayerTurn, switchWeather, changeWeatherByFate,
     hasRelic, isFrontlineRow, isHighland, isCrossingRiver, isRiverCell, isIced, campRow, dirOf,
-    allUnits, allForts, findHeroOnBoard, findDeputyOnBoard, getGoldCap, getHandLimit, getEffectiveCardCost,
-    getIncomeBreakdown, getFateBreakdown, getHeroTroopNeed, placeFort, spawnUnit, trainUnitAt,
-    playUnitCard, playConscriptUnit, playTrainCard, castTactic, useHeroSkill, discardHandIndex,
+    allUnits, allForts, findHeroOnBoard, findDeputyOnBoard, getGoldCap, getHandLimit, getNormalHandCount, getEffectiveCardCost,
+    getIncomeBreakdown, getFateBreakdown, getHeroTroopNeed, syncHeroSkillCards, placeFort, spawnUnit, trainUnitAt,
+    playUnitCard, playConscriptUnit, playTrainCard, playHeroSkillCard, castTactic, useHeroSkill, discardHandIndex,
     dealDamageToUnit, dealDamageToFort, dealDamageToCity, setSurface,
     addGold, addFate, addLog, drawCards, computeVisibility, sleep, triggerEnemyCardShowcase
   };
@@ -5016,7 +5196,7 @@ const UI = (() => {
       intentEl.textContent = b.enemyIntent ? `⚠️ 敌方下回合意图：${b.enemyIntent.label}` : "⚠️ 敌军列阵蓄势中…";
     }
     const caoOnBoard = Game.findHeroOnBoard("player", "caocao");
-    $("e-city-banner").style.boxShadow = (actionMode && actionMode.type === "heroSkill" && caoOnBoard && caoOnBoard.u.star >= 2)
+    $("e-city-banner").style.boxShadow = (actionMode && actionMode.type === "card" && actionMode.card.kind === "heroSkill" && actionMode.card.refId === "caocao" && caoOnBoard && caoOnBoard.u.star >= 2)
       ? "0 0 0 2.5px #ffe27a, 0 0 18px rgba(255,224,116,0.9)" : "";
 
     // Player City
@@ -5031,7 +5211,7 @@ const UI = (() => {
 
     $("res-gold").textContent = `${pst.gold}/${Game.getGoldCap("player")}`;
     $("res-fate").textContent = `${pst.fate}/10`;
-    $("res-piles").textContent = `牌库${pst.drawPile.length} · 弃${pst.discardPile.length} · 手${pst.hand.length}/${Game.getHandLimit("player")}`;
+    $("res-piles").textContent = `牌库${pst.drawPile.length} · 弃${pst.discardPile.length} · 手${Game.getNormalHandCount("player")}/${Game.getHandLimit("player")}`;
 
     $("stance-attack").classList.toggle("active", deployStance === "attack");
     $("stance-defend").classList.toggle("active", deployStance === "defend");
@@ -5041,50 +5221,9 @@ const UI = (() => {
     else if (b.busy) endBtn.innerHTML = `<span class="plaque-orn">❖</span>推演中<span class="plaque-orn">❖</span>`;
     else endBtn.innerHTML = `<span class="plaque-orn">❖</span>进攻<span class="plaque-orn">❖</span>`;
 
-    renderHeroOrb();
     renderBoardGrid(vis);
     renderHand();
     updatePromptBar();
-  }
-
-  function renderHeroOrb() {
-    const b = Game.getBattle(), pst = b.sides.player, wrap = $("hero-orb-wrap");
-    const heroEntry = Game.findHeroOnBoard("player");
-    if (!heroEntry) { wrap.classList.remove("show"); return; }
-    wrap.classList.add("show");
-    const u = heroEntry.u, hDef = HEROES[u.refId], ht = pst.heroTask[u.refId];
-    const red = Game.hasRelic("player", "spring_annals") ? 1 : 0;
-    const target = Math.max(1, hDef.stars[u.star].taskTarget - red);
-    const cost = (u.refId === "caocao" && u.star >= 3) ? 0 : 1;
-    const btn = $("hero-orb-btn");
-    btn.disabled = b.busy || b.phase !== "player" || pst.heroSkillUsedThisTurn || pst.fate < cost;
-    btn.classList.toggle("active", !!(actionMode && actionMode.type === "heroSkill"));
-    $("hero-orb-cost").textContent = `${cost}命`;
-    $("hero-orb-name").textContent = hDef.skillName[u.star];
-    $("hero-orb-task").textContent = u.star < 3 ? `${"★".repeat(u.star)} ${hDef.stars[u.star].taskName} ${ht.progress}/${target}` : "★★★ 满星";
-    btn.onmouseenter = () => showPreview({
-      thumb: getArtForUnit(u), title: `${"★".repeat(u.star)} ${hDef.skillName[u.star]}`,
-      cost: `${cost} 天命`, meta: `${hDef.titles[u.star]} · 在场技能`, desc: hDef.skillDesc[u.star]
-    }, false);
-    btn.onmouseleave = () => hidePreview(false);
-  }
-
-  function toggleHeroSkill() {
-    if (actionMode && actionMode.type === "heroSkill") { cancelAction(); return; }
-    const heroEntry = Game.findHeroOnBoard("player");
-    if (!heroEntry) return;
-    const u = heroEntry.u, hDef = HEROES[u.refId];
-    if (u.refId === "huaxiong") {
-      Game.useHeroSkill(heroEntry.r, heroEntry.c, false);
-      return;
-    }
-    if ((u.refId === "caocao" && u.star === 1 || u.refId === "zhangbao" || u.refId === "lvbu") && Game.allUnits("enemy").length === 0) {
-      showToast("敌方场上暂无目标单位"); return;
-    }
-    const cost = (u.refId === "caocao" && u.star >= 3) ? 0 : 1;
-    actionMode = { type: "heroSkill" };
-    showPreview({ thumb: getArtForUnit(u), title: `${"★".repeat(u.star)} ${hDef.skillName[u.star]}`, cost: `${cost} 天命`, meta: `${hDef.titles[u.star]} · 英雄技能`, desc: hDef.skillDesc[u.star] }, true);
-    SFX.card(); renderBattle();
   }
 
   function isCellValidTarget(r, c) {
@@ -5117,6 +5256,15 @@ const UI = (() => {
     }
     if (actionMode.type === "card") {
       const card = actionMode.card;
+      if (card.kind === "heroSkill") {
+        const heroEntry = Game.findHeroOnBoard("player", card.refId);
+        if (!heroEntry) return false;
+        const h = heroEntry.u;
+        if (h.refId === "liubei") return cell.unit && cell.unit.side === "player";
+        if (h.refId === "zhangbao" || h.refId === "lvbu") return cell.unit && cell.unit.side === "enemy";
+        if (h.refId === "caocao") return h.star === 1 ? (cell.unit && cell.unit.side === "enemy") : (cell.bldg && cell.bldg.side === "enemy");
+        return false;
+      }
       if (card.kind === "train") {
         const tr = TROOPS[card.refId];
         if (!cell.unit || cell.unit.side !== "player" || cell.unit.kind !== "troop") return false;
@@ -5194,7 +5342,23 @@ const UI = (() => {
             if (u.revive) flags.push(`<span class="u-flag">命</span>`);
             if (u.stance === "defend") flags.push(`<span class="u-flag">🛡</span>`);
 
+            let sacCueHtml = "";
+            if (actionMode && actionMode.type === "conscript" && !actionMode.needCampPick && u.side === "player") {
+              const picked = actionMode.picked || [];
+              const isPicked = picked.some(p => p.r === r && p.c === c);
+              if (isPicked) {
+                sacCueHtml = `<div class="sac-cue picked">✓ 已选 1/${Game.getHeroTroopNeed("player")}</div>`;
+              } else if (isCellValidTarget(r, c)) {
+                if (actionMode.card.kind === "hero" && u.kind === "deputy") {
+                  sacCueHtml = `<div class="sac-cue direct">👑 献祭直出</div>`;
+                } else {
+                  sacCueHtml = `<div class="sac-cue">🔥 点我献祭</div>`;
+                }
+              }
+            }
+
             div.innerHTML += `
+              ${sacCueHtml}
               <div class="unit-token side-${u.side} ${facCls} ${roleCls}">
                 <div class="unit-pedestal"></div>
                 ${flags.length ? `<div class="unit-flags">${flags.join("")}</div>` : ""}
@@ -5248,7 +5412,7 @@ const UI = (() => {
       const offset = idx - mid;
       const rot = (offset * (n > 5 ? 2.4 : 3.4)).toFixed(1);
       const dropY = Math.round(Math.abs(offset) * Math.abs(offset) * (n > 5 ? 1.1 : 1.6));
-      const kindShort = card.kind === "train" ? "训练" : (card.fromBldgId ? "城建" : (card.kind === "hero" ? "英雄" : (card.kind === "deputy" ? "偏将" : (card.kind === "minfu" ? "民兵" : "锦囊"))));
+      const kindShort = card.kind === "heroSkill" ? "衍生技" : (card.kind === "train" ? "训练" : (card.fromBldgId ? "城建" : (card.kind === "hero" ? "英雄" : (card.kind === "deputy" ? "偏将" : (card.kind === "minfu" ? "民兵" : "锦囊")))));
 
       const div = document.createElement("div");
       div.className = `card type-${card.kind} ${card.fromBldgId ? "from-bldg" : ""} ${isSelected ? "selected" : ""} ${!affordable && !isDiscard ? "unplayable" : ""} ${isDiscard ? "discard-mode" : ""}`;
@@ -5282,8 +5446,9 @@ const UI = (() => {
     const pst = b.sides.player;
 
     if (actionMode && actionMode.type === "discard") {
+      if (pst.hand[idx].kind === "heroSkill") { showToast("英雄技能衍生卡不占手牌上限，无需弃置"); return; }
       Game.discardHandIndex(idx);
-      const excess = pst.hand.length - Game.getHandLimit("player");
+      const excess = Game.getNormalHandCount("player") - Game.getHandLimit("player");
       if (excess <= 0) { actionMode = null; Game.endPlayerTurn(); }
       else { actionMode.need = excess; renderBattle(); }
       return;
@@ -5316,6 +5481,19 @@ const UI = (() => {
       showPreview(buildCardTip(card, effCost), true);
       renderBattle();
       return;
+    }
+
+    if (card.kind === "heroSkill") {
+      if (pst.fate < effCost) { shake(`🔮 天命不足！发动《${meta.name}》需要 ${effCost} 天命`); return; }
+      if (card.refId === "huaxiong") {
+        actionMode = null; hidePreview(true);
+        Game.playHeroSkillCard(idx, 0, 0, false); return;
+      }
+      if ((card.refId === "zhangbao" || card.refId === "lvbu" || (card.refId === "caocao" && card.star === 1)) && Game.allUnits("enemy").length === 0) {
+        shake(`敌方场上暂无目标单位，无法发动《${meta.name}》`); return;
+      }
+      actionMode = { type: "card", idx, card, step: 1, picked1: null };
+      SFX.card(); showPreview(buildCardTip(card, effCost), true); renderBattle(); return;
     }
 
     if (meta.costType === "gold" && pst.gold < effCost) { shake(`💰 金钱不足！需要 ${effCost} 金（还差 ${effCost - pst.gold} 金）`); return; }
@@ -5370,7 +5548,12 @@ const UI = (() => {
       const needT = card.kind === "deputy" ? 1 : Game.getHeroTroopNeed("player");
       const ready = (card.kind === "deputy" && picked.length >= 1) ||
                     (card.kind === "hero" && (clickedU.kind === "deputy" || picked.length >= needT));
-      if (!ready) { SFX.card(); renderBattle(); return; }
+      if (!ready) {
+        SFX.card();
+        spawnFloat(r, c, `已选 1/${needT} 献祭`, "#7ef5c6");
+        showToast(`已选中 1 名士兵，请再点第 2 名标有【🔥点我献祭】的士兵！`);
+        renderBattle(); return;
+      }
       const campSac = picked.find(p => p.r === 5);
       if (campSac) {
         actionMode = null; hidePreview(true);
@@ -5400,6 +5583,7 @@ const UI = (() => {
     if (actionMode.type === "card") {
       const { idx, card } = actionMode;
       hidePreview(true);
+      if (card.kind === "heroSkill") { actionMode = null; Game.playHeroSkillCard(idx, r, c, false); return; }
       if (card.kind === "train") { actionMode = null; Game.playTrainCard("player", idx, r, c); return; }
       if (card.kind === "minfu" || card.kind === "hero" || card.kind === "deputy") { actionMode = null; Game.playUnitCard("player", idx, r, c, deployStance); return; }
       if (card.kind === "tactic") {
@@ -5416,11 +5600,12 @@ const UI = (() => {
   }
 
   function onEnemyCityClick() {
-    if (actionMode && actionMode.type === "heroSkill") {
+    if (actionMode && actionMode.type === "card" && actionMode.card.kind === "heroSkill" && actionMode.card.refId === "caocao") {
       const cao = Game.findHeroOnBoard("player", "caocao");
       if (cao && cao.u.star >= 2) {
-        Game.useHeroSkill(0, 0, true);
-        actionMode = null; hidePreview(true); renderBattle();
+        const idx = actionMode.idx;
+        actionMode = null; hidePreview(true);
+        Game.playHeroSkillCard(idx, 0, 0, true);
       }
     }
   }
@@ -5436,8 +5621,8 @@ const UI = (() => {
     const b = Game.getBattle();
     if (!b || b.busy || b.phase !== "player" || b.winner) return;
     actionMode = null; hidePreview(true);
-    const excess = b.sides.player.hand.length - Game.getHandLimit("player");
-    if (excess > 0) { actionMode = { type: "discard", need: excess }; showToast(`手牌超上限，请点下方红框手牌弃置 ${excess} 张`); renderBattle(); return; }
+    const excess = Game.getNormalHandCount("player") - Game.getHandLimit("player");
+    if (excess > 0) { actionMode = { type: "discard", need: excess }; showToast(`常规手牌超上限，请点下方红框手牌弃置 ${excess} 张`); renderBattle(); return; }
     SFX.drum(); Game.endPlayerTurn();
   }
 
@@ -5765,7 +5950,14 @@ const UI = (() => {
     } else if (actionMode.type === "discard") msg = `手牌超上限！请点下方红框手牌弃置 ${actionMode.need} 张`;
     else if (actionMode.type === "card") {
       const m = getCardMeta(actionMode.card);
-      msg = actionMode.card.kind === "train" ? `⚔️ 《${m.name}》：点击场上金色高亮的己方民兵原地转职！` : `已选《${m.name}》→ 点击金色高亮格释放`;
+      if (actionMode.card.kind === "heroSkill") {
+        const cao = Game.findHeroOnBoard("player", "caocao");
+        msg = (actionMode.card.refId === "caocao" && cao && cao.u.star >= 2)
+          ? `🌟 衍生卡《${m.name}》：点敌方工事或上方【敌方主城】轰城！`
+          : `🌟 衍生卡《${m.name}》：点击金色高亮目标格释放！`;
+      } else {
+        msg = actionMode.card.kind === "train" ? `⚔️ 《${m.name}》：点击场上金色高亮的己方民兵原地转职！` : `已选《${m.name}》→ 点击金色高亮格释放`;
+      }
       if (actionMode.card.refId === "qixing") msg = `《七星续命》→ 点击己方英雄或下方【我方主城】条`;
       if (actionMode.card.kind === "tactic" && (TACTICS[actionMode.card.refId].target === "two_enemy_units" || TACTICS[actionMode.card.refId].target === "two_player_units")) {
         msg = `《${m.name}》→ 请点击第 ${actionMode.step} 名目标单位`;
@@ -5875,7 +6067,7 @@ const UI = (() => {
   return {
     init, showScreen, selectFaction, launchGame, backToMapOrTitle,
     openSearchModal, openGrandCityModal, openAffairsModal, openDeckEditor, openPrisonModal, openMapRelicsModal,
-    cancelAction, setStance, onEndTurnClick, onPlayerCityClick, onEnemyCityClick, toggleHeroSkill,
+    cancelAction, setStance, onEndTurnClick, onPlayerCityClick, onEnemyCityClick,
     hidePreview, playEnemyCardShowcase,
     openWeatherModal, openRelicsModal, openLogModal, openMenuModal, openRulesModal, closeModal
   };
