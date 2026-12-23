@@ -1,0 +1,17 @@
+[
+  {"url": "Engine/Config/StagedBuild_InteractiveVideo.ini", "size": 3, "sha1": "57218c316b6921e2cd61027a2387edc31a2d9471", "br": 0},
+  {"url": "Engine/Content/Renderer/TessellationTable.bin", "size": 259568, "sha1": "3a3402ca2d3531ab8352c818ea1181288bd78c72", "br": 100032},
+  {"url": "Engine/GlobalShaderCache-SP_WEBGPU_ES3_1_DEFERRED.bin", "size": 844196, "sha1": "7b539e285516f22b429ef277550aebef3a268829", "br": 102232, "tier": "deferred"},
+  {"url": "InteractiveVideo/Binaries/Wasm/InteractiveVideo-Wasm-Shipping.js", "size": 288952, "sha1": "f87062348507638dcc9de3e36002088e3817e59e", "br": 57621},
+  {"url": "InteractiveVideo/Binaries/Wasm/InteractiveVideo-Wasm-Shipping.wasm", "size": 77052942, "sha1": "068964293372905f7cfac30351ae499629312420", "br": 15169972, "code": "1ee8dc74da99a20850d145449c69905bfa45a0b0"},
+  {"url": "InteractiveVideo/Content/Movies/shot_full_onetake_45s_1080p.bk2", "size": 70078612, "sha1": "197d9e7e2ec5d556ea098cb4024ee46c9c211f7f", "br": 0},
+  {"url": "InteractiveVideo/Content/Paks/InteractiveVideo-Wasm.pak", "size": 8994068, "sha1": "688b3aa34fdf8f0cfab3454675baa3f7cbf0060a", "br": 0},
+  {"url": "InteractiveVideo/Content/Paks/InteractiveVideo-Wasm.ucas", "size": 18062656, "sha1": "b52e57ad456c3a968e07e3ba9c9190fdf7eeaf8f", "br": 0},
+  {"url": "InteractiveVideo/Content/Paks/InteractiveVideo-Wasm.utoc", "size": 92109, "sha1": "cb19e46c63de1a2cc2d67541dcd76573644889d5", "br": 49264},
+  {"url": "InteractiveVideo/Content/Paks/global.ucas", "size": 16, "sha1": "e129f27c5103bc5cc44bcdf0a15e160d445066ff", "br": 0},
+  {"url": "InteractiveVideo/Content/Paks/global.utoc", "size": 206, "sha1": "feefe947075479c18ecefc4229e5e36a5e043313", "br": 0},
+  {"url": "InteractiveVideo/Content/ShaderArchive-Global-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.ushaderbytecode", "size": 5629296, "sha1": "23bf3ffe72d527d970cbe0615746b1423d306b30", "br": 2732801, "tier": "deferred"},
+  {"url": "InteractiveVideo/Content/ShaderArchive-InteractiveVideo-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.ushaderbytecode", "size": 1794878, "sha1": "a490bc1df6de2384904e67b4669d4e00285a69c6", "br": 975847, "tier": "deferred"},
+  {"url": "InteractiveVideo/Content/ShaderTypeInfo-Global-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.stinfo", "size": 23192, "sha1": "1795fc74ee4be3bb44f80d69b5936d2d42c8909d", "br": 7338, "tier": "deferred"},
+  {"url": "InteractiveVideo/Content/ShaderTypeInfo-InteractiveVideo-SF_WEBGPU_ES3_1_DEFERRED-SP_WEBGPU_ES3_1_DEFERRED.stinfo", "size": 7380, "sha1": "010463d380529ecb6ee8ff4bc16f340febe479a1", "br": 935, "tier": "deferred"}
+]
