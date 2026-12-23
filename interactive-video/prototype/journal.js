@@ -10,12 +10,12 @@ const groups = {
 
 const vocabulary = {
   place: ['酒馆', '前桌', '二楼'],
-  person: ['艾尔', '克里斯汀', '壮汉', '海因茨', '瘦个子', '红胡子矮人', '黑发青年', '金发少年', '长发精灵'],
-  item: ['啤酒', '托盘', '酒杯'],
-  action: ['灌醉'],
-  job: ['寻林客', '战士', '盾卫'],
-  group: ['闪光小队'],
-  other: ['扳手腕', '金发']
+  person: ['艾尔', '克里斯汀', '壮汉', '海因茨', '瘦个子', '红胡子矮人', '黑发青年', '金发少年', '长发精灵', '崔斯特', '乔瑟夫', '金利', '乔斯达'],
+  item: ['啤酒', '托盘', '酒杯', '药水瓶', '信件', '药水', '腰包', '缩小药水', '盔甲'],
+  action: ['灌醉', '杀死', '偷窃'],
+  job: ['寻林客', '战士', '盾卫', '神官', '魔法师'],
+  group: ['闪光小队', '王室'],
+  other: ['扳手腕', '金发', '矮人', '紫眸']
 }
 const wordGroup = new Map(Object.entries(vocabulary).flatMap(([group, words]) => words.map(word => [word, group])))
 
@@ -36,8 +36,58 @@ const sources = {
   elf: { who: '长发精灵', tag: '长发精灵', line: '[长发精灵]坐在[前桌]，握着一杯[啤酒]。刚才她打了两次响指，长发变成了[金发|金色]。', pos: [45, 62] },
   dwarf: { who: '红胡子矮人', tag: '红胡子矮人', line: '[红胡子矮人]高举[酒杯]：“还有谁！这次的[扳手腕]冠军是我的了！”', pos: [68, 44] },
   fair: { who: '金发少年', tag: '金发少年', line: '“谁敢跟他们队的[盾卫]拼酒？连老板都劝他慢点喝。”', action: '[金发少年]坐在[前桌]，捧着[酒杯]笑了。', pos: [86, 71] },
-  door: { who: '木门', line: '门紧闭着。大厅的喧闹声盖过了别的动静。', pos: [84, 19] }
+  door: { who: '木门', line: '门紧闭着。大厅的喧闹声盖过了别的动静。', pos: [84, 19] },
+  quiver: { who: '森林箭袋', floor: 2, line: '翻倒的矮凳旁斜靠着一只藤叶纹皮箭袋，里面插着墨绿箭羽。', pos: [20, 48] },
+  bottles: { who: '两只药水瓶', floor: 2, line: '地板上放着两只完整的[药水瓶]，瓶塞都已打开；其中一只已经喝光，另一只还剩少许绿色液体，正从瓶口淌出。', pos: [22, 76] },
+  armor: { who: '散落的盔甲', floor: 2, line: '凌乱的房间内，至少两套拆散的[盔甲]散落一地：一组特别粗短宽厚，另一组明显细长狭窄。', pos: [93, 49] },
+  cord: { who: '细绳与金属握柄', floor: 2, line: '他手中的绳子极细，像是某种弓弦，却异常坚韧；男子只敢攥住两端的金属，生怕割伤手掌——金属柄上刻着“[崔斯特]”。', pos: [47, 50] },
+  attacker: { who: '红发紫眸男子', floor: 2, line: '骑在身下人背上的红发男子，[紫眸|紫色眼眸]中尽是狠戾之色。手臂覆着偏宽不合身的钢护臂；红发散开后，露出一张与身下人有七八分相似的脸。他正试图用细绳[杀死]身下的人。', pos: [62, 24] },
+  letter: { who: '怀中露出的卷信', floor: 2, action: '男子用力过猛，一卷[信件]从他深绿衣襟中挤出上半截。', line: '调皮鬼[乔瑟夫]，如果我回来后，你的变身药剂依然制作不过关，还敢[偷窃]别人的成品糊弄我，那我就要让[金利]把你摁在盾牌上，狠狠地抽你的屁股。你的哥哥——成功的[魔法师]、[闪光小队]的成员、独自成功制作了六瓶[药水]并获[王室]嘉奖的[乔斯达]', pos: [53.5, 35.5] },
+  victim: { who: '被压制的红发男子', floor: 2, line: '身下的红发[矮人|侏儒]身体粗壮，面色红得发紫，短小的双手无力地抓着对方偏宽的钢护臂；嘴角泛出的鲜血与胡须上的绿色液体混在一起。', pos: [46, 67] },
+  outside_priest: { who: '酒馆门外 · 金发神官', line: '一位[金发][神官]将[酒馆]厚木门推开少许，回头看向同伴的[紫眸]笑道：“就不该和那群贵族耽误那么长时间，特别是那个发言冗长的老家伙，我已经在脑子里[杀死]他无数次了。”' },
+  outside_mage: { who: '酒馆门外 · 红发魔法师', line: '跟在她身后的红发[魔法师]一边皱眉翻找自己的[腰包]，一边翻了个白眼吐槽道：“你是酒瘾又犯了吧。”' },
+  waist_bag: { who: '魔法师的腰包', line: '腰包内装满了施法材料。内侧有六个槽，只有四个槽各放着一瓶[药水]：龙息药水、生命药剂、转化合剂、炽火胶。另外两格已经空了。' },
+  outside_gift: { who: '红发魔法师 · 辨认药瓶', line: '红发[魔法师]接过[药水瓶]，打开嗅了嗅，惊讶地道：“这正是我丢失的[缩小药水]，你在哪里找到的？”' }
 }
+const act2Blanks = {
+  q1_actor: { group: 'person', answers: ['乔瑟夫'] },
+  q1_place_1: { group: 'place', answers: ['酒馆'] },
+  q1_place_2: { group: 'place', answers: ['二楼'] },
+  q1_action: { group: 'action', answers: ['杀死'] },
+  q1_target: { group: 'person', answers: ['海因茨'] },
+  q2_actor: { group: 'person', answers: ['乔瑟夫'] },
+  q2_org: { group: 'group', answers: ['闪光小队'] },
+  q2_action: { group: 'action', answers: ['偷窃'] },
+  q2_owner: { group: 'person', answers: ['乔斯达'] },
+  q2_item: { group: 'item', answers: ['药水'] },
+  q3_org: { group: 'group', answers: ['闪光小队'] },
+  q3_p1: { group: 'person' }, q3_j1: { group: 'job' },
+  q3_p2: { group: 'person' }, q3_j2: { group: 'job' },
+  q3_p3: { group: 'person' }, q3_j3: { group: 'job' },
+  q3_p4: { group: 'person' }, q3_j4: { group: 'job' },
+  q3_p5: { group: 'person' }, q3_j5: { group: 'job' }
+}
+const act2PairSlots = [['q3_p1', 'q3_j1'], ['q3_p2', 'q3_j2'], ['q3_p3', 'q3_j3'], ['q3_p4', 'q3_j4'], ['q3_p5', 'q3_j5']]
+const act2Pairs = new Set(['海因茨|战士', '乔斯达|魔法师', '克里斯汀|神官', '崔斯特|寻林客', '金利|盾卫'])
+const act2Questions = [
+  {
+    title: '1. 案发经过',
+    rows: [[{ blank: 'q1_actor' }, '在', { blank: 'q1_place_1' }, { blank: 'q1_place_2' }, { blank: 'q1_action' }, '了', { blank: 'q1_target' }]]
+  },
+  {
+    title: '2. 动机与手段',
+    rows: [[{ blank: 'q2_actor' }, '杀人的目的是混入', { blank: 'q2_org' }, '，为此他', { blank: 'q2_action' }, '了', { blank: 'q2_owner' }, '的', { blank: 'q2_item' }]]
+  },
+  {
+    title: '3. 闪光小队成员（顺序不限）',
+    rows: [
+      [{ blank: 'q3_org' }, '的成员有：'],
+      [{ blank: 'q3_p1' }, { blank: 'q3_j1' }, '、', { blank: 'q3_p2' }, { blank: 'q3_j2' }],
+      [{ blank: 'q3_p3' }, { blank: 'q3_j3' }, '、', { blank: 'q3_p4' }, { blank: 'q3_j4' }],
+      [{ blank: 'q3_p5' }, { blank: 'q3_j5' }]
+    ]
+  }
+]
 const memories = [
   ['席间送酒', 'serve', 'mug', 'call'],
   ['精灵的响指', 'cheer', 'hair'],
@@ -169,6 +219,9 @@ function updateExplorePins() {
 }
 
 let mode = 'title'
+let act = 1
+let unlockedAct2 = false
+let openingAct = 1
 let returnMode = 'explore'
 let page = 1
 let reached = 1
@@ -177,6 +230,12 @@ let testimony = ''
 let proof = ''
 let focusSlot = 0
 const inputs = [[], [''], ['', '']]
+const act2Fills = {}
+let focusAct2 = 'q1_actor'
+let act2Solved = false
+let gavePotion = false
+let bagOpened = false
+let dragWord = ''
 let category = 'all'
 let memoryRange = null
 let toastTimer = 0
@@ -196,10 +255,10 @@ function clearToast() {
 
 function renderBanner() {
   const banner = byId('banner')
-  if (mode === 'explore' && seekingWitness && reached === 1) {
+  if (mode === 'explore' && act === 1 && seekingWitness && reached === 1) {
     banner.hidden = false
     banner.innerHTML = '<span>去前桌问问：谁见过被点名的人？</span><button data-do="journal">返回手记</button>'
-  } else if (mode === 'explore' && reached > 3) {
+  } else if (mode === 'explore' && act === 1 && reached > 3 && !unlockedAct2) {
     banner.hidden = false
     banner.innerHTML = '<span>推理成立 · 点击楼梯尽头的二楼木门继续</span>'
   } else {
@@ -210,16 +269,28 @@ function renderBanner() {
 
 function renderHeader() {
   if (mode === 'explore') {
-    byId('chapters').replaceChildren()
+    if (unlockedAct2) {
+      byId('chapters').innerHTML = `<button data-do="go-scene" data-id="1" aria-current="${act === 1 ? 'step' : 'false'}">一楼大厅</button>
+        <button data-do="go-scene" data-id="2" aria-current="${act === 2 ? 'step' : 'false'}">二楼客房</button>
+        <button data-do="outside">门外同一刻</button>`
+    } else {
+      byId('chapters').replaceChildren()
+    }
     byId('actions').innerHTML = '<button data-do="memory"><img src="art/watch.webp" width="224" height="88" alt="回忆"></button>'
     return
   }
-  byId('chapters').innerHTML = ['找人', '辨证词', '指路'].map((label, index) => {
-    const step = index + 1
-    const current = page === step ? 'aria-current="step"' : ''
-    return `<button data-do="page" data-id="${step}" ${step > reached ? 'disabled' : ''} ${current}>
-      <span>${step < reached ? icon('check') : ['I','II','III'][index]}</span>${label}</button>`
-  }).join('<i></i>')
+  if (act === 2) {
+    byId('chapters').innerHTML = `<button data-do="journal-act" data-id="1"><span>${icon('check')}</span>第一场</button>
+      <i></i><button data-do="journal-act" data-id="2" aria-current="step"><span>${act2Solved ? icon('check') : 'II'}</span>二楼卷宗</button>`
+  } else {
+    const act2Tab = unlockedAct2 ? `<i></i><button data-do="journal-act" data-id="2"><span>${act2Solved ? icon('check') : '★'}</span>二楼卷宗</button>` : ''
+    byId('chapters').innerHTML = ['找人', '辨证词', '指路'].map((label, index) => {
+      const step = index + 1
+      const current = page === step ? 'aria-current="step"' : ''
+      return `<button data-do="page" data-id="${step}" ${step > reached ? 'disabled' : ''} ${current}>
+        <span>${step < reached ? icon('check') : ['I','II','III'][index]}</span>${label}</button>`
+    }).join('<i></i>') + act2Tab
+  }
   byId('actions').innerHTML = `<button data-do="memory">${icon('clock')}回忆</button>
     <button data-do="scene">${icon('place')}返回现场</button>`
 }
@@ -341,14 +412,11 @@ function verify() {
 function inspectSpot(button) {
   const key = button.dataset.id
   if (key === 'door' && reached > 3) {
-    openPanel('二楼木门 · 下一段剧情', `<div class="observation summary">
-      <p>前桌少了海因茨。壮汉先前在扳手腕时输给了他。</p>
-      <p>瘦个子说，海因茨被盾卫灌醉后，上楼休息了。</p>
-      <p>你推开楼梯尽头的木门，第一场推理「缺席的酒客」到此告一段落。</p>
-      <div class="dialog-actions">
-        <button class="primary" data-do="reset">重玩本场</button>
-        <button class="secondary" data-do="close">留在大厅</button>
-      </div></div>`)
+    enterAct2()
+    return
+  }
+  if (key === 'letter') {
+    openLetter(button)
     return
   }
   const source = sources[key]
@@ -367,6 +435,184 @@ function inspectSpot(button) {
     ${hasFresh ? '<p class="collect-hint">点击带 + 的彩色词条，飞入词袋收集</p>' : ''}
     <div id="note-tip" class="note-tip" hidden></div>
     <div class="dialog-actions">${buttons}</div></div>`)
+}
+
+function enterAct2() {
+  clearToast()
+  const firstVisit = !unlockedAct2
+  unlockedAct2 = true
+  act = 2
+  if (firstVisit) {
+    startOpening('explore', 2)
+  } else {
+    showScene(false, 2)
+  }
+}
+
+function openLetter(button) {
+  known.add('letter')
+  if (button) button.classList.toggle('selected', spotComplete('letter'))
+  renderBag()
+  const hasFresh = [...sources.letter.words].some(word => !collected.has(word))
+  panel.classList.remove('wide')
+  panel.classList.add('parchment')
+  byId('detail').innerHTML = `<div class="scroll-sheet">
+    <div class="scroll-head"><span class="wax-badge" aria-hidden="true"></span>
+      <p class="scroll-kicker">从红发男子怀中抽出的卷起${rich('[信件]')}</p></div>
+    <div class="letter-body">
+      <p class="salutation">致亲爱的弟弟：</p>
+      <p class="letter-para">调皮鬼${rich('[乔瑟夫]')}，如果我回来后，你的变身药剂依然制作不过关，还敢${rich('[偷窃]')}别人的成品糊弄我，那我就要让${rich('[金利]')}把你摁在盾牌上，狠狠地抽你的屁股。</p>
+      <p class="signature">你的哥哥——成功的${rich('[魔法师]')}、${rich('[闪光小队]')}的成员、独自成功制作了六瓶${rich('[药水]')}并获${rich('[王室]')}嘉奖的${rich('[乔斯达]')}</p>
+    </div>
+    ${hasFresh ? '<p class="collect-hint">点击羊皮纸上带 + 的彩色词条，飞入词袋收集</p>' : ''}
+    <div id="note-tip" class="note-tip" hidden></div>
+    <div class="dialog-actions"><button class="primary" data-do="close">卷回信件</button></div>
+  </div>`
+  if (!panel.open) panel.showModal()
+  panel.scrollTop = 0
+}
+
+function openOutside() {
+  known.add('outside_priest')
+  known.add('outside_mage')
+  if (bagOpened) known.add('waist_bag')
+  if (gavePotion) known.add('outside_gift')
+  const canGive = collected.has('药水瓶') && !gavePotion
+  const mageBlock = gavePotion
+    ? `<p>${rich(sources.outside_gift.line)}</p>`
+    : `<p>${rich(sources.outside_mage.line)}</p>`
+  const bagBlock = bagOpened
+    ? `<div class="bag-detail"><h3>魔法师的腰包</h3><p>${rich(sources.waist_bag.line)}</p></div>`
+    : `<button class="secondary" data-do="open-waist-bag">${icon('item')}查看魔法师的腰包</button>`
+  const giftBlock = gavePotion
+    ? '<span class="gift-done">✓ 已将二楼的药水瓶交给红发魔法师辨认</span>'
+    : canGive
+      ? `<button class="primary" data-do="give-potion">${icon('item')}把二楼的「药水瓶」递给红发魔法师</button>`
+      : '<span class="gift-hint">提示：在二楼收集「药水瓶」后，可交给红发魔法师辨认。</span>'
+  openPanel('同一刻 · 酒馆大门外', `<div class="outside-view">
+    <div class="outside-art"><img src="art/cover.webp" alt="暮色中的酒馆正门外"></div>
+    <div class="outside-text">
+      <p>${rich(sources.outside_priest.line)}</p>
+      ${mageBlock}
+      ${bagBlock}
+      <div class="gift-bar">${giftBlock}</div>
+      <p class="collect-hint">点击带 + 的彩色词条，飞入词袋收集</p>
+      <div id="note-tip" class="note-tip" hidden></div>
+    </div></div>`, true)
+  renderBag()
+}
+
+function degreePhraseFor(errors, total) {
+  if (errors === 0) return '真相大白'
+  if (errors === 1) return '一步之遥'
+  if (errors === 2) return '呼之欲出'
+  if (errors === 3) return '似是而非'
+  const rate = total > 0 ? (total - errors) / total : 0
+  if (rate < 0.5) return '离题万里'
+  if (rate < 0.8) return '大相径庭'
+  return '相去无几'
+}
+
+function gradeAct2() {
+  const pairIds = new Set(act2PairSlots.flat())
+  const allIds = Object.keys(act2Blanks)
+  let filled = 0
+  let correct = 0
+  for (const blankId of allIds) {
+    const word = act2Fills[blankId]
+    if (word) filled += 1
+    if (pairIds.has(blankId)) continue
+    if (act2Blanks[blankId].answers?.includes(word)) correct += 1
+  }
+  const used = new Set()
+  for (const [personSlot, jobSlot] of act2PairSlots) {
+    const person = act2Fills[personSlot]
+    const job = act2Fills[jobSlot]
+    if (!person || !job) continue
+    const pairKey = `${person}|${job}`
+    if (act2Pairs.has(pairKey) && !used.has(pairKey)) {
+      used.add(pairKey)
+      correct += 2
+    }
+  }
+  const total = allIds.length
+  const errors = total - correct
+  return { total, filled, correct, errors, allFilled: filled === total, phrase: degreePhraseFor(errors, total) }
+}
+
+function showAct2Ending() {
+  openPanel('第一幕 · 酒馆｜真相大白', `<div class="observation summary">
+    <p><strong>案发经过：</strong>乔瑟夫在酒馆二楼杀死了战士海因茨。</p>
+    <p><strong>动机与手段：</strong>乔瑟夫为了顶替混入闪光小队，偷窃了哥哥乔斯达的缩小药水与变身药水，趁海因茨醉倒在二楼行凶。</p>
+    <p><strong>闪光小队全员：</strong>战士海因茨、魔法师乔斯达、神官克里斯汀、寻林客崔斯特、盾卫金利。</p>
+    <div class="dialog-actions">
+      <button class="primary" data-do="close">留在本幕回顾</button>
+      <button class="secondary" data-do="reset">从头重玩全篇</button>
+    </div></div>`)
+}
+
+function canPlaceAct2(word, blankId) {
+  const blank = act2Blanks[blankId]
+  if (!blank) return false
+  const group = groupOf(word)
+  return group === blank.group || group === 'other'
+}
+
+function placeAct2Word(blankId, word) {
+  const blank = act2Blanks[blankId]
+  if (!blank) return
+  if (!canPlaceAct2(word, blankId)) {
+    showToast(`「${word}」不能填入${groups[blank.group][0]}类空格`)
+    return
+  }
+  act2Fills[blankId] = word
+  const allIds = Object.keys(act2Blanks)
+  const nextEmpty = allIds.find(id => !act2Fills[id])
+  if (nextEmpty) focusAct2 = nextEmpty
+  const result = gradeAct2()
+  const justSolved = result.allFilled && result.errors === 0 && !act2Solved
+  if (justSolved) act2Solved = true
+  renderAct2Dossier()
+  renderHeader()
+  if (justSolved) showAct2Ending()
+}
+
+function renderAct2Dossier() {
+  const result = gradeAct2()
+  const statusHtml = result.allFilled
+    ? `<span class="verdict ${result.errors === 0 ? 'perfect' : ''}">${result.phrase}</span>
+       ${result.errors === 0
+         ? '<button class="verdict-btn" data-do="act2-ending">查看结案报告</button>'
+         : `<span class="verdict-sub">尚有 ${result.errors} 处不符，可点击或拖拽词条调整</span>`}`
+    : `<span class="verdict-sub">已填 ${result.filled} / ${result.total} 格 · 全部填满后自动判定（支持点击或拖拽词条填入）</span>`
+  const questionsHtml = act2Questions.map(question => {
+    const rowsHtml = question.rows.map(row => {
+      const parts = row.map(part => {
+        if (typeof part === 'string') return `<span>${part}</span>`
+        const blankId = part.blank
+        const blank = act2Blanks[blankId]
+        const word = act2Fills[blankId]
+        const active = focusAct2 === blankId
+        const chipGroup = word ? groupOf(word) : blank.group
+        return `<button data-do="act2-slot" data-id="${blankId}" data-blank="${blankId}" class="slot blank ${word ? 'filled ' + chipGroup : blank.group} ${active ? 'active' : ''}"
+          aria-label="${groups[blank.group][0]}：${word || '空'}" aria-pressed="${active}">
+          ${icon(chipGroup)}${word || groups[blank.group][0]}${word ? '<small>×</small>' : ''}</button>`
+      }).join('')
+      return `<div class="dossier-row">${parts}</div>`
+    }).join('')
+    return `<section class="dossier-q"><h3>${question.title}</h3>${rowsHtml}</section>`
+  }).join('')
+  byId('desk').innerHTML = `<div class="dossier">
+    <div class="dossier-head">
+      <div><h2>二楼推理卷宗</h2><p>结合一楼、二楼与酒馆门外收集的词条，补全案件真相。</p></div>
+      <div class="dossier-tools">
+        <button class="secondary-mini" data-do="outside">${icon('place')}门外同一刻</button>
+        <button class="secondary-mini" data-do="open-letter">${icon('quote')}重读羊皮纸信</button>
+      </div>
+    </div>
+    <div class="degree-bar" role="status">${statusHtml}</div>
+    <div class="dossier-body">${questionsHtml}</div>
+  </div>`
 }
 
 function direction() {
@@ -391,15 +637,20 @@ function pin(key, label, left, top, active, finished = false, extraClass = '') {
 
 function renderScene() {
   const solved = reached > 3
+  const currentFloor = mode === 'explore' ? act : 1
   const pins = mode === 'explore'
-    ? entries.filter(([, source]) => source.pos).map(([key, source]) => {
+    ? entries.filter(([, source]) => source.pos && (source.floor || 1) === currentFloor).map(([key, source]) => {
         const unlockedDoor = key === 'door' && solved
         const label = unlockedDoor ? '二楼木门 · 点击推开' : source.who
         return pin(key, label, ...source.pos, !unlockedDoor && spotComplete(key), false, unlockedDoor ? 'unlocked' : '')
       })
     : Object.entries(destinations).filter(([key]) => !solved || key === 'door')
         .map(([key, [label, left, top]]) => pin(key, label, left, top, solved, solved))
-  const floor = `<div class="floor" role="group" aria-label="酒馆大厅，前景是圆桌，左边是吧台和壁炉，右侧楼梯通向一扇门。"><img src="art/tavern.webp" alt="">${pins.join('')}</div>`
+  const bg = currentFloor === 2 ? 'art/floor2.webp' : 'art/tavern.webp'
+  const desc = currentFloor === 2
+    ? '酒馆二楼客房，红发紫眸男子压制着身下的红发小个子，地上散落药水瓶、箭袋与盔甲，胸前露出卷信。'
+    : '酒馆大厅，前景是圆桌，左边是吧台和壁炉，右侧楼梯通向一扇门。'
+  const floor = `<div class="floor" role="group" aria-label="${desc}"><img src="${bg}" alt="">${pins.join('')}</div>`
   byId('desk').innerHTML = mode === 'explore' ? floor : `<div class="visit"><section class="sheet">${direction()}</section>${floor}</div>`
 }
 
@@ -412,15 +663,18 @@ function choose(key) {
 
 function render() {
   const inExplore = mode === 'explore'
-  const hideBag = mode === 'journal' && page === 3
+  const hideBag = mode === 'journal' && act === 1 && page === 3
   stage.classList.toggle('explore', inExplore)
+  stage.classList.toggle('act2-scene', inExplore && act === 2)
+  stage.classList.toggle('act2-journal', !inExplore && act === 2)
   stage.classList.toggle('no-bag', hideBag)
   film.hidden = true
   document.querySelector('.bag').hidden = hideBag
   setFiltersOpen(!inExplore)
   renderHeader()
   renderBanner()
-  if (inExplore || page === 3) renderScene()
+  if (inExplore || (act === 1 && page === 3)) renderScene()
+  else if (act === 2) renderAct2Dossier()
   else renderBook()
   renderBag()
 }
@@ -450,10 +704,11 @@ function findSources(word) {
 
 function token(word, group) {
   if (group === 'other') {
-    const excerpt = word === '扳手腕' ? '我要和他比[扳手腕]' : '变[金发]试试'
-    return `<span class="excerpt">“${rich(excerpt)}”<button data-do="source" data-id="${word}" aria-label="${word}的出处">${icon('book')}</button></span>`
+    const excerpts = { '扳手腕': '我要和他比[扳手腕]', '金发': '变[金发]试试', '矮人': '红发[矮人|侏儒]', '紫眸': '[紫眸|紫色眼眸]中尽是狠戾' }
+    const excerpt = excerpts[word] || `[${word}]`
+    return `<span class="excerpt" draggable="true" data-drag="${word}">“${rich(excerpt)}”<button data-do="source" data-id="${word}" aria-label="${word}的出处">${icon('book')}</button></span>`
   }
-  return `<span class="chip ${group}"><button data-do="word" data-id="${word}" title="${groups[group][0]} · ${word}">${icon(group)}${word}</button>
+  return `<span class="chip ${group}" draggable="true" data-drag="${word}"><button data-do="word" data-id="${word}" title="${groups[group][0]} · ${word}">${icon(group)}${word}</button>
     <button class="origin" data-do="source" data-id="${word}" title="回看出处" aria-label="${word}的出处">${icon('book')}</button></span>`
 }
 
@@ -496,6 +751,11 @@ function fill(word, originButton = null) {
     inlineTip.hidden = false
     return
   }
+  if (mode === 'journal' && act === 2) {
+    if (panel.open) panel.close()
+    placeAct2Word(focusAct2, word)
+    return
+  }
   if (mode !== 'journal' || page >= 3 || page < reached || !['person','other'].includes(groupOf(word))) {
     if (!newlyAdded) showSource(word)
     return
@@ -509,6 +769,7 @@ function fill(word, originButton = null) {
 }
 
 function openPanel(heading, contents, wide = false) {
+  panel.classList.remove('parchment')
   panel.classList.toggle('wide', wide)
   byId('detail').innerHTML = `<h2 id="dialog-title">${heading}</h2>${ornament}${contents}`
   if (!panel.open) panel.showModal()
@@ -535,13 +796,15 @@ function help() {
 const titleScreen = byId('title-screen')
 const opening = byId('opening')
 const film = byId('film')
+const act1Video = film.getAttribute('src')
+const act2Video = film.dataset.act2
 const stage = document.querySelector('.stage')
 const playFilm = byId('play-film')
 const unmute = byId('unmute')
 const subtitle = byId('subtitle')
 
 function updateSubtitle() {
-  if (opening.hidden) {
+  if (opening.hidden || openingAct !== 1) {
     subtitle.hidden = true
     return
   }
@@ -580,12 +843,13 @@ function leaveOpening() {
     render()
     window.scrollTo(0, 0)
   } else {
-    showScene()
+    showScene(false, openingAct)
   }
 }
 
-function showScene(seek = false) {
+function showScene(seek = false, targetAct = act) {
   mode = 'explore'
+  act = targetAct
   seekingWitness = seek
   category = 'all'
   query.value = ''
@@ -598,13 +862,21 @@ function offerPlayback() {
   playFilm.hidden = false
 }
 
-async function startOpening(backTo = 'explore') {
+async function startOpening(backTo = 'explore', whichAct = 1) {
   if (panel.open) {
     panel.querySelector('video')?.pause()
     panel.close()
   }
+  openingAct = whichAct
   returnMode = backTo
   mode = 'opening'
+  const desiredSrc = whichAct === 2 ? act2Video : act1Video
+  const desiredPoster = whichAct === 2 ? 'art/floor2-open.webp' : 'art/opening.webp'
+  if (film.getAttribute('src') !== desiredSrc) {
+    film.setAttribute('src', desiredSrc)
+    film.setAttribute('poster', desiredPoster)
+    film.load()
+  }
   titleScreen.hidden = true
   stage.hidden = true
   opening.hidden = false
@@ -640,7 +912,7 @@ unmute.onclick = () => {
   film.muted = false
   if (film.paused) film.play().catch(offerPlayback)
 }
-playFilm.onclick = () => startOpening(returnMode)
+playFilm.onclick = () => startOpening(returnMode, openingAct)
 byId('skip').onclick = leaveOpening
 
 function seekMemory(video, start, end, play) {
@@ -671,9 +943,10 @@ function memory(key, play) {
       <p>${rich(item.line)}</p>${item.action ? `<p class="aside">${rich(item.action)}</p>` : ''}</article>`
   }).join('')
   const existingVideo = panel.open ? byId('mem-video') : null
+  const replayAct2Btn = unlockedAct2 ? `<button data-do="opening-act2">${icon('play')}重看二楼动画</button>` : ''
   if (existingVideo) {
     byId('dialog-title').textContent = '回忆 · ' + name
-    panel.querySelector('.mem-tabs').innerHTML = `<button data-do="opening">${icon('play')}重看开场</button>${tabs}`
+    panel.querySelector('.mem-tabs').innerHTML = `<button data-do="opening">${icon('play')}重看开场</button>${replayAct2Btn}${tabs}`
     byId('mem-lines').innerHTML = print
     const tipBox = byId('note-tip')
     if (tipBox) tipBox.hidden = true
@@ -682,8 +955,8 @@ function memory(key, play) {
     renderBag()
     return
   }
-  openPanel('回忆 · ' + name, `<div class="mem-tabs"><button data-do="opening">${icon('play')}重看开场</button>${tabs}</div><div class="memory">
-    <div><video id="mem-video" controls playsinline preload="auto" src="${film.getAttribute('src')}" poster="${art(key)}"></video>
+  openPanel('回忆 · ' + name, `<div class="mem-tabs"><button data-do="opening">${icon('play')}重看开场</button>${replayAct2Btn}${tabs}</div><div class="memory">
+    <div><video id="mem-video" controls playsinline preload="auto" src="${act1Video}" poster="${art(key)}"></video>
     <p class="playback">点说话人回听片段，点带 + 的彩色词条飞入词袋。</p></div><div id="mem-lines">${print}</div></div><div id="note-tip" class="note-tip" hidden></div>`, true)
   renderBag()
   const status = panel.querySelector('.playback')
@@ -705,12 +978,32 @@ document.addEventListener('click', event => {
   if (!button || button.disabled) return
   const { do: action, id } = button.dataset
   switch (action) {
-    case 'start': startOpening('explore'); break
+    case 'start': startOpening('explore', 1); break
     case 'page': showPage(Number(id)); break
     case 'forward': showPage(page + 1); break
     case 'reset': location.reload(); break
-    case 'scene': clearToast(); showScene(false); break
-    case 'seek': clearToast(); showScene(true); break
+    case 'scene': clearToast(); showScene(false, act); break
+    case 'seek': clearToast(); showScene(true, 1); break
+    case 'go-scene': clearToast(); showScene(false, Number(id)); break
+    case 'outside': clearToast(); openOutside(); break
+    case 'open-waist-bag':
+      bagOpened = true
+      openOutside()
+      break
+    case 'give-potion':
+      if (collected.has('药水瓶')) {
+        gavePotion = true
+        openOutside()
+      }
+      break
+    case 'open-letter': openLetter(null); break
+    case 'journal-act':
+      clearToast()
+      act = Number(id)
+      mode = 'journal'
+      render()
+      window.scrollTo(0, 0)
+      break
     case 'journal':
       clearToast()
       mode = 'journal'
@@ -750,6 +1043,14 @@ document.addEventListener('click', event => {
       filter('person')
       if (matchMedia('(max-width: 760px)').matches) view.scrollIntoView({block: 'nearest'})
       break
+    case 'act2-slot':
+      focusAct2 = id
+      if (act2Fills[id]) delete act2Fills[id]
+      renderAct2Dossier()
+      filter(act2Blanks[id].group)
+      if (matchMedia('(max-width: 760px)').matches) view.scrollIntoView({ block: 'nearest' })
+      break
+    case 'act2-ending': showAct2Ending(); break
     case 'word': fill(id, button); break
     case 'filter':
       if (panel.open) panel.close()
@@ -760,11 +1061,39 @@ document.addEventListener('click', event => {
     case 'source': showSource(id); break
     case 'help': help(); break
     case 'close': panel.close(); break
-    case 'opening': startOpening(mode === 'journal' ? 'journal' : 'explore'); break
-    case 'memory': memory(mode === 'explore' ? 'serve' : ['', 'dare', 'loss', 'point'][page], false); break
+    case 'opening': startOpening(mode === 'journal' ? 'journal' : 'explore', 1); break
+    case 'opening-act2': startOpening(mode === 'journal' ? 'journal' : 'explore', 2); break
+    case 'memory': memory(mode === 'explore' ? 'serve' : act === 2 ? 'point' : ['', 'dare', 'loss', 'point'][page], false); break
     case 'section': memory(id, false); break
     case 'clip': memory(id, true); break
   }
+})
+
+document.addEventListener('dragstart', event => {
+  const item = event.target.closest('[data-drag]')
+  if (!item) return
+  dragWord = item.dataset.drag
+  event.dataTransfer?.setData('text/plain', dragWord)
+})
+document.addEventListener('dragend', () => {
+  dragWord = ''
+  for (const node of document.querySelectorAll('.drop-ok,.drop-no')) node.classList.remove('drop-ok', 'drop-no')
+})
+document.addEventListener('dragover', event => {
+  const blankBtn = event.target.closest('[data-blank]')
+  if (!blankBtn || !dragWord) return
+  event.preventDefault()
+  for (const node of document.querySelectorAll('.drop-ok,.drop-no')) node.classList.remove('drop-ok', 'drop-no')
+  blankBtn.classList.add(canPlaceAct2(dragWord, blankBtn.dataset.blank) ? 'drop-ok' : 'drop-no')
+})
+document.addEventListener('drop', event => {
+  const blankBtn = event.target.closest('[data-blank]')
+  if (!blankBtn) return
+  event.preventDefault()
+  const dropped = dragWord || event.dataTransfer?.getData('text/plain')
+  dragWord = ''
+  for (const node of document.querySelectorAll('.drop-ok,.drop-no')) node.classList.remove('drop-ok', 'drop-no')
+  if (dropped) placeAct2Word(blankBtn.dataset.blank, dropped)
 })
 
 query.addEventListener('input', renderBag)
@@ -772,6 +1101,8 @@ view.addEventListener('scroll', adjustArrows)
 window.addEventListener('resize', adjustArrows)
 document.fonts.ready.then(adjustArrows)
 panel.addEventListener('close', () => {
+  panel.classList.remove('parchment')
+  for (const node of panel.querySelectorAll('.chip.flying')) node.remove()
   panel.querySelector('video')?.pause()
   memoryRange = null
   if (!panel.open) byId('detail').replaceChildren()
