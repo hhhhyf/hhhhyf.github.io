@@ -51,6 +51,17 @@ const destinations = {
   table: ['前桌', 59, 80, '那是他刚才坐的地方。后来呢？'],
   door: ['楼梯尽头的木门', 84, 19]
 }
+const witnessKeys = ['dark', 'fair', 'dwarf']
+const captions = [
+  { start: 8.15, end: 10.48, text: '艾尔小姐，来对这边笑一个！', breaks: [] },
+  { start: 10.55, end: 11.68, text: '您的啤酒。', breaks: [] },
+  { start: 11.7, end: 14.25, text: '你给我闪开，挡着我看艾尔了！', breaks: [] },
+  { start: 15.94, end: 18.62, text: '再来一个，变金发试试！', breaks: [] },
+  { start: 19.08, end: 25.16, text: '我就知道你们喜欢克里斯汀的发色，金色可不适合寻林客在野外隐蔽啊。', breaks: [[22.0, 16]] },
+  { start: 28.22, end: 34.65, text: '海因茨呢？我要和他比扳手腕，他怎么就跑了！真是一点战士的荣耀都没有的家伙！', breaks: [[29.95, 5], [32.36, 21]] },
+  { start: 34.66, end: 39.55, text: '你早就输给海因茨了，他都被他们小队的盾卫灌趴下，去二楼休息了。', breaks: [[36.36, 10], [38.34, 24]] },
+  { start: 41.62, end: 45.04, text: '还有谁！这次的扳手腕冠军是我的了！', breaks: [] }
+]
 
 const byId = name => document.getElementById(name)
 const panel = document.querySelector('dialog')
@@ -70,17 +81,56 @@ for (const [, source] of entries) {
   source.words = new Set([source.tag, ...Array.from((source.line + (source.action || '')).matchAll(mark), found => found[1])].filter(Boolean))
 }
 
+let mode = 'title'
+let returnMode = 'explore'
 let page = 1
 let reached = 1
-let scene = true
+let seekingWitness = false
 let testimony = ''
 let proof = ''
 let focusSlot = 0
 const inputs = [[], [''], ['', '']]
 let category = 'all'
+let memoryRange = null
+let toastTimer = 0
+
+function collectedWords() {
+  const result = new Set()
+  for (const [word] of wordGroup) {
+    if (findSources(word).length) result.add(word)
+  }
+  return result
+}
+
+function showToast(message) {
+  const box = byId('toast')
+  clearTimeout(toastTimer)
+  box.textContent = message
+  box.hidden = false
+  toastTimer = setTimeout(() => { box.hidden = true }, 2600)
+}
+
+function clearToast() {
+  clearTimeout(toastTimer)
+  byId('toast').hidden = true
+}
+
+function renderBanner() {
+  const banner = byId('banner')
+  if (mode === 'explore' && seekingWitness && reached === 1) {
+    banner.hidden = false
+    banner.innerHTML = '<span>去前桌问问：谁见过被点名的人？</span><button data-do="journal">返回手记</button>'
+  } else if (mode === 'explore' && reached > 3) {
+    banner.hidden = false
+    banner.innerHTML = '<span>推理成立 · 点击楼梯尽头的二楼木门继续</span>'
+  } else {
+    banner.hidden = true
+    banner.replaceChildren()
+  }
+}
 
 function renderHeader() {
-  if (scene) {
+  if (mode === 'explore') {
     byId('chapters').replaceChildren()
     byId('actions').innerHTML = '<button data-do="memory"><img src="art/watch.webp" width="224" height="88" alt="回忆"></button>'
     return
@@ -92,13 +142,14 @@ function renderHeader() {
       <span>${step < reached ? icon('check') : ['I','II','III'][index]}</span>${label}</button>`
   }).join('<i></i>')
   byId('actions').innerHTML = `<button data-do="memory">${icon('clock')}回忆</button>
-    <button data-do="scene">${icon('place')}现场</button>`
+    <button data-do="scene">${icon('place')}返回现场</button>`
 }
 
 function showPage(next) {
   if (next > reached) return
   page = next
-  scene = false
+  mode = 'journal'
+  seekingWitness = false
   focusSlot = 0
   if (page === 2) {
     known.add('loss')
@@ -146,19 +197,35 @@ function renderBook() {
   const answer = first
     ? `<p>刚才坐在前桌、又被壮汉点名的人是</p><div class="sentence">${slot(0,'被挑战的人')}</div>`
     : `<p>壮汉想再比一次。上回扳手腕，</p><div class="sentence">${slot(0,'输家')}输给了${slot(1,'赢家')}</div>`
-  const evidence = first
-    ? `<button class="citation ${clue ? 'quoted' : ''}" data-do="scene" ${saved ? 'disabled' : ''}>
-        ${clue ? `<strong>${clue.who}</strong>${clue.line.replace(mark,'$1')}`
-          : `${icon('find')}<span><strong>去前桌问问</strong>谁见过他坐在这里？</span>`}
-        ${saved ? '' : icon('arrow')}</button>`
-    : `<div class="citation ${clue ? 'quoted' : ''}">${clue ? `<strong>${clue.who}</strong>${clue.action}`
-          : `${icon('quote')}<span><strong>选一句能证明胜负的原话</strong>点击证词旁的圆圈</span>`}</div>`
+  let evidence = ''
+  if (first) {
+    const interviewed = witnessKeys.filter(key => known.has(key))
+    if (saved && clue) {
+      evidence = `<div class="citation quoted"><strong>${clue.who}</strong>${clue.line.replace(mark, '$1')}</div>`
+    } else if (!interviewed.length) {
+      evidence = `<button class="citation" data-do="seek">${icon('find')}<span><strong>去前桌问问</strong>谁见过他坐在这里？</span>${icon('arrow')}</button>`
+    } else {
+      const choices = interviewed.map(key => {
+        const item = sources[key]
+        const selected = testimony === key
+        return `<button class="pick ${selected ? 'chosen' : ''}" data-do="pick-testimony" data-id="${key}" aria-pressed="${selected}">
+          <span>${selected ? icon('check') : ''}</span><div><strong>${item.who}</strong>${item.line.replace(mark, '$1')}</div></button>`
+      }).join('')
+      const more = interviewed.length < witnessKeys.length
+        ? `<button class="seek-more" data-do="seek">${icon('place')}去现场问问其他人</button>`
+        : ''
+      evidence = `<div class="witness-picks">${choices}${more}</div>`
+    }
+  } else {
+    evidence = `<div class="citation ${clue ? 'quoted' : ''}">${clue ? `<strong>${clue.who}</strong>${clue.action}`
+      : `${icon('quote')}<span><strong>选一句能证明胜负的原话</strong>点击证词旁的圆圈</span>`}</div>`
+  }
   byId('desk').innerHTML = `<div class="folio">
       <section class="leaf left"><div class="ribbon">${first ? 'I' : 'II'}</div>${left}</section>
       <section class="leaf right">${title(first ? '谁没来接战？' : '上一局，谁输了？')}
         <div class="answer">${answer}</div>
         <h3>${first ? '座位证词' : '判断依据'}</h3>${evidence}
-        <p class="feedback tip" role="status">${saved ? '这页已核实。' : inputs[page].includes('') ? '点蓝格筛选人物，再点名字填入。' : ''}</p>
+        <p class="feedback tip" role="status">${saved ? '这页已核实。' : inputs[page].includes('') ? '点蓝格筛选人物，再点名字填入。' : first && !testimony ? '选一句能证明他坐过前桌的原话。' : ''}</p>
         ${saved ? confirmButton('下一页', 'forward') : confirmButton('核对推理')}</section>
     </div>`
 }
@@ -173,7 +240,7 @@ function verify() {
   if (page !== reached) return
   if (page === 1) {
     if (!inputs[1][0]) return showError('从词袋或原话里点一个名字。')
-    if (!testimony) return showError('还得问问前桌，有谁见过他？')
+    if (!testimony) return showError(witnessKeys.some(key => known.has(key)) ? '选一句能证明谁刚才坐在这里的证词。' : '还得去前桌问问，有谁见过他？')
     if (testimony !== 'dark') return showError('这句话有提到刚才坐在这里的人吗？')
     if (inputs[1][0] !== '海因茨') return showError('再对一下：两个人提到的是同一个名字吗？')
   } else if (page === 2) {
@@ -190,16 +257,34 @@ function verify() {
 
 function inspectSpot(button) {
   const key = button.dataset.id
+  if (key === 'door' && reached > 3) {
+    openPanel('二楼木门 · 下一段剧情', `<div class="observation summary">
+      <p>前桌少了海因茨。壮汉先前在扳手腕时输给了他。</p>
+      <p>瘦个子说，海因茨被盾卫灌醉后，上楼休息了。</p>
+      <p>你推开楼梯尽头的木门，第一场推理「缺席的酒客」到此告一段落。</p>
+      <div class="dialog-actions">
+        <button class="primary" data-do="reset">重玩本场</button>
+        <button class="secondary" data-do="close">留在大厅</button>
+      </div></div>`)
+    return
+  }
   const source = sources[key]
+  const before = collectedWords()
   known.add(key)
   button.classList.add('selected')
   renderBag()
-  const canCite = reached === 1 && ['dark', 'fair', 'dwarf'].includes(key)
+  const added = [...collectedWords()].filter(word => !before.has(word))
+  if (added.length) showToast('新词入袋：' + added.join('、'))
+  const canCite = seekingWitness && reached === 1 && witnessKeys.includes(key)
+  const buttons = canCite
+    ? `<button class="primary" data-do="cite" data-id="${key}">${icon('quote')}作为座位证词并返回手记</button>
+       <button class="secondary" data-do="close">继续探索</button>`
+    : '<button class="primary" data-do="close">继续探索</button>'
   openPanel(source.who, `<div class="observation">
     ${source.action ? `<p class="aside">${rich(source.action)}</p>` : ''}
     <p>${rich(source.line)}</p>
-    ${canCite ? `<button data-do="cite" data-id="${key}">${icon('quote')}引用这句话</button>`
-      : '<button data-do="close">继续探索</button>'}</div>`)
+    <div id="note-tip" class="note-tip" hidden></div>
+    <div class="dialog-actions">${buttons}</div></div>`)
 }
 
 function direction() {
@@ -208,28 +293,32 @@ function direction() {
       <h3>推理成立</h3>
       <p>前桌少了海因茨。壮汉先前在扳手腕时输给了他。</p>
       <p>瘦个子说，海因茨被盾卫灌醉后，上楼休息了。</p>
-      <p>他还在那里吗？去看看。</p>
-    </div>${confirmButton('重走一遍','reset')}`
+      <p>楼梯尽头的二楼木门已经开启，回大厅推门去看看吧。</p>
+    </div>${confirmButton('回大厅推门','scene')}
+    <button class="replay-link" data-do="reset">重玩本场</button>`
   const source = sources.point
   return `${title('去哪找海因茨？')}${replay('point','回看手势')}
     <h3>${source.who}</h3><p class="speech">${rich(source.line)}</p>
     <p class="gesture">${source.action}</p><p class="feedback" role="status">在现场点一处，去找海因茨。</p>`
 }
 
-function pin(key, label, left, top, active, finished = false) {
-  return `<button class="pin ${active ? 'selected' : ''} ${key}" style="left:${left}%;top:${top}%" data-do="${scene ? 'inspect' : 'choose'}"
+function pin(key, label, left, top, active, finished = false, extraClass = '') {
+  return `<button class="pin ${active ? 'selected' : ''} ${extraClass} ${key}" style="left:${left}%;top:${top}%" data-do="${mode === 'explore' ? 'inspect' : 'choose'}"
     data-id="${key}" aria-label="${label}" ${finished ? 'disabled' : ''}><i>${active ? icon('check') : '✦'}</i><span>${label}</span></button>`
 }
 
 function renderScene() {
   const solved = reached > 3
-  const pins = scene
-    ? entries.filter(([, source]) => source.pos).map(([key, source]) => pin(key, source.who, ...source.pos, known.has(key)))
+  const pins = mode === 'explore'
+    ? entries.filter(([, source]) => source.pos).map(([key, source]) => {
+        const unlockedDoor = key === 'door' && solved
+        const label = unlockedDoor ? '二楼木门 · 点击推开' : source.who
+        return pin(key, label, ...source.pos, !unlockedDoor && known.has(key), false, unlockedDoor ? 'unlocked' : '')
+      })
     : Object.entries(destinations).filter(([key]) => !solved || key === 'door')
         .map(([key, [label, left, top]]) => pin(key, label, left, top, solved, solved))
-  const still = film.hidden ? '<img src="art/tavern.webp" alt="">' : ''
-  const floor = `<div class="floor" role="group" aria-label="酒馆大厅，前景是圆桌，左边是吧台和壁炉，右侧楼梯通向一扇门。">${still}${pins.join('')}</div>`
-  byId('desk').innerHTML = scene ? floor : `<div class="visit"><section class="sheet">${direction()}</section>${floor}</div>`
+  const floor = `<div class="floor" role="group" aria-label="酒馆大厅，前景是圆桌，左边是吧台和壁炉，右侧楼梯通向一扇门。"><img src="art/tavern.webp" alt="">${pins.join('')}</div>`
+  byId('desk').innerHTML = mode === 'explore' ? floor : `<div class="visit"><section class="sheet">${direction()}</section>${floor}</div>`
 }
 
 function choose(key) {
@@ -240,11 +329,16 @@ function choose(key) {
 }
 
 function render() {
-  stage.classList.toggle('explore', scene)
-  film.hidden = !scene || !film.ended
-  setFiltersOpen(!scene)
+  const inExplore = mode === 'explore'
+  const hideBag = mode === 'journal' && page === 3
+  stage.classList.toggle('explore', inExplore)
+  stage.classList.toggle('no-bag', hideBag)
+  film.hidden = true
+  document.querySelector('.bag').hidden = hideBag
+  setFiltersOpen(!inExplore)
   renderHeader()
-  if (scene || page === 3) renderScene()
+  renderBanner()
+  if (inExplore || page === 3) renderScene()
   else renderBook()
   renderBag()
 }
@@ -256,7 +350,7 @@ function setFiltersOpen(open) {
 }
 
 function filter(next, clear = true) {
-  if (scene && next !== 'all') setFiltersOpen(true)
+  if (mode === 'explore' && next !== 'all') setFiltersOpen(true)
   category = next
   if (clear) query.value = ''
   renderBag()
@@ -303,7 +397,15 @@ function renderBag() {
 }
 
 function fill(word) {
-  if (scene || page >= 3 || page < reached || !['person','other'].includes(groupOf(word))) {
+  const inlineTip = panel.open ? byId('note-tip') : null
+  if (inlineTip) {
+    const group = groupOf(word)
+    const tip = { '灌醉': '原话“灌趴下”归到行为词“灌醉”。', '扳手腕': '这里是比赛的名称，归入白色正文词。' }
+    inlineTip.innerHTML = `<span class="chip ${group}">${icon(group)}${word}</span> <strong>${groups[group][0]}</strong> · ${tip[word] || groups[group][2]}`
+    inlineTip.hidden = false
+    return
+  }
+  if (mode !== 'journal' || page >= 3 || page < reached || !['person','other'].includes(groupOf(word))) {
     showSource(word)
     return
   }
@@ -339,25 +441,61 @@ function help() {
       <p>${color}色 · ${info}</p></div>`).join('')}</div>`)
 }
 
+const titleScreen = byId('title-screen')
 const opening = byId('opening')
 const film = byId('film')
 const stage = document.querySelector('.stage')
 const playFilm = byId('play-film')
 const unmute = byId('unmute')
+const subtitle = byId('subtitle')
+
+function updateSubtitle() {
+  if (opening.hidden) {
+    subtitle.hidden = true
+    return
+  }
+  const seconds = film.currentTime
+  const line = captions.find(entry => seconds >= entry.start && seconds < entry.end)
+  if (!line) {
+    subtitle.hidden = true
+    subtitle.textContent = ''
+    return
+  }
+  let first = 0
+  let last = line.text.length
+  for (const [cutTime, offset] of line.breaks) {
+    if (seconds < cutTime) {
+      last = offset
+      break
+    }
+    first = offset
+  }
+  subtitle.textContent = line.text.slice(first, last)
+  subtitle.hidden = false
+}
 
 function leaveOpening() {
   film.pause()
   film.controls = false
   film.inert = true
+  subtitle.hidden = true
   if (document.fullscreenElement === film) document.exitFullscreen()
   if (film.webkitDisplayingFullscreen) film.webkitExitFullscreen()
   opening.hidden = true
+  titleScreen.hidden = true
   stage.hidden = false
-  showScene()
+  if (returnMode === 'journal') {
+    mode = 'journal'
+    render()
+    window.scrollTo(0, 0)
+  } else {
+    showScene()
+  }
 }
 
-function showScene() {
-  scene = true
+function showScene(seek = false) {
+  mode = 'explore'
+  seekingWitness = seek
   category = 'all'
   query.value = ''
   render()
@@ -369,17 +507,21 @@ function offerPlayback() {
   playFilm.hidden = false
 }
 
-async function startOpening() {
+async function startOpening(backTo = 'explore') {
   if (panel.open) {
     panel.querySelector('video')?.pause()
     panel.close()
   }
+  returnMode = backTo
+  mode = 'opening'
+  titleScreen.hidden = true
   stage.hidden = true
   opening.hidden = false
   film.hidden = false
-  film.controls = true
+  film.controls = false
   film.inert = false
   playFilm.hidden = true
+  subtitle.hidden = true
   if (film.error) film.load()
   film.currentTime = 0
   film.muted = false
@@ -401,13 +543,29 @@ async function startOpening() {
 film.onended = leaveOpening
 film.onerror = offerPlayback
 film.onplaying = () => { playFilm.hidden = true }
+film.ontimeupdate = updateSubtitle
 film.onvolumechange = () => { unmute.hidden = !film.muted }
 unmute.onclick = () => {
   film.muted = false
   if (film.paused) film.play().catch(offerPlayback)
 }
-playFilm.onclick = startOpening
+playFilm.onclick = () => startOpening(returnMode)
 byId('skip').onclick = leaveOpening
+
+function seekMemory(video, start, end, play) {
+  const status = panel.querySelector('.playback')
+  memoryRange = [start, end]
+  const applySeek = () => {
+    video.currentTime = start
+    if (play) {
+      video.play().catch(() => { status.textContent = '点播放键回听，或直接读原话。' })
+    } else {
+      video.pause()
+    }
+  }
+  if (video.readyState >= 1) applySeek()
+  else video.addEventListener('loadedmetadata', applySeek, { once: true })
+}
 
 function memory(key, play) {
   const index = memories.findIndex(chapter => chapter.includes(key))
@@ -418,27 +576,37 @@ function memory(key, play) {
   keys.forEach(entry => known.add(entry))
   const print = keys.map(entry => {
     const item = sources[entry]
-    return `<article><h3><button data-do="clip" data-id="${entry}">${icon('play')}${clock(item.time[0])}　${item.who}</button></h3>
+    return `<article class="${entry === key ? 'active-clip' : ''}"><h3><button data-do="clip" data-id="${entry}">${icon('play')}${clock(item.time[0])}　${item.who}</button></h3>
       <p>${rich(item.line)}</p>${item.action ? `<p class="aside">${item.action}</p>` : ''}</article>`
   }).join('')
-  openPanel('回忆 · '+name, `<div class="mem-tabs"><button data-do="opening">${icon('play')}重看开场</button>${tabs}</div><div class="memory">
-    <div><video controls playsinline preload="metadata" src="${film.getAttribute('src')}#t=${source.time.join(',')}" poster="${art(key)}"></video>
-    <p class="playback">点击说话人回听，或直接读原话。</p></div><div>${print}</div></div>`, true)
-  renderBag()
-  const video = panel.querySelector('video')
-  const [start, end] = source.time
-  const status = panel.querySelector('.playback')
-  video.onloadedmetadata = () => {
-    video.currentTime = start
-    if (play) video.play().catch(() => { status.textContent = '点播放键回听，或直接读原话。' })
+  const existingVideo = panel.open ? byId('mem-video') : null
+  if (existingVideo) {
+    byId('dialog-title').textContent = '回忆 · ' + name
+    panel.querySelector('.mem-tabs').innerHTML = `<button data-do="opening">${icon('play')}重看开场</button>${tabs}`
+    byId('mem-lines').innerHTML = print
+    const tipBox = byId('note-tip')
+    if (tipBox) tipBox.hidden = true
+    existingVideo.poster = art(key)
+    seekMemory(existingVideo, source.time[0], source.time[1], play)
+    renderBag()
+    return
   }
+  openPanel('回忆 · ' + name, `<div class="mem-tabs"><button data-do="opening">${icon('play')}重看开场</button>${tabs}</div><div class="memory">
+    <div><video id="mem-video" controls playsinline preload="auto" src="${film.getAttribute('src')}" poster="${art(key)}"></video>
+    <p class="playback">点击说话人回听，或直接读原话。</p></div><div id="mem-lines">${print}</div></div><div id="note-tip" class="note-tip" hidden></div>`, true)
+  renderBag()
+  const status = panel.querySelector('.playback')
+  const video = byId('mem-video')
   video.ontimeupdate = () => {
-    if (video.currentTime >= end && !video.paused) video.pause()
+    if (memoryRange && video.currentTime >= memoryRange[1] && !video.paused) video.pause()
   }
   video.onplay = () => {
-    if (video.currentTime >= end || video.currentTime < start - 0.05) video.currentTime = start
+    if (memoryRange && (video.currentTime >= memoryRange[1] || video.currentTime < memoryRange[0] - 0.05)) {
+      video.currentTime = memoryRange[0]
+    }
   }
   video.onerror = () => { status.textContent = '无法播放本地片段，仍可用文字完成推理。' }
+  seekMemory(video, source.time[0], source.time[1], play)
 }
 
 document.addEventListener('click', event => {
@@ -446,12 +614,16 @@ document.addEventListener('click', event => {
   if (!button || button.disabled) return
   const { do: action, id } = button.dataset
   switch (action) {
+    case 'start': startOpening('explore'); break
     case 'page': showPage(Number(id)); break
     case 'forward': showPage(page + 1); break
     case 'reset': location.reload(); break
-    case 'scene': showScene(); break
+    case 'scene': clearToast(); showScene(false); break
+    case 'seek': clearToast(); showScene(true); break
     case 'journal':
-      scene = false
+      clearToast()
+      mode = 'journal'
+      seekingWitness = false
       render()
       window.scrollTo(0, 0)
       break
@@ -461,8 +633,18 @@ document.addEventListener('click', event => {
       break
     case 'inspect': inspectSpot(button); break
     case 'cite':
+      clearToast()
       testimony = id
+      seekingWitness = false
       panel.close()
+      mode = 'journal'
+      page = 1
+      render()
+      window.scrollTo(0, 0)
+      break
+    case 'pick-testimony':
+      testimony = id
+      renderBook()
       break
     case 'verify': verify(); break
     case 'proof':
@@ -487,8 +669,8 @@ document.addEventListener('click', event => {
     case 'source': showSource(id); break
     case 'help': help(); break
     case 'close': panel.close(); break
-    case 'opening': startOpening(); break
-    case 'memory': memory(['', 'dare', 'loss', 'point'][page], false); break
+    case 'opening': startOpening(mode === 'journal' ? 'journal' : 'explore'); break
+    case 'memory': memory(mode === 'explore' ? 'serve' : ['', 'dare', 'loss', 'point'][page], false); break
     case 'section': memory(id, false); break
     case 'clip': memory(id, true); break
   }
@@ -499,13 +681,15 @@ view.addEventListener('scroll', adjustArrows)
 window.addEventListener('resize', adjustArrows)
 document.fonts.ready.then(adjustArrows)
 panel.addEventListener('close', () => {
+  panel.querySelector('video')?.pause()
+  memoryRange = null
   if (!panel.open) byId('detail').replaceChildren()
 })
 document.addEventListener('keydown', event => {
-  if (!opening.hidden || panel.open || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
+  if (mode === 'title' || !opening.hidden || panel.open || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
   if (event.key === 'Escape') {
     query.blur()
-    if (scene) setFiltersOpen(false)
+    if (mode === 'explore') setFiltersOpen(false)
     filter('all')
   } else if (event.target !== query) {
     if (event.key === '/') {
@@ -517,4 +701,3 @@ document.addEventListener('keydown', event => {
     }
   }
 })
-startOpening()
