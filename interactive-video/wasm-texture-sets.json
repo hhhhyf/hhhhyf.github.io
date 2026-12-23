@@ -1,7 +1,0 @@
-{
-  "version": 1,
-  "sets": [
-    {"name": "bc", "features": ["texture-compression-bc"], "only": ["InteractiveVideo/Content/Paks/InteractiveVideo-Wasm.pak", "InteractiveVideo/Content/Paks/InteractiveVideo-Wasm.ucas", "InteractiveVideo/Content/Paks/InteractiveVideo-Wasm.utoc"]},
-    {"name": "astc", "features": ["texture-compression-astc"], "folder": "ASTC", "files": ["InteractiveVideo/Content/Paks/ASTC/InteractiveVideo-Wasm_ASTC.pak", "InteractiveVideo/Content/Paks/ASTC/InteractiveVideo-Wasm_ASTC.ucas", "InteractiveVideo/Content/Paks/ASTC/InteractiveVideo-Wasm_ASTC.utoc"]}
-  ]
-}
