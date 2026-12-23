@@ -2277,6 +2277,7 @@ async function piecesReadable(key, blob, first, last, url, range) {
 const holdFor = (event, job) => { try { event.waitUntil(job); } catch (e) { /* the event has ended: nothing to hold */ } return job; };
 self.addEventListener('fetch', (event) => {
   const request = event.request;
+  if (request.destination === 'video' && new URL(request.url).pathname.endsWith('.mp4')) return;
   if (request.method !== 'GET' && request.method !== 'HEAD') return;
   // the page asks the HTTP cache itself (only-if-cached: its copy of the game's module, for the browser's compiled-code cache).
   // Told apart without reading request.cache: only-if-cached needs mode 'same-origin', and that probe is the page's only
