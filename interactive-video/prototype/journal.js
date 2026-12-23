@@ -25,17 +25,17 @@ const sources = {
   mug: { who: '端着托盘的侍女', art: 'hall', time: [10.55, 11.68], line: '“您的[啤酒]。”' },
   call: { who: '另一位酒客', art: 'hall', time: [11.70, 14.25], line: '“你给我闪开，挡着我看[艾尔]了！”' },
   cheer: { who: '起哄的酒客', art: 'elf', time: [15.94, 18.62], line: '“再来一个，变[金发]试试！”' },
-  hair: { who: '长发精灵', art: 'elf', time: [19.08, 25.16], line: '“我就知道你们喜欢[克里斯汀]的发色，金色可不适合[寻林客]在野外隐蔽啊。”' },
-  dare: { who: '醉醺醺的壮汉', art: 'duel', time: [28.22, 34.65], tag: '壮汉', line: '“[海因茨]呢？我要和他比[扳手腕]，他怎么就跑了！真是一点[战士]的荣耀都没有的家伙！”' },
-  loss: { who: '邻桌的瘦个子', art: 'reply', time: [34.66, 36.36], tag: '瘦个子', line: '“你早就输给[海因茨]了……”', action: '瘦个子转向壮汉，笑着答道。' },
-  boast: { who: '红胡子矮人', art: 'toast', time: [41.62, 45.04], tag: '红胡子矮人', line: '“还有谁！这次的[扳手腕]冠军是我的了！”', action: '矮人举起酒杯，朝大厅里的酒客喊话。' },
-  point: { who: '邻桌的瘦个子', art: 'point', time: [36.36, 39.55], tag: '瘦个子', line: '“……他都被他们小队的[盾卫][灌醉|灌趴下]，去[二楼]休息了。”', action: '瘦个子伸出手臂，指向画面右侧的楼梯。' },
-  poster: { who: '庆功告示', line: '庆祝[闪光小队]的成立，全场[啤酒] 88 折。', pos: [9, 13] },
+  hair: { who: '长发精灵', art: 'elf', time: [19.08, 25.16], line: '“我就知道你们喜欢[克里斯汀]的发色，金色可不适合[寻林客]在野外隐蔽啊。”', action: '[长发精灵]微笑着望向起哄的酒客。' },
+  dare: { who: '醉醺醺的壮汉', art: 'duel', time: [28.22, 34.65], tag: '壮汉', line: '“[海因茨]呢？我要和他比[扳手腕]，他怎么就跑了！真是一点[战士]的荣耀都没有的家伙！”', action: '醉醺醺的[壮汉]拍着桌子朝前桌大喊。' },
+  loss: { who: '邻桌的瘦个子', art: 'reply', time: [34.66, 36.36], tag: '瘦个子', line: '“你早就输给[海因茨]了……”', action: '[瘦个子]转向[壮汉]，笑着答道。' },
+  boast: { who: '红胡子矮人', art: 'toast', time: [41.62, 45.04], tag: '红胡子矮人', line: '“还有谁！这次的[扳手腕]冠军是我的了！”', action: '[红胡子矮人]举起[酒杯]，朝大厅里的酒客喊话。' },
+  point: { who: '邻桌的瘦个子', art: 'point', time: [36.36, 39.55], tag: '瘦个子', line: '“……他都被他们小队的[盾卫][灌醉|灌趴下]，去[二楼]休息了。”', action: '[瘦个子]伸出手臂，指向画面右侧的楼梯。' },
+  poster: { who: '庆功告示', line: '庆祝[闪光小队]的成立，[酒馆]全场[啤酒] 88 折。', pos: [9, 13] },
   maid: { who: '送酒的侍女', line: '酒客们朝端[托盘]的姑娘喊“[艾尔]小姐”。她放下两杯[啤酒]就走了。', pos: [15, 41] },
-  dark: { who: '黑发青年', tag: '黑发青年', line: '“[海因茨]刚才还坐在这儿。你听见邻桌在吵什么了吗？”', action: '青年朝[前桌]的空座努了努嘴。', pos: [29, 70] },
-  elf: { who: '长发精灵', tag: '长发精灵', line: '精灵坐在[前桌]，握着一杯[啤酒]。刚才她打了两次响指，长发变成了金色。', pos: [45, 62] },
-  dwarf: { who: '红胡子矮人', tag: '红胡子矮人', line: '矮人高举[酒杯]：“还有谁！这次的[扳手腕]冠军是我的了！”', pos: [68, 44] },
-  fair: { who: '金发少年', tag: '金发少年', line: '“谁敢跟他们队的[盾卫]拼酒？连老板都劝他慢点喝。”', action: '少年坐在[前桌]，捧着酒杯笑了。', pos: [86, 71] },
+  dark: { who: '黑发青年', tag: '黑发青年', line: '“[海因茨]刚才还坐在这儿。你听见邻桌在吵什么了吗？”', action: '[黑发青年]朝[前桌]的空座努了努嘴。', pos: [29, 70] },
+  elf: { who: '长发精灵', tag: '长发精灵', line: '[长发精灵]坐在[前桌]，握着一杯[啤酒]。刚才她打了两次响指，长发变成了[金发|金色]。', pos: [45, 62] },
+  dwarf: { who: '红胡子矮人', tag: '红胡子矮人', line: '[红胡子矮人]高举[酒杯]：“还有谁！这次的[扳手腕]冠军是我的了！”', pos: [68, 44] },
+  fair: { who: '金发少年', tag: '金发少年', line: '“谁敢跟他们队的[盾卫]拼酒？连老板都劝他慢点喝。”', action: '[金发少年]坐在[前桌]，捧着[酒杯]笑了。', pos: [86, 71] },
   door: { who: '木门', line: '门紧闭着。大厅的喧闹声盖过了别的动静。', pos: [84, 19] }
 }
 const memories = [
@@ -72,13 +72,100 @@ const ornament = '<span class="ornament" aria-hidden="true">✦</span>'
 const title = value => `<h2>${value}</h2>${ornament}`
 const groupOf = word => wordGroup.get(word)
 const mark = /\[([^\]|]+)(?:\|([^\]]+))?\]/g
-const rich = line => line.replace(mark, (match, word, label) =>
-  `<button data-do="word" data-id="${word}" class="ink ${groupOf(word)}" title="${groups[groupOf(word)][0]} · ${word}">${label || word}</button>`)
+const collected = new Set()
+const rich = line => line.replace(mark, (match, word, label) => {
+  const group = groupOf(word)
+  const saved = collected.has(word)
+  return `<button data-do="word" data-id="${word}" class="ink ${group} ${saved ? 'saved' : 'fresh'}" title="${saved ? groups[group][0] + ' · ' + word : '点击收入词袋 · ' + groups[group][0]}">${label || word}</button>`
+})
 const art = key => `art/${sources[key].art || 'tavern'}.webp`
-const known = new Set(['hall', 'serve', 'mug', 'call', 'cheer', 'hair', 'dare'])
+const known = new Set()
 const entries = Object.entries(sources)
 for (const [, source] of entries) {
-  source.words = new Set([source.tag, ...Array.from((source.line + (source.action || '')).matchAll(mark), found => found[1])].filter(Boolean))
+  source.words = new Set(Array.from((source.line + (source.action || '')).matchAll(mark), found => found[1]))
+}
+
+function flyToBag(word, originButton) {
+  if (!originButton) return
+  const startRect = originButton.getBoundingClientRect()
+  if (!startRect.width && !startRect.height) return
+  const group = groupOf(word)
+  const chipTarget = view.querySelector(`button[data-do="word"][data-id="${word}"]`)?.closest('.chip')
+  const bagEl = document.querySelector('.bag')
+  const destEl = (chipTarget && chipTarget.getBoundingClientRect().width > 0)
+    ? chipTarget
+    : (bagEl && !bagEl.hidden ? bagEl : null)
+  const endRect = destEl
+    ? destEl.getBoundingClientRect()
+    : { left: window.innerWidth * 0.5, top: window.innerHeight - 36, width: 0, height: 0 }
+  const flyer = document.createElement('span')
+  flyer.className = `chip ${group} flying`
+  flyer.innerHTML = icon(group) + word
+  const host = panel.open ? panel : document.body
+  host.append(flyer)
+  const flyRect = flyer.getBoundingClientRect()
+  const startX = startRect.left + startRect.width / 2 - flyRect.width / 2
+  const startY = startRect.top + startRect.height / 2 - flyRect.height / 2
+  const endX = endRect.left + endRect.width / 2 - flyRect.width / 2
+  const endY = endRect.top + endRect.height / 2 - flyRect.height / 2
+  const midX = (startX + endX) / 2
+  const midY = Math.min(startY, endY) - Math.min(110, Math.abs(endY - startY) * 0.38 + 44)
+  const anim = flyer.animate([
+    { transform: `translate(${startX}px,${startY}px) scale(1.05)`, opacity: 1 },
+    { transform: `translate(${midX}px,${midY}px) scale(1.22)`, opacity: 1, offset: 0.38 },
+    { transform: `translate(${endX}px,${endY}px) scale(0.88)`, opacity: 0.92 }
+  ], { duration: 680, easing: 'cubic-bezier(.2,.8,.28,1)', fill: 'forwards' })
+  anim.onfinish = () => {
+    flyer.remove()
+    if (chipTarget) {
+      chipTarget.classList.remove('just-added')
+      void chipTarget.offsetWidth
+      chipTarget.classList.add('just-added')
+    }
+    if (bagEl) {
+      bagEl.classList.remove('bag-catch')
+      void bagEl.offsetWidth
+      bagEl.classList.add('bag-catch')
+    }
+  }
+}
+
+function collectWord(word, originButton = null) {
+  if (!wordGroup.has(word) || collected.has(word)) return false
+  collected.add(word)
+  renderBag()
+  const addedChip = view.querySelector(`button[data-do="word"][data-id="${word}"]`)?.closest('.chip')
+  if (addedChip) addedChip.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' })
+  for (const button of document.querySelectorAll(`button.ink[data-id="${word}"]`)) {
+    button.classList.remove('fresh')
+    button.classList.add('saved')
+    button.title = `${groups[groupOf(word)][0]} · ${word}`
+  }
+  if (mode === 'explore') updateExplorePins()
+  if (panel.open && !panel.querySelector('.ink.fresh')) {
+    const hint = panel.querySelector('.collect-hint')
+    if (hint) hint.remove()
+  }
+  flyToBag(word, originButton)
+  showToast(`收入词袋：${word}`)
+  return true
+}
+
+function spotComplete(key) {
+  if (!known.has(key)) return false
+  const source = sources[key]
+  for (const word of source.words) {
+    if (!collected.has(word)) return false
+  }
+  return true
+}
+
+function updateExplorePins() {
+  for (const button of document.querySelectorAll('.explore .pin')) {
+    const key = button.dataset.id
+    if (key === 'door' && reached > 3) continue
+    button.classList.toggle('selected', spotComplete(key))
+  }
 }
 
 let mode = 'title'
@@ -93,14 +180,6 @@ const inputs = [[], [''], ['', '']]
 let category = 'all'
 let memoryRange = null
 let toastTimer = 0
-
-function collectedWords() {
-  const result = new Set()
-  for (const [word] of wordGroup) {
-    if (findSources(word).length) result.add(word)
-  }
-  return result
-}
 
 function showToast(message) {
   const box = byId('toast')
@@ -151,6 +230,7 @@ function showPage(next) {
   mode = 'journal'
   seekingWitness = false
   focusSlot = 0
+  if (page === 1) known.add('dare')
   if (page === 2) {
     known.add('loss')
     known.add('boast')
@@ -171,6 +251,7 @@ function giveProof(key) {
   const source = sources[key]
   return `<div class="witness ${proof === key ? 'chosen' : ''}">
     ${replay(key, source.who)}
+    ${source.action ? `<p class="witness-note">${rich(source.action)}</p>` : ''}
     <button class="quote" data-do="proof" data-id="${key}" aria-pressed="${proof === key}" ${page < reached ? 'disabled' : ''}>
       <span>${proof === key ? icon('check') : ''}</span>${source.line.replace(mark, '$1')}</button></div>`
 }
@@ -190,9 +271,11 @@ function confirmButton(label, action = 'verify') {
 function renderBook() {
   const first = page === 1
   const saved = page < reached
+  if (first) known.add('dare')
   const clue = sources[first ? testimony : proof]
   const left = first ? `${title('邻桌的叫阵')}${replay('dare')}
-      <h3>${sources.dare.who}</h3><p class="speech">${rich(sources.dare.line)}</p>`
+      <h3>${sources.dare.who}</h3><p class="speech">${rich(sources.dare.line)}</p>
+      <p class="aside">${rich(sources.dare.action)}</p>`
     : `${title('两句原话')}<div class="witnesses">${giveProof('boast')}${giveProof('loss')}</div>`
   const answer = first
     ? `<p>刚才坐在前桌、又被壮汉点名的人是</p><div class="sentence">${slot(0,'被挑战的人')}</div>`
@@ -217,7 +300,7 @@ function renderBook() {
       evidence = `<div class="witness-picks">${choices}${more}</div>`
     }
   } else {
-    evidence = `<div class="citation ${clue ? 'quoted' : ''}">${clue ? `<strong>${clue.who}</strong>${clue.action}`
+    evidence = `<div class="citation ${clue ? 'quoted' : ''}">${clue ? `<strong>${clue.who}</strong>${clue.action.replace(mark, '$1')}`
       : `${icon('quote')}<span><strong>选一句能证明胜负的原话</strong>点击证词旁的圆圈</span>`}</div>`
   }
   byId('desk').innerHTML = `<div class="folio">
@@ -239,7 +322,7 @@ function showError(message) {
 function verify() {
   if (page !== reached) return
   if (page === 1) {
-    if (!inputs[1][0]) return showError('从词袋或原话里点一个名字。')
+    if (!inputs[1][0]) return showError('先在现场、回忆或左页原话里收集名字，再点名字填入。')
     if (!testimony) return showError(witnessKeys.some(key => known.has(key)) ? '选一句能证明谁刚才坐在这里的证词。' : '还得去前桌问问，有谁见过他？')
     if (testimony !== 'dark') return showError('这句话有提到刚才坐在这里的人吗？')
     if (inputs[1][0] !== '海因茨') return showError('再对一下：两个人提到的是同一个名字吗？')
@@ -269,12 +352,10 @@ function inspectSpot(button) {
     return
   }
   const source = sources[key]
-  const before = collectedWords()
   known.add(key)
-  button.classList.add('selected')
+  button.classList.toggle('selected', spotComplete(key))
   renderBag()
-  const added = [...collectedWords()].filter(word => !before.has(word))
-  if (added.length) showToast('新词入袋：' + added.join('、'))
+  const hasFresh = [...source.words].some(word => !collected.has(word))
   const canCite = seekingWitness && reached === 1 && witnessKeys.includes(key)
   const buttons = canCite
     ? `<button class="primary" data-do="cite" data-id="${key}">${icon('quote')}作为座位证词并返回手记</button>
@@ -283,6 +364,7 @@ function inspectSpot(button) {
   openPanel(source.who, `<div class="observation">
     ${source.action ? `<p class="aside">${rich(source.action)}</p>` : ''}
     <p>${rich(source.line)}</p>
+    ${hasFresh ? '<p class="collect-hint">点击带 + 的彩色词条，飞入词袋收集</p>' : ''}
     <div id="note-tip" class="note-tip" hidden></div>
     <div class="dialog-actions">${buttons}</div></div>`)
 }
@@ -299,7 +381,7 @@ function direction() {
   const source = sources.point
   return `${title('去哪找海因茨？')}${replay('point','回看手势')}
     <h3>${source.who}</h3><p class="speech">${rich(source.line)}</p>
-    <p class="gesture">${source.action}</p><p class="feedback" role="status">在现场点一处，去找海因茨。</p>`
+    <p class="gesture">${rich(source.action)}</p><p class="feedback" role="status">在现场点一处，去找海因茨。</p>`
 }
 
 function pin(key, label, left, top, active, finished = false, extraClass = '') {
@@ -313,7 +395,7 @@ function renderScene() {
     ? entries.filter(([, source]) => source.pos).map(([key, source]) => {
         const unlockedDoor = key === 'door' && solved
         const label = unlockedDoor ? '二楼木门 · 点击推开' : source.who
-        return pin(key, label, ...source.pos, !unlockedDoor && known.has(key), false, unlockedDoor ? 'unlocked' : '')
+        return pin(key, label, ...source.pos, !unlockedDoor && spotComplete(key), false, unlockedDoor ? 'unlocked' : '')
       })
     : Object.entries(destinations).filter(([key]) => !solved || key === 'door')
         .map(([key, [label, left, top]]) => pin(key, label, left, top, solved, solved))
@@ -382,6 +464,7 @@ function renderBag() {
     `<button class="${group}" data-do="filter" data-id="${group}" title="${index} · ${label}" aria-pressed="${group === category}">${icon(group)}${label}</button>`).join('')
   const matches = []
   for (const [word, group] of wordGroup) {
+    if (!collected.has(word)) continue
     if (category !== 'all' && group !== category) continue
     if (category === 'all' && group === 'other' && !term) continue
     const refs = findSources(word)
@@ -391,22 +474,30 @@ function renderBag() {
     matches.push(token(word, group))
   }
   if (category === 'other' && !term) matches.unshift('<em>白词仅见于正文，可填任意格</em>')
-  view.innerHTML = matches.join('') || `<span class="empty">${term ? '没有匹配的词' : '还没有摘录这类词'}<button data-do="filter" data-id="all">查看全部</button></span>`
+  const emptyText = term
+    ? '没有匹配的词'
+    : collected.size === 0
+      ? '词袋为空 · 点现场光点或「回忆」中的彩色词条收集'
+      : '还没有收集这类词'
+  const resetBtn = (term || category !== 'all') ? '<button data-do="filter" data-id="all">查看全部</button>' : ''
+  view.innerHTML = matches.join('') || `<span class="empty">${emptyText}${resetBtn}</span>`
   view.scrollLeft = 0
   adjustArrows()
 }
 
-function fill(word) {
+function fill(word, originButton = null) {
+  const newlyAdded = collectWord(word, originButton)
   const inlineTip = panel.open ? byId('note-tip') : null
   if (inlineTip) {
     const group = groupOf(word)
     const tip = { '灌醉': '原话“灌趴下”归到行为词“灌醉”。', '扳手腕': '这里是比赛的名称，归入白色正文词。' }
-    inlineTip.innerHTML = `<span class="chip ${group}">${icon(group)}${word}</span> <strong>${groups[group][0]}</strong> · ${tip[word] || groups[group][2]}`
+    const prefix = newlyAdded ? '✓ 已收入词袋 · ' : ''
+    inlineTip.innerHTML = `<span class="chip ${group}">${icon(group)}${word}</span> <strong>${prefix}${groups[group][0]}</strong> · ${tip[word] || groups[group][2]}`
     inlineTip.hidden = false
     return
   }
   if (mode !== 'journal' || page >= 3 || page < reached || !['person','other'].includes(groupOf(word))) {
-    showSource(word)
+    if (!newlyAdded) showSource(word)
     return
   }
   if (panel.open) panel.close()
@@ -577,7 +668,7 @@ function memory(key, play) {
   const print = keys.map(entry => {
     const item = sources[entry]
     return `<article class="${entry === key ? 'active-clip' : ''}"><h3><button data-do="clip" data-id="${entry}">${icon('play')}${clock(item.time[0])}　${item.who}</button></h3>
-      <p>${rich(item.line)}</p>${item.action ? `<p class="aside">${item.action}</p>` : ''}</article>`
+      <p>${rich(item.line)}</p>${item.action ? `<p class="aside">${rich(item.action)}</p>` : ''}</article>`
   }).join('')
   const existingVideo = panel.open ? byId('mem-video') : null
   if (existingVideo) {
@@ -593,7 +684,7 @@ function memory(key, play) {
   }
   openPanel('回忆 · ' + name, `<div class="mem-tabs"><button data-do="opening">${icon('play')}重看开场</button>${tabs}</div><div class="memory">
     <div><video id="mem-video" controls playsinline preload="auto" src="${film.getAttribute('src')}" poster="${art(key)}"></video>
-    <p class="playback">点击说话人回听，或直接读原话。</p></div><div id="mem-lines">${print}</div></div><div id="note-tip" class="note-tip" hidden></div>`, true)
+    <p class="playback">点说话人回听片段，点带 + 的彩色词条飞入词袋。</p></div><div id="mem-lines">${print}</div></div><div id="note-tip" class="note-tip" hidden></div>`, true)
   renderBag()
   const status = panel.querySelector('.playback')
   const video = byId('mem-video')
@@ -659,7 +750,7 @@ document.addEventListener('click', event => {
       filter('person')
       if (matchMedia('(max-width: 760px)').matches) view.scrollIntoView({block: 'nearest'})
       break
-    case 'word': fill(id); break
+    case 'word': fill(id, button); break
     case 'filter':
       if (panel.open) panel.close()
       filter(id, id === 'all')
