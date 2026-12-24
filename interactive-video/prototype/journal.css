@@ -425,6 +425,12 @@ article h3 button:hover { text-decoration:underline; }
   padding:.4cqw .9cqw; border:1px solid #965f32; border-radius:.28cqw;
   background:#f9e4b8; color:#5a2815; font:bold 1.05cqw var(--kai);
 }
+.has-new { position:relative; }
+.has-new::after {
+  content:""; position:absolute; top:-4px; right:-4px; width:10px; height:10px; border-radius:50%;
+  background:#ffcb47; border:2px solid #4a1c0d; box-shadow:0 0 8px #ffd45e; pointer-events:none;
+}
+.explore #actions .has-new::after { top:2px; right:2px; width:12px; height:12px; }
 .degree-bar {
   display:flex; align-items:center; gap:.85cqw; flex-wrap:wrap; margin:.85cqw 0;
   padding:.55cqw 1cqw; border:1px solid #b88449; border-radius:.32cqw; background:#e8c78866;
@@ -536,7 +542,7 @@ dialog.parchment .close { top:36px; right:14px; z-index:3; }
 }
 @media (max-width:760px) {
   body { display:block; }
-  .stage { width:100%; padding:0 3vw; }
+  .stage { width:100%; padding:env(safe-area-inset-top) 3vw 0; }
   header { width:100%; height:auto; padding:14px 0; grid-template-columns:1fr auto; gap:15px; }
   h1 { font-size:22px; }
   #actions { gap:6px; }

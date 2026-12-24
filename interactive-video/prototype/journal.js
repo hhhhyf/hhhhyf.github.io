@@ -192,9 +192,20 @@ function collectWord(word, originButton = null) {
     button.title = `${groups[groupOf(word)][0]} · ${word}`
   }
   if (mode === 'explore') updateExplorePins()
+  if (mode === 'journal' && act === 2) {
+    document.querySelector('.dossier-tools [data-do="outside"]')?.classList.toggle('has-new', outsideHasFresh())
+    document.querySelector('.dossier-tools [data-do="open-letter"]')?.classList.toggle('has-new', hasFreshInKeys(['letter']))
+  }
+  renderHeader()
   if (panel.open && !panel.querySelector('.ink.fresh')) {
     const hint = panel.querySelector('.collect-hint')
     if (hint) hint.remove()
+  }
+  if (panel.open && byId('mem-video')) {
+    for (const tab of panel.querySelectorAll('.mem-tabs button[data-do="section"]')) {
+      const chapter = memories.find(([, first]) => first === tab.dataset.id)
+      if (chapter) tab.classList.toggle('has-new', hasFreshInKeys(chapter.slice(1)))
+    }
   }
   flyToBag(word, originButton)
   showToast(`收入词袋：${word}`)
@@ -208,6 +219,32 @@ function spotComplete(key) {
     if (!collected.has(word)) return false
   }
   return true
+}
+
+function hasFreshInKeys(keys) {
+  for (const key of keys) {
+    const source = sources[key]
+    if (!source) continue
+    for (const word of source.words) {
+      if (!collected.has(word)) return true
+    }
+  }
+  return false
+}
+
+function floorHasFresh(floorNumber) {
+  return entries.some(([, source]) => source.pos && (source.floor || 1) === floorNumber && [...source.words].some(word => !collected.has(word)))
+}
+
+function recallHasFresh() {
+  return memories.some(([, ...keys]) => hasFreshInKeys(keys))
+}
+
+function outsideHasFresh() {
+  const keys = ['outside_priest', 'outside_mage', 'waist_bag']
+  if (collected.has('药水瓶') && !gavePotion) return true
+  if (gavePotion) keys.push('outside_gift')
+  return hasFreshInKeys(keys)
 }
 
 function updateExplorePins() {
@@ -268,15 +305,16 @@ function renderBanner() {
 }
 
 function renderHeader() {
+  const recallBadge = recallHasFresh() ? 'has-new' : ''
   if (mode === 'explore') {
     if (unlockedAct2) {
-      byId('chapters').innerHTML = `<button data-do="go-scene" data-id="1" aria-current="${act === 1 ? 'step' : 'false'}">一楼大厅</button>
-        <button data-do="go-scene" data-id="2" aria-current="${act === 2 ? 'step' : 'false'}">二楼客房</button>
-        <button data-do="outside">门外同一刻</button>`
+      byId('chapters').innerHTML = `<button class="${floorHasFresh(1) ? 'has-new' : ''}" data-do="go-scene" data-id="1" aria-current="${act === 1 ? 'step' : 'false'}">一楼大厅</button>
+        <button class="${floorHasFresh(2) ? 'has-new' : ''}" data-do="go-scene" data-id="2" aria-current="${act === 2 ? 'step' : 'false'}">二楼客房</button>
+        <button class="${outsideHasFresh() ? 'has-new' : ''}" data-do="outside">门外同一刻</button>`
     } else {
       byId('chapters').replaceChildren()
     }
-    byId('actions').innerHTML = '<button data-do="memory"><img src="art/watch.webp" width="224" height="88" alt="回忆"></button>'
+    byId('actions').innerHTML = `<button class="${recallBadge}" data-do="memory"><img src="art/watch.webp" width="224" height="88" alt="回忆"></button>`
     return
   }
   if (act === 2) {
@@ -291,7 +329,7 @@ function renderHeader() {
         <span>${step < reached ? icon('check') : ['I','II','III'][index]}</span>${label}</button>`
     }).join('<i></i>') + act2Tab
   }
-  byId('actions').innerHTML = `<button data-do="memory">${icon('clock')}回忆</button>
+  byId('actions').innerHTML = `<button class="${recallBadge}" data-do="memory">${icon('clock')}回忆</button>
     <button data-do="scene">${icon('place')}返回现场</button>`
 }
 
@@ -425,10 +463,11 @@ function inspectSpot(button) {
   renderBag()
   const hasFresh = [...source.words].some(word => !collected.has(word))
   const canCite = seekingWitness && reached === 1 && witnessKeys.includes(key)
+  const elfClip = key === 'elf' ? `<button class="secondary" data-do="clip" data-id="hair">${icon('play')}回听她刚才说的话</button>` : ''
   const buttons = canCite
     ? `<button class="primary" data-do="cite" data-id="${key}">${icon('quote')}作为座位证词并返回手记</button>
        <button class="secondary" data-do="close">继续探索</button>`
-    : '<button class="primary" data-do="close">继续探索</button>'
+    : `${elfClip}<button class="primary" data-do="close">继续探索</button>`
   openPanel(source.who, `<div class="observation">
     ${source.action ? `<p class="aside">${rich(source.action)}</p>` : ''}
     <p>${rich(source.line)}</p>
@@ -574,6 +613,11 @@ function placeAct2Word(blankId, word) {
   if (justSolved) act2Solved = true
   renderAct2Dossier()
   renderHeader()
+  if (nextEmpty && !justSolved) {
+    const nextGroup = act2Blanks[nextEmpty].group
+    const hasInGroup = [...collected].some(item => groupOf(item) === nextGroup)
+    if (hasInGroup) filter(nextGroup)
+  }
   if (justSolved) showAct2Ending()
 }
 
@@ -606,8 +650,8 @@ function renderAct2Dossier() {
     <div class="dossier-head">
       <div><h2>二楼推理卷宗</h2><p>结合一楼、二楼与酒馆门外收集的词条，补全案件真相。</p></div>
       <div class="dossier-tools">
-        <button class="secondary-mini" data-do="outside">${icon('place')}门外同一刻</button>
-        <button class="secondary-mini" data-do="open-letter">${icon('quote')}重读羊皮纸信</button>
+        <button class="secondary-mini ${outsideHasFresh() ? 'has-new' : ''}" data-do="outside">${icon('place')}门外同一刻</button>
+        <button class="secondary-mini ${hasFreshInKeys(['letter']) ? 'has-new' : ''}" data-do="open-letter">${icon('quote')}重读羊皮纸信</button>
       </div>
     </div>
     <div class="degree-bar" role="status">${statusHtml}</div>
@@ -934,8 +978,10 @@ function memory(key, play) {
   const index = memories.findIndex(chapter => chapter.includes(key))
   const [name, ...keys] = memories[index]
   const source = sources[key]
-  const tabs = memories.map(([label, first], position) =>
-    `<button data-do="section" data-id="${first}" aria-pressed="${position === index}">${label}</button>`).join('')
+  const tabs = memories.map(([label, first, ...rest], position) => {
+    const hasNew = hasFreshInKeys([first, ...rest])
+    return `<button class="${hasNew ? 'has-new' : ''}" data-do="section" data-id="${first}" aria-pressed="${position === index}">${label}</button>`
+  }).join('')
   keys.forEach(entry => known.add(entry))
   const print = keys.map(entry => {
     const item = sources[entry]
