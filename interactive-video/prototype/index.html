@@ -4,9 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>缺席的酒客 · 第一场推理手记</title>
-  <link rel="stylesheet" href="journal.css?v=clean-7">
-  <script src="journal.js?v=clean-7" defer></script>
+  <link rel="icon" href="art/wax.png" type="image/png">
+  <link rel="stylesheet" href="journal.css?v=i18n-3">
+  <script src="locales/zh-CN.js?v=i18n-3" defer></script>
+  <script src="locales/ja.js?v=i18n-3" defer></script>
+  <script src="locales/en.js?v=i18n-3" defer></script>
+  <script src="journal.js?v=i18n-3" defer></script>
   <link rel="preload" href="art/cover.webp" as="image">
+  <link rel="preload" href="art/outside-open.webp" as="image">
+  <link rel="preload" href="art/outside.webp" as="image">
+  <link rel="preload" href="art/waist-bag.webp" as="image">
   <link rel="preload" href="art/tavern.webp" as="image">
   <link rel="preload" href="art/floor2.webp" as="image">
 </head>
@@ -29,16 +36,20 @@
     <symbol id="all" viewBox="0 0 24 24"><path d="m12 2 4 4-4 4-4-4Zm0 12 4 4-4 4-4-4ZM2 12l4-4 4 4-4 4Zm12 0 4-4 4 4-4 4Z"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
     <symbol id="quote" viewBox="0 0 24 24"><path d="M10 5C6 5 3 8 3 13v5h7v-7H6q0-3 4-3Zm11 0c-4 0-7 3-7 8v5h7v-7h-4q0-3 4-3Z"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.04-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.04 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.04Z"/></symbol>
   </svg>
   <section id="title-screen" aria-label="游戏封面">
-    <img class="cover-art" src="art/cover.webp" alt="暮色中的酒馆正门微微敞开">
+    <img id="cover-art" class="cover-art" src="art/cover.webp" alt="暮色中的酒馆正门微微敞开">
     <div class="title-card">
-      <h1>闪光小队 · 酒馆序章</h1>
-      <p>暮色已至，酒馆正门微微敞开，点击进入互动剧情</p>
-      <button id="start-game" data-do="start"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>开始游戏</button>
+      <h1 id="cover-title">闪光小队 · 酒馆序章</h1>
+      <p id="cover-subtitle">暮色已至，酒馆正门微微敞开，点击进入互动剧情</p>
+      <div class="title-actions">
+        <button id="start-game" data-do="start"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span id="start-game-label">开始游戏</span></button>
+        <button id="open-settings" class="settings-btn" data-do="settings"><svg class="icon" aria-hidden="true"><use href="#gear"/></svg><span id="open-settings-label">设置</span></button>
+      </div>
     </div>
   </section>
-  <video id="film" hidden aria-label="剧情动画" playsinline preload="auto" poster="art/opening.webp" src="tavern-45s.mp4" data-act2="scene02-30s.mp4"></video>
+  <video id="film" hidden aria-label="剧情动画" playsinline preload="auto" poster="art/outside-open.webp" src="movies/shot_full_onetake_45s_1080p.mp4" data-act0="movies/tavern_outside_1080p.mp4" data-act2="movies/second_floor_door.mp4" data-ending="movies/dawn_departure_ending_1080p.mp4"></video>
   <div id="opening" hidden>
     <div class="film-tools">
       <button id="unmute" hidden>开启声音</button>
@@ -47,9 +58,32 @@
     <button id="play-film" hidden>播放开场</button>
     <div id="subtitle" aria-live="polite" hidden></div>
   </div>
+  <section id="epilogue-end" hidden aria-label="序章完结">
+    <div class="epilogue-inner">
+      <h1 id="epilogue-title" class="epilogue-title">闪光小队</h1>
+      <span class="epilogue-ornament" aria-hidden="true">✦</span>
+      <p id="epilogue-sub" class="epilogue-sub">序章完</p>
+      <div class="epilogue-actions">
+        <button id="epilogue-report" data-do="act2-ending">查看结案报告</button>
+        <button id="epilogue-replay" data-do="opening-ending">重看结局动画</button>
+        <button id="epilogue-return" data-do="epilogue-return">回到现场</button>
+        <button id="epilogue-reset" data-do="reset">从头重玩</button>
+      </div>
+    </div>
+  </section>
+  <div id="verdict-ceremony" hidden aria-live="polite" aria-label="真相大白">
+    <div class="ceremony-dust" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="ceremony-card">
+      <div class="ceremony-seal" aria-hidden="true"></div>
+      <p id="ceremony-title" class="ceremony-title">真相大白</p>
+      <p id="ceremony-sub" class="ceremony-sub">案情水落石出 · 迎来次日黎明</p>
+    </div>
+  </div>
   <div class="stage" hidden>
     <header>
-      <h1><svg class="icon"><use href="#book"/></svg>缺席的酒客</h1>
+      <h1><svg class="icon"><use href="#book"/></svg><span id="stage-title">缺席的酒客</span></h1>
       <nav id="chapters" aria-label="推理进度"></nav>
       <div id="actions"></div>
     </header>
@@ -58,8 +92,8 @@
     <main id="desk"></main>
     <section class="bag" aria-label="词袋">
       <div class="tools" id="filters">
-        <h2><svg class="icon"><use href="#quill"/></svg>词袋</h2>
-        <button class="help" data-do="help" title="七色词袋说明" aria-label="七色词袋说明">?</button>
+        <h2><svg class="icon"><use href="#quill"/></svg><span id="bag-title">词袋</span></h2>
+        <button id="bag-help" class="help" data-do="help" title="七色词袋说明" aria-label="七色词袋说明">?</button>
         <div id="categories" role="group" aria-label="词类筛选"></div>
         <label class="search">
           <svg class="icon"><use href="#find"/></svg>
@@ -67,17 +101,17 @@
           <kbd>/</kbd>
         </label>
       </div>
-      <button id="bag-toggle" data-do="bag" aria-controls="filters" aria-expanded="false"><svg class="icon"><use href="#quill"/></svg>词袋</button>
+      <button id="bag-toggle" data-do="bag" aria-controls="filters" aria-expanded="false"><svg class="icon"><use href="#quill"/></svg><span id="bag-toggle-label">词袋</span></button>
       <div class="shelf">
-        <button data-do="prev" aria-label="前一页词条" class="turn">‹</button>
+        <button id="words-prev" data-do="prev" aria-label="前一页词条" class="turn">‹</button>
         <div id="words" aria-live="polite"></div>
-        <button data-do="next" aria-label="后一页词条" class="turn">›</button>
+        <button id="words-next" data-do="next" aria-label="后一页词条" class="turn">›</button>
       </div>
-      <button id="open-journal" data-do="journal"><img src="art/journal.webp" width="254" height="88" alt="推理手记"></button>
+      <button id="open-journal" class="plaque-btn journal-plaque" data-do="journal"><svg class="icon" aria-hidden="true"><use href="#book"/></svg><span id="open-journal-label">推理手记</span></button>
     </section>
   </div>
   <dialog aria-labelledby="dialog-title">
-    <button class="close" data-do="close" aria-label="关闭"><svg class="icon"><use href="#close"/></svg></button>
+    <button id="dialog-close" class="close" data-do="close" aria-label="关闭"><svg class="icon"><use href="#close"/></svg></button>
     <div id="detail"></div>
   </dialog>
 </body>

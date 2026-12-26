@@ -1,66 +1,90 @@
-const groups = {
-  place: ['地点', '褐', '楼层、房间、桌位等可以指认的位置。'],
-  person: ['人物', '蓝', '姓名或已见过的称呼，未查明的名字不提前出现。'],
-  item: ['物品', '绿', '能拿取或查看的东西，如啤酒、托盘。'],
-  action: ['行为', '红', '有对象和结果的动作，如灌醉。进入、退出、上楼不算。'],
-  job: ['职业', '黄', '身份与职业，如战士、盾卫。'],
-  group: ['组织', '紫', '队伍、王室等有名称的团体。'],
-  other: ['其他', '白', '在正文中点白词，可填任意格。不设白格，仍须符合证据。']
+const LOCALES = window.TAVERN_LOCALES || {}
+const LOCALE_ORDER = ['zh-CN', 'ja', 'en'].filter(code => LOCALES[code])
+const STORAGE_KEY = 'tavern_lang'
+
+function normalizeLang(raw) {
+  if (!raw) return ''
+  const lower = String(raw).trim().toLowerCase()
+  if (lower.startsWith('ja')) return 'ja'
+  if (lower.startsWith('en')) return 'en'
+  if (lower.startsWith('zh')) return 'zh-CN'
+  return LOCALES[raw] ? raw : ''
 }
 
+function detectInitialLang() {
+  try {
+    const param = new URLSearchParams(location.search).get('lang')
+    const fromParam = normalizeLang(param)
+    if (fromParam && LOCALES[fromParam]) return fromParam
+  } catch {}
+  try {
+    const saved = normalizeLang(localStorage.getItem(STORAGE_KEY))
+    if (saved && LOCALES[saved]) return saved
+  } catch {}
+  const nav = normalizeLang(navigator.language || navigator.userLanguage)
+  if (nav && LOCALES[nav]) return nav
+  return 'zh-CN'
+}
+
+let currentLang = detectInitialLang()
+const L = () => LOCALES[currentLang] || LOCALES['zh-CN']
+const U = () => L().ui
+
 const vocabulary = {
-  place: ['酒馆', '前桌', '二楼'],
-  person: ['艾尔', '克里斯汀', '壮汉', '海因茨', '瘦个子', '崔斯特', '乔瑟夫', '金利', '乔斯达'],
-  item: ['啤酒', '托盘', '酒杯', '药水瓶', '信件', '药水', '腰包', '缩小药水', '盔甲'],
-  action: ['灌醉', '杀死', '偷窃'],
-  job: ['寻林客', '战士', '盾卫', '神官', '魔法师'],
-  group: ['闪光小队', '王室'],
-  other: ['扳手腕', '金发', '矮人', '紫眸']
+  place: ['tavern', 'front_table', 'second_floor'],
+  person: ['elle', 'kristin', 'brawny_man', 'heinz', 'thin_man', 'trist', 'joseph', 'kinli', 'joestar'],
+  item: ['beer', 'tray', 'mug', 'potion_bottle', 'letter', 'waist_bag', 'shrink_potion', 'armor'],
+  action: ['get_drunk', 'kill', 'steal'],
+  job: ['ranger', 'warrior', 'shieldbearer', 'cleric', 'mage'],
+  group: ['flash_party', 'royalty'],
+  other: ['arm_wrestling', 'blonde', 'dwarf', 'violet_eyes']
 }
 const wordGroup = new Map(Object.entries(vocabulary).flatMap(([group, words]) => words.map(word => [word, group])))
 
-const sources = {
-  hall: { who: '大厅', art: 'tavern', line: '[酒馆]里，庆功的酒客还在欢呼。' },
-  serve: { who: '邻桌的酒客', art: 'hall', time: [8.15, 10.48], line: '“[艾尔]小姐，来对这边笑一个！”' },
-  mug: { who: '端着托盘的侍女', art: 'hall', time: [10.55, 11.68], line: '“您的[啤酒]。”' },
-  call: { who: '另一位酒客', art: 'hall', time: [11.70, 14.25], line: '“你给我闪开，挡着我看[艾尔]了！”' },
-  cheer: { who: '起哄的酒客', art: 'elf', time: [15.94, 18.62], line: '“再来一个，变[金发]试试！”' },
-  hair: { who: '长发精灵', art: 'elf', time: [19.08, 25.16], line: '“我就知道你们喜欢[克里斯汀]的发色，金色可不适合[寻林客]在野外隐蔽啊。”', action: '长发精灵微笑着望向起哄的酒客。' },
-  dare: { who: '醉醺醺的壮汉', art: 'duel', time: [28.22, 34.65], tag: '壮汉', line: '“[海因茨]呢？我要和他比[扳手腕]，他怎么就跑了！真是一点[战士]的荣耀都没有的家伙！”', action: '醉醺醺的[壮汉]拍着桌子朝前桌大喊。' },
-  loss: { who: '邻桌的瘦个子', art: 'reply', time: [34.66, 36.36], tag: '瘦个子', line: '“你早就输给[海因茨]了……”', action: '[瘦个子]转向[壮汉]，笑着答道。' },
-  boast: { who: '红胡子矮人', art: 'toast', time: [41.62, 45.04], line: '“还有谁！这次的[扳手腕]冠军是我的了！”', action: '红胡子矮人举起[酒杯]，朝大厅里的酒客喊话。' },
-  point: { who: '邻桌的瘦个子', art: 'point', time: [36.36, 39.55], tag: '瘦个子', line: '“……他都被他们小队的[盾卫][灌醉|灌趴下]，去[二楼]休息了。”', action: '[瘦个子]伸出手臂，指向画面右侧的楼梯。' },
-  poster: { who: '庆功告示', line: '庆祝[闪光小队]的成立，[酒馆]全场[啤酒] 88 折。', pos: [9, 13] },
-  maid: { who: '送酒的侍女', line: '酒客们朝端[托盘]的姑娘喊“[艾尔]小姐”。她放下两杯[啤酒]就走了。', pos: [15, 41] },
-  dark: { who: '黑发青年', line: '“[海因茨]刚才还坐在这儿。你听见邻桌在吵什么了吗？”', action: '青年朝[前桌]的空座努了努嘴。', pos: [29, 70] },
-  elf: { who: '长发精灵', line: '精灵坐在[前桌]，握着一杯[啤酒]。刚才她打了两次响指，长发变成了[金发|金色]。', pos: [45, 62] },
-  dwarf: { who: '红胡子矮人', line: '矮人高举[酒杯]：“还有谁！这次的[扳手腕]冠军是我的了！”', pos: [68, 44] },
-  fair: { who: '金发少年', line: '“谁敢跟他们队的[盾卫]拼酒？连老板都劝他慢点喝。”', action: '少年坐在[前桌]，捧着[酒杯]笑了。', pos: [86, 71] },
-  door: { who: '木门', line: '门紧闭着。大厅的喧闹声盖过了别的动静。', pos: [84, 19] },
-  quiver: { who: '森林箭袋', floor: 2, line: '翻倒的矮凳旁斜靠着一只藤叶纹皮箭袋，里面插着墨绿箭羽。', pos: [20, 48] },
-  bottles: { who: '两只药水瓶', floor: 2, line: '地板上放着两只完整的[药水瓶]，瓶塞都已打开；其中一只已经喝光，另一只还剩少许绿色液体，正从瓶口淌出。', pos: [22, 76] },
-  armor: { who: '散落的盔甲', floor: 2, line: '凌乱的房间内，至少两套拆散的[盔甲]散落一地：一组特别粗短宽厚，另一组明显细长狭窄。', pos: [93, 49] },
-  cord: { who: '细绳与金属握柄', floor: 2, line: '他手中的绳子极细，像是某种弓弦，却异常坚韧；男子只敢攥住两端的金属，生怕割伤手掌——金属柄上刻着“[崔斯特]”。', pos: [47, 50] },
-  attacker: { who: '红发紫眸男子', floor: 2, line: '骑在身下人背上的红发男子，[紫眸|紫色眼眸]中尽是狠戾之色。手臂覆着偏宽不合身的钢护臂；红发散开后，露出一张与身下人有七八分相似的脸。他正试图用细绳[杀死]身下的人。', pos: [62, 24] },
-  letter: { who: '怀中露出的卷信', floor: 2, action: '男子用力过猛，一卷[信件]从他深绿衣襟中挤出上半截。', line: '调皮鬼[乔瑟夫]，如果我回来后，你的变身药剂依然制作不过关，还敢[偷窃]别人的成品糊弄我，那我就要让[金利]把你摁在盾牌上，狠狠地抽你的屁股。你的哥哥——成功的[魔法师]、[闪光小队]的成员、独自成功制作了六瓶[药水]并获[王室]嘉奖的[乔斯达]', pos: [53.5, 35.5] },
-  victim: { who: '被压制的红发男子', floor: 2, line: '身下的红发[矮人|侏儒]身体粗壮，面色红得发紫，短小的双手无力地抓着对方偏宽的钢护臂；嘴角泛出的鲜血与胡须上的绿色液体混在一起。', pos: [46, 67] },
-  outside_priest: { who: '酒馆门外 · 金发神官', line: '一位[金发][神官]将[酒馆]厚木门推开少许，回头看向同伴的[紫眸]笑道：“就不该和那群贵族耽误那么长时间，特别是那个发言冗长的老家伙，我已经在脑子里[杀死]他无数次了。”' },
-  outside_mage: { who: '酒馆门外 · 红发魔法师', line: '跟在她身后的红发[魔法师]一边皱眉翻找自己的[腰包]，一边翻了个白眼吐槽道：“你是酒瘾又犯了吧。”' },
-  waist_bag: { who: '魔法师的腰包', line: '腰包内装满了施法材料。内侧有六个槽，只有四个槽各放着一瓶[药水]：龙息药水、生命药剂、转化合剂、炽火胶。另外两格已经空了。' },
-  outside_gift: { who: '红发魔法师 · 辨认药瓶', line: '红发[魔法师]接过[药水瓶]，打开嗅了嗅，惊讶地道：“这正是我丢失的[缩小药水]，你在哪里找到的？”' }
+const sourceMeta = {
+  hall: { art: 'tavern' },
+  serve: { art: 'hall', time: [8.15, 10.48] },
+  mug: { art: 'hall', time: [10.55, 11.68] },
+  call: { art: 'hall', time: [11.70, 14.25] },
+  cheer: { art: 'elf', time: [15.94, 18.62] },
+  hair: { art: 'elf', time: [19.08, 25.16] },
+  dare: { art: 'duel', time: [28.22, 34.65] },
+  loss: { art: 'reply', time: [34.66, 36.36] },
+  boast: { art: 'toast', time: [41.62, 45.04] },
+  point: { art: 'point', time: [36.36, 39.55] },
+  poster: { pos: [9, 13] },
+  maid: { pos: [15, 41] },
+  dark: { pos: [29, 70] },
+  elf: { pos: [45, 62] },
+  dwarf: { pos: [68, 44] },
+  fair: { pos: [86, 71] },
+  door: { pos: [84, 19] },
+  quiver: { floor: 2, pos: [20, 48] },
+  bottles: { floor: 2, pos: [22, 76] },
+  armor: { floor: 2, pos: [93, 49] },
+  cord: { floor: 2, pos: [47, 50] },
+  attacker: { floor: 2, pos: [62, 24] },
+  letter: { floor: 2, pos: [53.5, 35.5] },
+  victim: { floor: 2, pos: [46, 67] },
+  outside_door: { floor: 0, pos: [47.5, 47.0] },
+  outside_priest: { floor: 0, art: 'outside-open', time: [0.0, 5.54], videoAct: 0, pos: [34.5, 36.0] },
+  outside_mage: { floor: 0, art: 'outside', time: [5.54, 10.6], videoAct: 0, pos: [80.3, 30.5] },
+  waist_bag: { floor: 0, art: 'waist-bag', pos: [83.8, 52.5] },
+  outside_gift: {}
 }
+
 const act2Blanks = {
-  q1_actor: { group: 'person', answers: ['乔瑟夫'] },
-  q1_place_1: { group: 'place', answers: ['酒馆'] },
-  q1_place_2: { group: 'place', answers: ['二楼'] },
-  q1_action: { group: 'action', answers: ['杀死'] },
-  q1_target: { group: 'person', answers: ['海因茨'] },
-  q2_actor: { group: 'person', answers: ['乔瑟夫'] },
-  q2_org: { group: 'group', answers: ['闪光小队'] },
-  q2_action: { group: 'action', answers: ['偷窃'] },
-  q2_owner: { group: 'person', answers: ['乔斯达'] },
-  q2_item: { group: 'item', answers: ['药水'] },
-  q3_org: { group: 'group', answers: ['闪光小队'] },
+  q1_actor: { group: 'person', answers: ['joseph'] },
+  q1_place_1: { group: 'place', answers: ['tavern'] },
+  q1_place_2: { group: 'place', answers: ['second_floor'] },
+  q1_action: { group: 'action', answers: ['kill'] },
+  q1_target: { group: 'person', answers: ['heinz'] },
+  q2_actor: { group: 'person', answers: ['joseph'] },
+  q2_org: { group: 'group', answers: ['flash_party'] },
+  q2_action: { group: 'action', answers: ['steal'] },
+  q2_owner: { group: 'person', answers: ['joestar'] },
+  q2_item: { group: 'item', answers: ['shrink_potion'] },
+  q3_org: { group: 'group', answers: ['flash_party'] },
   q3_p1: { group: 'person' }, q3_j1: { group: 'job' },
   q3_p2: { group: 'person' }, q3_j2: { group: 'job' },
   q3_p3: { group: 'person' }, q3_j3: { group: 'job' },
@@ -68,50 +92,27 @@ const act2Blanks = {
   q3_p5: { group: 'person' }, q3_j5: { group: 'job' }
 }
 const act2PairSlots = [['q3_p1', 'q3_j1'], ['q3_p2', 'q3_j2'], ['q3_p3', 'q3_j3'], ['q3_p4', 'q3_j4'], ['q3_p5', 'q3_j5']]
-const act2Pairs = new Set(['海因茨|战士', '乔斯达|魔法师', '克里斯汀|神官', '崔斯特|寻林客', '金利|盾卫'])
-const act2Questions = [
-  {
-    title: '1. 案发经过',
-    rows: [[{ blank: 'q1_actor' }, '在', { blank: 'q1_place_1' }, { blank: 'q1_place_2' }, { blank: 'q1_action' }, '了', { blank: 'q1_target' }]]
-  },
-  {
-    title: '2. 动机与手段',
-    rows: [[{ blank: 'q2_actor' }, '杀人的目的是混入', { blank: 'q2_org' }, '，为此他', { blank: 'q2_action' }, '了', { blank: 'q2_owner' }, '的', { blank: 'q2_item' }]]
-  },
-  {
-    title: '3. 闪光小队成员（顺序不限）',
-    rows: [
-      [{ blank: 'q3_org' }, '的成员有：'],
-      [{ blank: 'q3_p1' }, { blank: 'q3_j1' }, '、', { blank: 'q3_p2' }, { blank: 'q3_j2' }],
-      [{ blank: 'q3_p3' }, { blank: 'q3_j3' }, '、', { blank: 'q3_p4' }, { blank: 'q3_j4' }],
-      [{ blank: 'q3_p5' }, { blank: 'q3_j5' }]
-    ]
-  }
+const act2Pairs = new Set(['heinz|warrior', 'joestar|mage', 'kristin|cleric', 'trist|ranger', 'kinli|shieldbearer'])
+const act2QuestionIds = [
+  ['q1_actor', 'q1_place_1', 'q1_place_2', 'q1_action', 'q1_target'],
+  ['q2_actor', 'q2_org', 'q2_action', 'q2_owner', 'q2_item'],
+  ['q3_org', 'q3_p1', 'q3_j1', 'q3_p2', 'q3_j2', 'q3_p3', 'q3_j3', 'q3_p4', 'q3_j4', 'q3_p5', 'q3_j5']
 ]
-const memories = [
-  ['席间送酒', 'serve', 'mug', 'call'],
-  ['精灵的响指', 'cheer', 'hair'],
-  ['邻桌的叫阵', 'dare'],
-  ['同伴的回答', 'loss', 'point'],
-  ['最后的冠军', 'boast']
+const memoryGroups = [
+  ['outside_priest', 'outside_mage'],
+  ['serve', 'mug', 'call'],
+  ['cheer', 'hair'],
+  ['dare'],
+  ['loss', 'point'],
+  ['boast']
 ]
-const destinations = {
-  counter: ['吧台', 15, 36, '这里是送酒的地方。再看他手指的方向。'],
-  hearth: ['壁炉', 30, 26, '壁炉在左边。瘦个子是往哪边指的？'],
-  table: ['前桌', 59, 80, '那是他刚才坐的地方。后来呢？'],
-  door: ['楼梯尽头的木门', 84, 19]
+const destinationCoords = {
+  counter: [15, 36],
+  hearth: [30, 26],
+  table: [59, 80],
+  door: [84, 19]
 }
 const witnessKeys = ['dark', 'fair', 'dwarf']
-const captions = [
-  { start: 8.15, end: 10.48, text: '艾尔小姐，来对这边笑一个！', breaks: [] },
-  { start: 10.55, end: 11.68, text: '您的啤酒。', breaks: [] },
-  { start: 11.7, end: 14.25, text: '你给我闪开，挡着我看艾尔了！', breaks: [] },
-  { start: 15.94, end: 18.62, text: '再来一个，变金发试试！', breaks: [] },
-  { start: 19.08, end: 25.16, text: '我就知道你们喜欢克里斯汀的发色，金色可不适合寻林客在野外隐蔽啊。', breaks: [[22.0, 16]] },
-  { start: 28.22, end: 34.65, text: '海因茨呢？我要和他比扳手腕，他怎么就跑了！真是一点战士的荣耀都没有的家伙！', breaks: [[29.95, 5], [32.36, 21]] },
-  { start: 34.66, end: 39.55, text: '你早就输给海因茨了，他都被他们小队的盾卫灌趴下，去二楼休息了。', breaks: [[36.36, 10], [38.34, 24]] },
-  { start: 41.62, end: 45.04, text: '还有谁！这次的扳手腕冠军是我的了！', breaks: [] }
-]
 
 const byId = name => document.getElementById(name)
 const panel = document.querySelector('dialog')
@@ -120,27 +121,212 @@ const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"/
 const clock = value => '00:' + String(Math.floor(value)).padStart(2, '0')
 const ornament = '<span class="ornament" aria-hidden="true">✦</span>'
 const title = value => `<h2>${value}</h2>${ornament}`
-const groupOf = word => wordGroup.get(word)
+const groupOf = wordId => wordGroup.get(wordId)
+const groupInfo = group => L().groups[group]
+const wordLabel = (wordId, form = null) => {
+  if (!wordId) return ''
+  if (form && L().wordForms?.[form]?.[wordId]) return L().wordForms[form][wordId]
+  return L().words[wordId] || wordId
+}
+const getSource = key => ({ ...sourceMeta[key], ...L().sources[key], words: sourceWords[key] })
 const mark = /\[([^\]|]+)(?:\|([^\]]+))?\]/g
-const collected = new Set()
-const rich = line => line.replace(mark, (match, word, label) => {
-  const group = groupOf(word)
-  const saved = collected.has(word)
-  return `<button data-do="word" data-id="${word}" class="ink ${group} ${saved ? 'saved' : 'fresh'}" title="${saved ? groups[group][0] + ' · ' + word : '点击收入词袋 · ' + groups[group][0]}">${label || word}</button>`
-})
-const art = key => `art/${sources[key].art || 'tavern'}.webp`
-const known = new Set()
-const entries = Object.entries(sources)
-for (const [, source] of entries) {
-  source.words = new Set(Array.from((source.line + (source.action || '')).matchAll(mark), found => found[1]))
+
+const sourceEntries = Object.entries(sourceMeta)
+const sourceWords = {}
+for (const [key] of sourceEntries) {
+  const baseSrc = (LOCALES['zh-CN'] || L()).sources[key]
+  sourceWords[key] = new Set(Array.from(((baseSrc?.line || '') + (baseSrc?.action || '')).matchAll(mark), found => found[1]))
 }
 
-function flyToBag(word, originButton) {
+const collected = new Set()
+const wordOwned = wordId => collected.has(wordId) || (wordId === 'potion_bottle' && gavePotion)
+
+const plain = line => (line || '').replace(mark, (_, wordId, label) => label || wordLabel(wordId))
+
+const rich = line => (line || '').replace(mark, (_, wordId, label) => {
+  const group = groupOf(wordId)
+  const saved = wordOwned(wordId)
+  const displayWord = wordLabel(wordId)
+  const gName = groupInfo(group)[0]
+  return `<button data-do="word" data-id="${wordId}" class="ink ${group} ${saved ? 'saved' : 'fresh'}" title="${saved ? U().inkTitleSaved(gName, displayWord) : U().inkTitleFresh(gName)}">${label || displayWord}</button>`
+})
+
+const LOCALE_DISPLAY_NAMES = {
+  'zh-CN': '简体中文',
+  ja: '日本語',
+  en: 'English'
+}
+
+function langOptionsHtml() {
+  return `<div class="lang-options" role="group" aria-label="${U().langAria}">${LOCALE_ORDER.map(code => {
+    const active = code === currentLang
+    return `<button type="button" class="lang-option" data-do="lang" data-id="${code}" aria-pressed="${active}">
+      <span class="lang-option-check">${active ? icon('check') : ''}</span>
+      <span>${LOCALE_DISPLAY_NAMES[code] || LOCALES[code].label}</span>
+    </button>`
+  }).join('')}</div>`
+}
+
+function openSettings() {
+  const ui = U()
+  reopenPanel = () => openSettings()
+  openPanel(ui.settingsTitle, `<div class="settings-panel">
+    <div class="settings-section">
+      <h3>${ui.settingsLangLabel}</h3>
+      <p class="guide">${ui.settingsLangHint}</p>
+      ${langOptionsHtml()}
+    </div>
+    <div class="dialog-actions">
+      <button class="primary" data-do="close">${ui.settingsDone}</button>
+    </div>
+  </div>`)
+}
+
+function updateStaticLanguageDOM() {
+  const loc = L()
+  const ui = U()
+  document.documentElement.lang = loc.htmlLang
+  document.title = loc.docTitle
+
+  byId('title-screen').setAttribute('aria-label', ui.coverAria)
+  byId('cover-art').alt = ui.coverAlt
+  byId('cover-title').textContent = ui.coverTitle
+  byId('cover-subtitle').textContent = ui.coverSubtitle
+  byId('start-game-label').textContent = ui.startGame
+  byId('open-settings-label').textContent = ui.settingsBtn
+
+  byId('film').setAttribute('aria-label', ui.filmAria)
+  byId('unmute').textContent = ui.unmute
+  byId('skip').textContent = openingAct === 3 ? ui.skipEnding : ui.skipOpening
+  if (!playFilm.hidden) offerPlayback()
+
+  byId('epilogue-end').setAttribute('aria-label', ui.epilogueAria)
+  byId('epilogue-title').textContent = ui.epilogueTitle
+  byId('epilogue-sub').textContent = ui.epilogueSub
+  byId('epilogue-report').textContent = ui.viewReport
+  byId('epilogue-replay').textContent = ui.replayEnding
+  byId('epilogue-return').textContent = ui.returnToScene
+  byId('epilogue-reset').textContent = ui.replayFromStart
+
+  byId('verdict-ceremony').setAttribute('aria-label', ui.ceremonyAria)
+  byId('ceremony-title').textContent = ui.ceremonyTitle
+  byId('ceremony-sub').textContent = ui.ceremonySub
+
+  byId('stage-title').textContent = ui.stageTitle
+  byId('chapters').setAttribute('aria-label', ui.progressAria)
+  document.querySelector('.bag').setAttribute('aria-label', ui.bagAria)
+  byId('bag-title').textContent = ui.bagTitle
+  byId('bag-help').title = ui.bagHelpTitle
+  byId('bag-help').setAttribute('aria-label', ui.bagHelpTitle)
+  byId('categories').setAttribute('aria-label', ui.categoriesAria)
+  query.placeholder = ui.searchPlaceholder
+  query.setAttribute('aria-label', ui.searchPlaceholder)
+  byId('bag-toggle-label').textContent = ui.bagTitle
+  byId('words-prev').setAttribute('aria-label', ui.prevWordsAria)
+  byId('words-next').setAttribute('aria-label', ui.nextWordsAria)
+  byId('open-journal-label').textContent = ui.openJournal
+  byId('dialog-close').setAttribute('aria-label', ui.closeAria)
+}
+
+// Pure Web Audio synth SFX (quill paper, wooden tile snap, wax seal thump, grand reveal chord)
+const sfx = (() => {
+  let ctx = null
+  const getCtx = () => {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext
+    if (!AudioCtx) return null
+    if (!ctx) ctx = new AudioCtx()
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+    return ctx
+  }
+  const tone = (freq, start, dur, type = 'sine', gainPeak = 0.08, endFreq = null) => {
+    const c = getCtx()
+    if (!c) return
+    const t = c.currentTime + start
+    const osc = c.createOscillator()
+    const g = c.createGain()
+    osc.type = type
+    osc.frequency.setValueAtTime(freq, t)
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur)
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(gainPeak, t + 0.012)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    osc.connect(g).connect(c.destination)
+    osc.start(t)
+    osc.stop(t + dur + 0.02)
+  }
+  const noiseBurst = (start, dur, centerFreq, gainPeak) => {
+    const c = getCtx()
+    if (!c) return
+    const t = c.currentTime + start
+    const len = Math.max(1, Math.floor(c.sampleRate * dur))
+    const buf = c.createBuffer(1, len, c.sampleRate)
+    const data = buf.getChannelData(0)
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len)
+    const src = c.createBufferSource()
+    src.buffer = buf
+    const filter = c.createBiquadFilter()
+    filter.type = 'bandpass'
+    filter.frequency.setValueAtTime(centerFreq, t)
+    filter.Q.setValueAtTime(1.6, t)
+    const g = c.createGain()
+    g.gain.setValueAtTime(gainPeak, t)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    src.connect(filter).connect(g).connect(c.destination)
+    src.start(t)
+  }
+  return {
+    collect() {
+      try {
+        noiseBurst(0, 0.09, 2600, 0.06)
+        tone(660, 0.02, 0.14, 'triangle', 0.045, 880)
+      } catch {}
+    },
+    place() {
+      try {
+        noiseBurst(0, 0.045, 1400, 0.05)
+        tone(340, 0, 0.08, 'triangle', 0.07, 190)
+      } catch {}
+    },
+    error() {
+      try {
+        tone(175, 0, 0.16, 'triangle', 0.065, 125)
+      } catch {}
+    },
+    sectionSeal() {
+      try {
+        noiseBurst(0, 0.08, 420, 0.12)
+        tone(125, 0, 0.18, 'sine', 0.15, 58)
+        tone(523.25, 0.07, 0.36, 'triangle', 0.075)
+        tone(783.99, 0.15, 0.48, 'sine', 0.065)
+      } catch {}
+    },
+    grandReveal() {
+      try {
+        noiseBurst(0.06, 0.12, 320, 0.18)
+        tone(110, 0.06, 0.28, 'sine', 0.22, 48)
+        tone(523.25, 0.18, 0.95, 'triangle', 0.075)
+        tone(659.25, 0.28, 1.05, 'triangle', 0.07)
+        tone(783.99, 0.38, 1.15, 'sine', 0.07)
+        tone(1046.5, 0.50, 1.35, 'sine', 0.055)
+      } catch {}
+    }
+  }
+})()
+
+const art = key => {
+  const artName = sourceMeta[key]?.art || 'tavern'
+  if (artName === 'tavern' && L().sceneArt?.tavern) return L().sceneArt.tavern
+  if (artName === 'outside' && L().sceneArt?.outside) return L().sceneArt.outside
+  return `art/${artName}.webp`
+}
+const known = new Set()
+
+function flyToBag(wordId, originButton) {
   if (!originButton) return
   const startRect = originButton.getBoundingClientRect()
   if (!startRect.width && !startRect.height) return
-  const group = groupOf(word)
-  const chipTarget = view.querySelector(`button[data-do="word"][data-id="${word}"]`)?.closest('.chip')
+  const group = groupOf(wordId)
+  const chipTarget = view.querySelector(`button[data-do="word"][data-id="${wordId}"]`)?.closest('.chip')
   const bagEl = document.querySelector('.bag')
   const destEl = (chipTarget && chipTarget.getBoundingClientRect().width > 0)
     ? chipTarget
@@ -150,7 +336,7 @@ function flyToBag(word, originButton) {
     : { left: window.innerWidth * 0.5, top: window.innerHeight - 36, width: 0, height: 0 }
   const flyer = document.createElement('span')
   flyer.className = `chip ${group} flying`
-  flyer.innerHTML = icon(group) + word
+  flyer.innerHTML = icon(group) + wordLabel(wordId)
   const host = panel.open ? panel : document.body
   host.append(flyer)
   const flyRect = flyer.getBoundingClientRect()
@@ -180,16 +366,19 @@ function flyToBag(word, originButton) {
   }
 }
 
-function collectWord(word, originButton = null) {
-  if (!wordGroup.has(word) || collected.has(word)) return false
-  collected.add(word)
+function collectWord(wordId, originButton = null) {
+  if (!wordGroup.has(wordId) || wordOwned(wordId)) return false
+  collected.add(wordId)
+  sfx.collect()
   renderBag()
-  const addedChip = view.querySelector(`button[data-do="word"][data-id="${word}"]`)?.closest('.chip')
+  const addedChip = view.querySelector(`button[data-do="word"][data-id="${wordId}"]`)?.closest('.chip')
   if (addedChip) addedChip.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' })
-  for (const button of document.querySelectorAll(`button.ink[data-id="${word}"]`)) {
+  const gName = groupInfo(groupOf(wordId))[0]
+  const label = wordLabel(wordId)
+  for (const button of document.querySelectorAll(`button.ink[data-id="${wordId}"]`)) {
     button.classList.remove('fresh')
     button.classList.add('saved')
-    button.title = `${groups[groupOf(word)][0]} · ${word}`
+    button.title = U().inkTitleSaved(gName, label)
   }
   if (mode === 'explore') updateExplorePins()
   if (mode === 'journal' && act === 2) {
@@ -203,46 +392,56 @@ function collectWord(word, originButton = null) {
   }
   if (panel.open && byId('mem-video')) {
     for (const tab of panel.querySelectorAll('.mem-tabs button[data-do="section"]')) {
-      const chapter = memories.find(([, first]) => first === tab.dataset.id)
+      const chapter = visibleMemories().find(([, first]) => first === tab.dataset.id)
       if (chapter) tab.classList.toggle('has-new', hasFreshInKeys(chapter.slice(1)))
     }
   }
-  flyToBag(word, originButton)
-  showToast(`收入词袋：${word}`)
+  flyToBag(wordId, originButton)
+  showToast(U().toastCollected(label))
   return true
 }
 
 function spotComplete(key) {
   if (!known.has(key)) return false
-  const source = sources[key]
-  for (const word of source.words) {
-    if (!collected.has(word)) return false
+  if (key === 'outside_mage') {
+    if (collected.has('potion_bottle') && !gavePotion) return false
+    if (gavePotion && !spotComplete('outside_gift')) return false
+  }
+  for (const wordId of sourceWords[key]) {
+    if (!wordOwned(wordId)) return false
   }
   return true
 }
 
 function hasFreshInKeys(keys) {
   for (const key of keys) {
-    const source = sources[key]
-    if (!source) continue
-    for (const word of source.words) {
-      if (!collected.has(word)) return true
+    const words = sourceWords[key]
+    if (!words) continue
+    for (const wordId of words) {
+      if (!wordOwned(wordId)) return true
     }
   }
   return false
 }
 
 function floorHasFresh(floorNumber) {
-  return entries.some(([, source]) => source.pos && (source.floor || 1) === floorNumber && [...source.words].some(word => !collected.has(word)))
+  if (floorNumber === 0) return outsideHasFresh()
+  return sourceEntries.some(([key, meta]) => meta.pos && (meta.floor ?? 1) === floorNumber && [...sourceWords[key]].some(wordId => !wordOwned(wordId)))
+}
+
+function visibleMemories() {
+  const names = L().memories
+  const all = memoryGroups.map((keys, index) => [names[index], ...keys])
+  return unlockedAct1 ? all : [all[0]]
 }
 
 function recallHasFresh() {
-  return memories.some(([, ...keys]) => hasFreshInKeys(keys))
+  return visibleMemories().some(([, ...keys]) => hasFreshInKeys(keys))
 }
 
 function outsideHasFresh() {
   const keys = ['outside_priest', 'outside_mage', 'waist_bag']
-  if (collected.has('药水瓶') && !gavePotion) return true
+  if (collected.has('potion_bottle') && !gavePotion) return true
   if (gavePotion) keys.push('outside_gift')
   return hasFreshInKeys(keys)
 }
@@ -250,15 +449,19 @@ function outsideHasFresh() {
 function updateExplorePins() {
   for (const button of document.querySelectorAll('.explore .pin')) {
     const key = button.dataset.id
+    if (key === 'outside_door') continue
     if (key === 'door' && reached > 3) continue
+    if (key === 'outside_mage' && collected.has('potion_bottle') && !gavePotion) continue
     button.classList.toggle('selected', spotComplete(key))
   }
 }
 
 let mode = 'title'
-let act = 1
+let act = 0
+let lastExploreAct = 0
+let unlockedAct1 = false
 let unlockedAct2 = false
-let openingAct = 1
+let openingAct = 0
 let returnMode = 'explore'
 let page = 1
 let reached = 1
@@ -268,14 +471,20 @@ let proof = ''
 let focusSlot = 0
 const inputs = [[], [''], ['', '']]
 const act2Fills = {}
+const act2Locked = [false, false, false]
+let justLockedSection = -1
+let justErrorSection = -1
+let justPlacedBlank = ''
 let focusAct2 = 'q1_actor'
 let act2Solved = false
+let pageAdvancing = false
 let gavePotion = false
 let bagOpened = false
 let dragWord = ''
 let category = 'all'
 let memoryRange = null
 let toastTimer = 0
+let reopenPanel = null
 
 function showToast(message) {
   const box = byId('toast')
@@ -291,13 +500,20 @@ function clearToast() {
 }
 
 function renderBanner() {
+  const ui = U()
   const banner = byId('banner')
-  if (mode === 'explore' && act === 1 && seekingWitness && reached === 1) {
+  if (mode === 'explore' && act === 0 && !unlockedAct1) {
     banner.hidden = false
-    banner.innerHTML = '<span>去前桌问问：谁见过被点名的人？</span><button data-do="journal">返回手记</button>'
+    banner.innerHTML = `<span>${ui.bannerOutsideIntro}</span>`
+  } else if (mode === 'explore' && act === 0 && collected.has('potion_bottle') && !gavePotion) {
+    banner.hidden = false
+    banner.innerHTML = `<span>${ui.bannerPotionReady}</span>`
+  } else if (mode === 'explore' && act === 1 && seekingWitness && reached === 1) {
+    banner.hidden = false
+    banner.innerHTML = `<span>${ui.bannerSeekWitness}</span><button data-do="journal">${ui.bannerReturnJournal}</button>`
   } else if (mode === 'explore' && act === 1 && reached > 3 && !unlockedAct2) {
     banner.hidden = false
-    banner.innerHTML = '<span>推理成立 · 点击楼梯尽头的二楼木门继续</span>'
+    banner.innerHTML = `<span>${ui.bannerDoorReady}</span>`
   } else {
     banner.hidden = true
     banner.replaceChildren()
@@ -305,32 +521,36 @@ function renderBanner() {
 }
 
 function renderHeader() {
+  const ui = U()
   const recallBadge = recallHasFresh() ? 'has-new' : ''
   if (mode === 'explore') {
-    if (unlockedAct2) {
-      byId('chapters').innerHTML = `<button class="${floorHasFresh(1) ? 'has-new' : ''}" data-do="go-scene" data-id="1" aria-current="${act === 1 ? 'step' : 'false'}">一楼大厅</button>
-        <button class="${floorHasFresh(2) ? 'has-new' : ''}" data-do="go-scene" data-id="2" aria-current="${act === 2 ? 'step' : 'false'}">二楼客房</button>
-        <button class="${outsideHasFresh() ? 'has-new' : ''}" data-do="outside">门外同一刻</button>`
+    if (unlockedAct1) {
+      const act2Btn = unlockedAct2
+        ? `<button class="${floorHasFresh(2) ? 'has-new' : ''}" data-do="go-scene" data-id="2" aria-current="${act === 2 ? 'step' : 'false'}">${ui.sceneFloor2}</button>`
+        : ''
+      byId('chapters').innerHTML = `<button class="${outsideHasFresh() ? 'has-new' : ''}" data-do="go-scene" data-id="0" aria-current="${act === 0 ? 'step' : 'false'}">${ui.sceneOutside}</button>
+        <button class="${floorHasFresh(1) ? 'has-new' : ''}" data-do="go-scene" data-id="1" aria-current="${act === 1 ? 'step' : 'false'}">${ui.sceneTavern}</button>
+        ${act2Btn}`
     } else {
       byId('chapters').replaceChildren()
     }
-    byId('actions').innerHTML = `<button class="${recallBadge}" data-do="memory"><img src="art/watch.webp" width="224" height="88" alt="回忆"></button>`
+    byId('actions').innerHTML = `<button class="plaque-btn watch-plaque ${recallBadge}" data-do="memory">${icon('clock')}<span>${ui.memory}</span></button>`
     return
   }
   if (act === 2) {
-    byId('chapters').innerHTML = `<button data-do="journal-act" data-id="1"><span>${icon('check')}</span>第一场</button>
-      <i></i><button data-do="journal-act" data-id="2" aria-current="step"><span>${act2Solved ? icon('check') : 'II'}</span>二楼卷宗</button>`
+    byId('chapters').innerHTML = `<button data-do="journal-act" data-id="1"><span>${icon('check')}</span>${ui.act1Tab}</button>
+      <i></i><button data-do="journal-act" data-id="2" aria-current="step"><span>${act2Solved ? icon('check') : 'II'}</span>${ui.act2Tab}</button>`
   } else {
-    const act2Tab = unlockedAct2 ? `<i></i><button data-do="journal-act" data-id="2"><span>${act2Solved ? icon('check') : '★'}</span>二楼卷宗</button>` : ''
-    byId('chapters').innerHTML = ['找人', '辨证词', '指路'].map((label, index) => {
+    const act2Tab = unlockedAct2 ? `<i></i><button data-do="journal-act" data-id="2"><span>${act2Solved ? icon('check') : '★'}</span>${ui.act2Tab}</button>` : ''
+    byId('chapters').innerHTML = ui.act1Steps.map((label, index) => {
       const step = index + 1
       const current = page === step ? 'aria-current="step"' : ''
       return `<button data-do="page" data-id="${step}" ${step > reached ? 'disabled' : ''} ${current}>
-        <span>${step < reached ? icon('check') : ['I','II','III'][index]}</span>${label}</button>`
+        <span>${step < reached ? icon('check') : ['I', 'II', 'III'][index]}</span>${label}</button>`
     }).join('<i></i>') + act2Tab
   }
-  byId('actions').innerHTML = `<button class="${recallBadge}" data-do="memory">${icon('clock')}回忆</button>
-    <button data-do="scene">${icon('place')}返回现场</button>`
+  byId('actions').innerHTML = `<button class="${recallBadge}" data-do="memory">${icon('clock')}${ui.memory}</button>
+    <button data-do="scene">${icon('place')}${ui.backToScene}</button>`
 }
 
 function showPage(next) {
@@ -350,27 +570,29 @@ function showPage(next) {
   window.scrollTo(0, 0)
 }
 
-function replay(key, label = '回看原话') {
-  const source = sources[key]
-  return `<button class="still ${key}" data-do="clip" data-id="${key}" aria-label="回看${source.who}的原话">
+function replay(key, label = U().replayQuote) {
+  const source = getSource(key)
+  return `<button class="still ${key}" data-do="clip" data-id="${key}" aria-label="${U().replayQuoteAria(source.who)}">
     <img src="${art(key)}" alt=""><span>${icon('play')}${label}<time>${clock(source.time[0])}</time></span></button>`
 }
 
 function giveProof(key) {
-  const source = sources[key]
+  const source = getSource(key)
   return `<div class="witness ${proof === key ? 'chosen' : ''}">
     ${replay(key, source.who)}
     ${source.action ? `<p class="witness-note">${rich(source.action)}</p>` : ''}
     <button class="quote" data-do="proof" data-id="${key}" aria-pressed="${proof === key}" ${page < reached ? 'disabled' : ''}>
-      <span>${proof === key ? icon('check') : ''}</span>${source.line.replace(mark, '$1')}</button></div>`
+      <span>${proof === key ? icon('check') : ''}</span>${plain(source.line)}</button></div>`
 }
 
 function slot(index, label) {
-  const word = inputs[page][index]
+  const ui = U()
+  const wordId = inputs[page][index]
+  const display = wordId ? wordLabel(wordId) : ''
   const active = page === reached && focusSlot === index
-  return `<button data-do="slot" data-id="${index}" class="slot ${word ? 'filled '+groupOf(word) : 'person'} ${active ? 'active' : ''}"
-    aria-label="${label}：${word || '选择人物'}" aria-pressed="${active}" ${page < reached ? 'disabled' : ''}>
-    ${icon(word ? groupOf(word) : 'person')}${word || '人物'}${word && page === reached ? '<small>×</small>' : ''}</button>`
+  return `<button data-do="slot" data-id="${index}" class="slot ${wordId ? 'filled ' + groupOf(wordId) : 'person'} ${active ? 'active' : ''}"
+    aria-label="${ui.slotEmptyAria(label, display || ui.slotChoosePerson)}" aria-pressed="${active}" ${page < reached ? 'disabled' : ''}>
+    ${icon(wordId ? groupOf(wordId) : 'person')}${display || ui.slotPlaceholderPerson}${wordId && page === reached ? '<small>×</small>' : ''}</button>`
 }
 
 function confirmButton(label, action = 'verify') {
@@ -378,77 +600,134 @@ function confirmButton(label, action = 'verify') {
 }
 
 function renderBook() {
+  const ui = U()
   const first = page === 1
   const saved = page < reached
   if (first) known.add('dare')
-  const clue = sources[first ? testimony : proof]
-  const left = first ? `${title('邻桌的叫阵')}${replay('dare')}
-      <h3>${sources.dare.who}</h3><p class="speech">${rich(sources.dare.line)}</p>
-      <p class="aside">${rich(sources.dare.action)}</p>`
-    : `${title('两句原话')}<div class="witnesses">${giveProof('boast')}${giveProof('loss')}</div>`
+  const clueKey = first ? testimony : proof
+  const clue = clueKey ? getSource(clueKey) : null
+  const dare = getSource('dare')
+  const left = first ? `${title(ui.bookLeftTitle1)}${replay('dare')}
+      <h3>${dare.who}</h3><p class="speech">${rich(dare.line)}</p>
+      <p class="aside">${rich(dare.action)}</p>`
+    : `${title(ui.bookLeftTitle2)}<div class="witnesses">${giveProof('boast')}${giveProof('loss')}</div>`
   const answer = first
-    ? `<p>刚才坐在前桌、又被壮汉点名的人是</p><div class="sentence">${slot(0,'被挑战的人')}</div>`
-    : `<p>壮汉想再比一次。上回扳手腕，</p><div class="sentence">${slot(0,'输家')}输给了${slot(1,'赢家')}</div>`
+    ? `<p>${ui.bookPrompt1}</p><div class="sentence">${slot(0, ui.bookSlot1Label)}</div>`
+    : `<p>${ui.bookPrompt2}</p><div class="sentence">${ui.bookSentence2(slot(0, ui.bookSlot2Loser), slot(1, ui.bookSlot2Winner))}</div>`
   let evidence = ''
   if (first) {
     const interviewed = witnessKeys.filter(key => known.has(key))
     if (saved && clue) {
-      evidence = `<div class="citation quoted"><strong>${clue.who}</strong>${clue.line.replace(mark, '$1')}</div>`
+      evidence = `<div class="citation quoted"><strong>${clue.who}</strong>${plain(clue.line)}</div>`
     } else if (!interviewed.length) {
-      evidence = `<button class="citation" data-do="seek">${icon('find')}<span><strong>去前桌问问</strong>谁见过他坐在这里？</span>${icon('arrow')}</button>`
+      evidence = `<button class="citation" data-do="seek">${icon('find')}<span><strong>${ui.seekBtnTitle}</strong>${ui.seekBtnSub}</span>${icon('arrow')}</button>`
     } else {
       const choices = interviewed.map(key => {
-        const item = sources[key]
+        const item = getSource(key)
         const selected = testimony === key
         return `<button class="pick ${selected ? 'chosen' : ''}" data-do="pick-testimony" data-id="${key}" aria-pressed="${selected}">
-          <span>${selected ? icon('check') : ''}</span><div><strong>${item.who}</strong>${item.line.replace(mark, '$1')}</div></button>`
+          <span>${selected ? icon('check') : ''}</span><div><strong>${item.who}</strong>${plain(item.line)}</div></button>`
       }).join('')
       const more = interviewed.length < witnessKeys.length
-        ? `<button class="seek-more" data-do="seek">${icon('place')}去现场问问其他人</button>`
+        ? `<button class="seek-more" data-do="seek">${icon('place')}${ui.seekMoreBtn}</button>`
         : ''
       evidence = `<div class="witness-picks">${choices}${more}</div>`
     }
   } else {
-    evidence = `<div class="citation ${clue ? 'quoted' : ''}">${clue ? `<strong>${clue.who}</strong>${clue.action.replace(mark, '$1')}`
-      : `${icon('quote')}<span><strong>选一句能证明胜负的原话</strong>点击证词旁的圆圈</span>`}</div>`
+    evidence = `<div class="citation ${clue ? 'quoted' : ''}">${clue ? `<strong>${clue.who}</strong>${plain(clue.action)}`
+      : `${icon('quote')}<span><strong>${ui.proofPlaceholderTitle}</strong>${ui.proofPlaceholderSub}</span>`}</div>`
   }
   byId('desk').innerHTML = `<div class="folio">
       <section class="leaf left"><div class="ribbon">${first ? 'I' : 'II'}</div>${left}</section>
-      <section class="leaf right">${title(first ? '谁没来接战？' : '上一局，谁输了？')}
+      <section class="leaf right">${title(first ? ui.bookRightTitle1 : ui.bookRightTitle2)}
         <div class="answer">${answer}</div>
-        <h3>${first ? '座位证词' : '判断依据'}</h3>${evidence}
-        <p class="feedback tip" role="status">${saved ? '这页已核实。' : inputs[page].includes('') ? '点蓝格筛选人物，再点名字填入。' : first && !testimony ? '选一句能证明他坐过前桌的原话。' : ''}</p>
-        ${saved ? confirmButton('下一页', 'forward') : confirmButton('核对推理')}</section>
+        <h3>${first ? ui.bookEvidenceHeading1 : ui.bookEvidenceHeading2}</h3>${evidence}
+        <p class="feedback tip" role="status">${saved ? ui.tipVerified : inputs[page].includes('') ? ui.tipChoosePerson : first && !testimony ? ui.tipChooseTestimony : ''}</p>
+        ${saved ? confirmButton(ui.btnNextPage, 'forward') : confirmButton(ui.btnVerify)}</section>
     </div>`
 }
 
 function showError(message) {
+  sfx.error()
   const target = document.querySelector('.feedback')
   target.classList.remove('tip')
   target.textContent = message
 }
 
 function verify() {
-  if (page !== reached) return
+  const ui = U()
+  if (page !== reached || pageAdvancing) return
   if (page === 1) {
-    if (!inputs[1][0]) return showError('先在现场、回忆或左页原话里收集名字，再点名字填入。')
-    if (!testimony) return showError(witnessKeys.some(key => known.has(key)) ? '选一句能证明谁刚才坐在这里的证词。' : '还得去前桌问问，有谁见过他？')
-    if (testimony !== 'dark') return showError('这句话有提到刚才坐在这里的人吗？')
-    if (inputs[1][0] !== '海因茨') return showError('再对一下：两个人提到的是同一个名字吗？')
+    if (!inputs[1][0]) return showError(ui.errP1NoWord)
+    if (!testimony) return showError(witnessKeys.some(key => known.has(key)) ? ui.errP1PickTestimony : ui.errP1NeedVisit)
+    if (testimony !== 'dark') return showError(ui.errP1WrongTestimony)
+    if (inputs[1][0] !== 'heinz') return showError(ui.errP1WrongPerson)
   } else if (page === 2) {
     const [loser, winner] = inputs[2]
-    if (!proof) return showError('先选一句你相信的原话。')
-    if (proof === 'boast') return showError('他喊了冠军，可他说过对手是谁吗？')
-    if (!loser || !winner) return showError('用两个名字，把这局的输赢说完整。')
-    if (loser === winner) return showError('这场比试有两个人。')
-    if (loser !== '壮汉' || winner !== '海因茨') return showError('“你”指的是谁？留意说话人正看着谁。')
+    if (!proof) return showError(ui.errP2NoProof)
+    if (proof === 'boast') return showError(ui.errP2WrongProof)
+    if (!loser || !winner) return showError(ui.errP2Incomplete)
+    if (loser === winner) return showError(ui.errP2SamePerson)
+    if (loser !== 'brawny_man' || winner !== 'heinz') return showError(ui.errP2WrongOrder)
   }
-  reached++
-  showPage(reached)
+  pageAdvancing = true
+  sfx.sectionSeal()
+  const rightLeaf = document.querySelector('.leaf.right')
+  if (rightLeaf && !rightLeaf.querySelector('.page-seal')) {
+    const seal = document.createElement('span')
+    seal.className = 'page-seal'
+    seal.textContent = ui.sealVerified
+    rightLeaf.append(seal)
+  }
+  const fb = document.querySelector('.feedback')
+  if (fb) {
+    fb.classList.add('tip')
+    fb.textContent = ui.verifySuccess
+  }
+  setTimeout(() => {
+    pageAdvancing = false
+    reached++
+    showPage(reached)
+  }, 620)
+}
+
+function openSpotPanel(key, button = null) {
+  const ui = U()
+  const source = getSource(key)
+  known.add(key)
+  if (button) button.classList.toggle('selected', spotComplete(key))
+  renderBag()
+  const hasFresh = [...source.words].some(wordId => !wordOwned(wordId))
+  const canCite = seekingWitness && reached === 1 && witnessKeys.includes(key)
+  const elfClip = key === 'elf' ? `<button class="secondary" data-do="clip" data-id="hair">${icon('play')}${ui.listenHerAgain}</button>` : ''
+  const priestClip = key === 'outside_priest' ? `<button class="secondary" data-do="clip" data-id="outside_priest">${icon('play')}${ui.listenHerAgain}</button>` : ''
+  const buttons = canCite
+    ? `<button class="primary" data-do="cite" data-id="${key}">${icon('quote')}${ui.citeAndReturn}</button>
+       <button class="secondary" data-do="close">${ui.continueExplore}</button>`
+    : `${elfClip}${priestClip}<button class="primary" data-do="close">${ui.continueExplore}</button>`
+  reopenPanel = () => openSpotPanel(key, null)
+  openPanel(source.who, `<div class="observation">
+    ${source.action ? `<p class="aside">${rich(source.action)}</p>` : ''}
+    <p>${rich(source.line)}</p>
+    ${hasFresh ? `<p class="collect-hint">${ui.collectHint}</p>` : ''}
+    <div id="note-tip" class="note-tip" hidden></div>
+    <div class="dialog-actions">${buttons}</div></div>`)
 }
 
 function inspectSpot(button) {
   const key = button.dataset.id
+  if (key === 'outside_door') {
+    enterAct1()
+    return
+  }
+  if (key === 'waist_bag') {
+    openWaistBag(button)
+    return
+  }
+  if (key === 'outside_mage') {
+    openOutsideMage(button)
+    return
+  }
   if (key === 'door' && reached > 3) {
     enterAct2()
     return
@@ -457,23 +736,20 @@ function inspectSpot(button) {
     openLetter(button)
     return
   }
-  const source = sources[key]
-  known.add(key)
-  button.classList.toggle('selected', spotComplete(key))
-  renderBag()
-  const hasFresh = [...source.words].some(word => !collected.has(word))
-  const canCite = seekingWitness && reached === 1 && witnessKeys.includes(key)
-  const elfClip = key === 'elf' ? `<button class="secondary" data-do="clip" data-id="hair">${icon('play')}回听她刚才说的话</button>` : ''
-  const buttons = canCite
-    ? `<button class="primary" data-do="cite" data-id="${key}">${icon('quote')}作为座位证词并返回手记</button>
-       <button class="secondary" data-do="close">继续探索</button>`
-    : `${elfClip}<button class="primary" data-do="close">继续探索</button>`
-  openPanel(source.who, `<div class="observation">
-    ${source.action ? `<p class="aside">${rich(source.action)}</p>` : ''}
-    <p>${rich(source.line)}</p>
-    ${hasFresh ? '<p class="collect-hint">点击带 + 的彩色词条，飞入词袋收集</p>' : ''}
-    <div id="note-tip" class="note-tip" hidden></div>
-    <div class="dialog-actions">${buttons}</div></div>`)
+  openSpotPanel(key, button)
+}
+
+function enterAct1() {
+  clearToast()
+  const firstVisit = !unlockedAct1
+  unlockedAct1 = true
+  act = 1
+  lastExploreAct = 1
+  if (firstVisit) {
+    startOpening('explore', 1)
+  } else {
+    showScene(false, 1)
+  }
 }
 
 function enterAct2() {
@@ -481,6 +757,7 @@ function enterAct2() {
   const firstVisit = !unlockedAct2
   unlockedAct2 = true
   act = 2
+  lastExploreAct = 2
   if (firstVisit) {
     startOpening('explore', 2)
   } else {
@@ -488,170 +765,340 @@ function enterAct2() {
   }
 }
 
+function openWaistBag(button) {
+  const ui = U()
+  const source = getSource('waist_bag')
+  bagOpened = true
+  known.add('waist_bag')
+  if (button) button.classList.toggle('selected', spotComplete('waist_bag'))
+  renderBag()
+  renderHeader()
+  const hasFresh = [...source.words].some(wordId => !wordOwned(wordId))
+  reopenPanel = () => openWaistBag(null)
+  openPanel(source.who, `<div class="waist-bag-view">
+    <div class="waist-bag-art"><img src="art/waist-bag.webp" alt="${ui.waistBagAlt}"></div>
+    <div class="observation">
+      <p>${rich(source.line)}</p>
+      ${hasFresh ? `<p class="collect-hint">${ui.collectHint}</p>` : ''}
+      <div id="note-tip" class="note-tip" hidden></div>
+      <div class="dialog-actions"><button class="primary" data-do="close">${ui.closeWaistBag}</button></div>
+    </div></div>`, true)
+}
+
+function openOutsideMage(button) {
+  const ui = U()
+  const mage = getSource('outside_mage')
+  const gift = getSource('outside_gift')
+  known.add('outside_mage')
+  if (gavePotion) known.add('outside_gift')
+  if (button && !(collected.has('potion_bottle') && !gavePotion)) {
+    button.classList.toggle('selected', spotComplete('outside_mage'))
+  }
+  renderBag()
+  renderHeader()
+  const canGive = collected.has('potion_bottle') && !gavePotion
+  const activeKeys = gavePotion ? ['outside_mage', 'outside_gift'] : ['outside_mage']
+  const hasFresh = hasFreshInKeys(activeKeys)
+  const giftBlock = gavePotion
+    ? `<div class="bag-detail"><h3>${ui.identifyBottleTitle}</h3><p>${rich(gift.line)}</p></div>
+       <span class="gift-done">${ui.identifyBottleDone}</span>`
+    : canGive
+      ? `<div class="gift-bar"><button class="primary" data-do="give-potion">${icon('item')}${ui.giveBottleBtn}</button></div>`
+      : unlockedAct2
+        ? `<div class="gift-bar"><span class="gift-hint">${ui.giveBottleHint}</span></div>`
+        : ''
+  reopenPanel = () => openOutsideMage(null)
+  openPanel(mage.who, `<div class="observation">
+    <p>${rich(mage.line)}</p>
+    ${giftBlock}
+    ${hasFresh ? `<p class="collect-hint">${ui.collectHint}</p>` : ''}
+    <div id="note-tip" class="note-tip" hidden></div>
+    <div class="dialog-actions">
+      <button class="secondary" data-do="clip" data-id="outside_mage">${icon('play')}${ui.listenHisAgain}</button>
+      <button class="primary" data-do="close">${ui.continueExplore}</button>
+    </div></div>`)
+}
+
 function openLetter(button) {
+  const ld = L().letterDialog
   known.add('letter')
   if (button) button.classList.toggle('selected', spotComplete('letter'))
   renderBag()
-  const hasFresh = [...sources.letter.words].some(word => !collected.has(word))
+  const hasFresh = [...sourceWords.letter].some(wordId => !wordOwned(wordId))
   panel.classList.remove('wide')
   panel.classList.add('parchment')
+  reopenPanel = () => openLetter(null)
   byId('detail').innerHTML = `<div class="scroll-sheet">
     <div class="scroll-head"><span class="wax-badge" aria-hidden="true"></span>
-      <p class="scroll-kicker">从红发男子怀中抽出的卷起${rich('[信件]')}</p></div>
+      <p class="scroll-kicker">${rich(ld.kicker)}</p></div>
     <div class="letter-body">
-      <p class="salutation">致亲爱的弟弟：</p>
-      <p class="letter-para">调皮鬼${rich('[乔瑟夫]')}，如果我回来后，你的变身药剂依然制作不过关，还敢${rich('[偷窃]')}别人的成品糊弄我，那我就要让${rich('[金利]')}把你摁在盾牌上，狠狠地抽你的屁股。</p>
-      <p class="signature">你的哥哥——成功的${rich('[魔法师]')}、${rich('[闪光小队]')}的成员、独自成功制作了六瓶${rich('[药水]')}并获${rich('[王室]')}嘉奖的${rich('[乔斯达]')}</p>
+      <p class="salutation">${ld.salutation}</p>
+      <p class="letter-para">${rich(ld.para)}</p>
+      <p class="signature">${rich(ld.signature)}</p>
     </div>
-    ${hasFresh ? '<p class="collect-hint">点击羊皮纸上带 + 的彩色词条，飞入词袋收集</p>' : ''}
+    ${hasFresh ? `<p class="collect-hint">${ld.collectHint}</p>` : ''}
     <div id="note-tip" class="note-tip" hidden></div>
-    <div class="dialog-actions"><button class="primary" data-do="close">卷回信件</button></div>
+    <div class="dialog-actions"><button class="primary" data-do="close">${ld.closeBtn}</button></div>
   </div>`
   if (!panel.open) panel.showModal()
   panel.scrollTop = 0
 }
 
 function openOutside() {
-  known.add('outside_priest')
-  known.add('outside_mage')
-  if (bagOpened) known.add('waist_bag')
-  if (gavePotion) known.add('outside_gift')
-  const canGive = collected.has('药水瓶') && !gavePotion
-  const mageBlock = gavePotion
-    ? `<p>${rich(sources.outside_gift.line)}</p>`
-    : `<p>${rich(sources.outside_mage.line)}</p>`
-  const bagBlock = bagOpened
-    ? `<div class="bag-detail"><h3>魔法师的腰包</h3><p>${rich(sources.waist_bag.line)}</p></div>`
-    : `<button class="secondary" data-do="open-waist-bag">${icon('item')}查看魔法师的腰包</button>`
-  const giftBlock = gavePotion
-    ? '<span class="gift-done">✓ 已将二楼的药水瓶交给红发魔法师辨认</span>'
-    : canGive
-      ? `<button class="primary" data-do="give-potion">${icon('item')}把二楼的「药水瓶」递给红发魔法师</button>`
-      : '<span class="gift-hint">提示：在二楼收集「药水瓶」后，可交给红发魔法师辨认。</span>'
-  openPanel('同一刻 · 酒馆大门外', `<div class="outside-view">
-    <div class="outside-art"><img src="art/cover.webp" alt="暮色中的酒馆正门外"></div>
-    <div class="outside-text">
-      <p>${rich(sources.outside_priest.line)}</p>
-      ${mageBlock}
-      ${bagBlock}
-      <div class="gift-bar">${giftBlock}</div>
-      <p class="collect-hint">点击带 + 的彩色词条，飞入词袋收集</p>
-      <div id="note-tip" class="note-tip" hidden></div>
-    </div></div>`, true)
-  renderBag()
+  if (panel.open) panel.close()
+  showScene(false, 0)
 }
 
 function degreePhraseFor(errors, total) {
-  if (errors === 0) return '真相大白'
-  if (errors === 1) return '一步之遥'
-  if (errors === 2) return '呼之欲出'
-  if (errors === 3) return '似是而非'
+  const p = L().degreePhrases
+  if (errors === 0) return p.exact
+  if (errors === 1) return p.one
+  if (errors === 2) return p.two
+  if (errors === 3) return p.three
   const rate = total > 0 ? (total - errors) / total : 0
-  if (rate < 0.5) return '离题万里'
-  if (rate < 0.8) return '大相径庭'
-  return '相去无几'
+  if (rate < 0.5) return p.far
+  if (rate < 0.8) return p.divergent
+  return p.close
+}
+
+function gradeAct2Section(qIndex) {
+  const ids = act2QuestionIds[qIndex]
+  const pairIds = new Set(act2PairSlots.flat())
+  let filled = 0
+  let correct = 0
+  for (const blankId of ids) {
+    const wordId = act2Fills[blankId]
+    if (wordId) filled += 1
+    if (pairIds.has(blankId)) continue
+    if (act2Blanks[blankId].answers?.includes(wordId)) correct += 1
+  }
+  if (qIndex === 2) {
+    const used = new Set()
+    for (const [personSlot, jobSlot] of act2PairSlots) {
+      const person = act2Fills[personSlot]
+      const job = act2Fills[jobSlot]
+      if (!person || !job) continue
+      const pairKey = `${person}|${job}`
+      if (act2Pairs.has(pairKey) && !used.has(pairKey)) {
+        used.add(pairKey)
+        correct += 2
+      }
+    }
+  }
+  const total = ids.length
+  const errors = total - correct
+  return { total, filled, correct, errors, allFilled: filled === total, solved: filled === total && errors === 0 }
+}
+
+function sectionOfBlank(blankId) {
+  return act2QuestionIds.findIndex(ids => ids.includes(blankId))
 }
 
 function gradeAct2() {
-  const pairIds = new Set(act2PairSlots.flat())
-  const allIds = Object.keys(act2Blanks)
-  let filled = 0
-  let correct = 0
-  for (const blankId of allIds) {
-    const word = act2Fills[blankId]
-    if (word) filled += 1
-    if (pairIds.has(blankId)) continue
-    if (act2Blanks[blankId].answers?.includes(word)) correct += 1
-  }
-  const used = new Set()
-  for (const [personSlot, jobSlot] of act2PairSlots) {
-    const person = act2Fills[personSlot]
-    const job = act2Fills[jobSlot]
-    if (!person || !job) continue
-    const pairKey = `${person}|${job}`
-    if (act2Pairs.has(pairKey) && !used.has(pairKey)) {
-      used.add(pairKey)
-      correct += 2
-    }
-  }
-  const total = allIds.length
+  const sections = act2QuestionIds.map((_, i) => gradeAct2Section(i))
+  const total = sections.reduce((sum, s) => sum + s.total, 0)
+  const filled = sections.reduce((sum, s) => sum + s.filled, 0)
+  const correct = sections.reduce((sum, s) => sum + s.correct, 0)
   const errors = total - correct
-  return { total, filled, correct, errors, allFilled: filled === total, phrase: degreePhraseFor(errors, total) }
+  return { total, filled, correct, errors, allFilled: filled === total, phrase: degreePhraseFor(errors, total), sections }
 }
 
 function showAct2Ending() {
-  openPanel('第一幕 · 酒馆｜真相大白', `<div class="observation summary">
-    <p><strong>案发经过：</strong>乔瑟夫在酒馆二楼杀死了战士海因茨。</p>
-    <p><strong>动机与手段：</strong>乔瑟夫为了顶替混入闪光小队，偷窃了哥哥乔斯达的缩小药水与变身药水，趁海因茨醉倒在二楼行凶。</p>
-    <p><strong>闪光小队全员：</strong>战士海因茨、魔法师乔斯达、神官克里斯汀、寻林客崔斯特、盾卫金利。</p>
+  const e = L().ending
+  if (!epilogueEnd.hidden) {
+    epilogueEnd.classList.remove('visible')
+    epilogueEnd.hidden = true
+    stage.hidden = false
+  }
+  reopenPanel = () => showAct2Ending()
+  openPanel(e.panelTitle, `<div class="observation summary">
+    <div class="case-closed-banner">${e.banner}</div>
+    <p><strong>${e.summary1Label}</strong>${e.summary1Body}</p>
+    <p><strong>${e.summary2Label}</strong>${e.summary2Body}</p>
+    <p><strong>${e.summary3Label}</strong>${e.summary3Body}</p>
+    <div class="aftermath-box">
+      <h3>${e.aftermathTitle}</h3>
+      <details class="aftermath-note">
+        <summary data-expand="${e.expand}" data-collapse="${e.collapse}">${e.note1Summary}</summary>
+        <p>${e.note1Body}</p>
+      </details>
+      <details class="aftermath-note">
+        <summary data-expand="${e.expand}" data-collapse="${e.collapse}">${e.note2Summary}</summary>
+        <p>${e.note2Body}</p>
+      </details>
+    </div>
     <div class="dialog-actions">
-      <button class="primary" data-do="close">留在本幕回顾</button>
-      <button class="secondary" data-do="reset">从头重玩全篇</button>
+      <button class="primary" data-do="opening-ending">${icon('play')}${e.replayEnding}</button>
+      <button class="secondary" data-do="close">${e.stayHere}</button>
+      <button class="secondary" data-do="reset">${e.replayAll}</button>
     </div></div>`)
 }
 
-function canPlaceAct2(word, blankId) {
+function canPlaceAct2(wordId, blankId) {
   const blank = act2Blanks[blankId]
   if (!blank) return false
-  const group = groupOf(word)
+  const secIdx = sectionOfBlank(blankId)
+  if (secIdx >= 0 && act2Locked[secIdx]) return false
+  const group = groupOf(wordId)
   return group === blank.group || group === 'other'
 }
 
-function placeAct2Word(blankId, word) {
+function prewarmEndingVideo() {
+  if (film.getAttribute('src') !== endingVideo) {
+    film.setAttribute('src', endingVideo)
+    film.setAttribute('poster', 'art/ending-open.webp')
+    film.load()
+  }
+  film.muted = false
+  const p = film.play()
+  if (p && typeof p.then === 'function') {
+    p.then(() => {
+      if (mode !== 'opening') {
+        film.pause()
+        film.currentTime = 0
+      }
+    }).catch(() => {})
+  }
+}
+
+function launchVerdictCeremony() {
+  clearTimeout(endingLaunchTimer)
+  clearTimeout(ceremonyBlackTimer)
+  prewarmEndingVideo()
+  sfx.grandReveal()
+  stage.classList.remove('screen-shake')
+  void stage.offsetWidth
+  stage.classList.add('screen-shake')
+  ceremonyReadyAt = Date.now() + 750
+  verdictCeremony.classList.remove('show', 'to-black')
+  verdictCeremony.hidden = false
+  void verdictCeremony.offsetWidth
+  verdictCeremony.classList.add('show')
+  ceremonyBlackTimer = setTimeout(() => {
+    verdictCeremony.classList.add('to-black')
+  }, 1950)
+  endingLaunchTimer = setTimeout(() => {
+    verdictCeremony.classList.remove('show', 'to-black')
+    verdictCeremony.hidden = true
+    stage.classList.remove('screen-shake')
+    startOpening('epilogue', 3)
+  }, 2480)
+}
+
+function placeAct2Word(blankId, wordId) {
+  const ui = U()
   const blank = act2Blanks[blankId]
   if (!blank) return
-  if (!canPlaceAct2(word, blankId)) {
-    showToast(`「${word}」不能填入${groups[blank.group][0]}类空格`)
+  const secIdx = sectionOfBlank(blankId)
+  if (secIdx >= 0 && act2Locked[secIdx]) {
+    showToast(ui.toastSectionLocked)
     return
   }
-  act2Fills[blankId] = word
-  const allIds = Object.keys(act2Blanks)
-  const nextEmpty = allIds.find(id => !act2Fills[id])
-  if (nextEmpty) focusAct2 = nextEmpty
+  if (!canPlaceAct2(wordId, blankId)) {
+    sfx.error()
+    showToast(ui.toastWrongGroup(wordLabel(wordId), groupInfo(blank.group)[0]))
+    return
+  }
+  act2Fills[blankId] = wordId
+  justPlacedBlank = blankId
+  justLockedSection = -1
+  justErrorSection = -1
+
   const result = gradeAct2()
+  let newlyLocked = false
+  if (secIdx >= 0) {
+    const sec = result.sections[secIdx]
+    if (sec.solved && !act2Locked[secIdx]) {
+      act2Locked[secIdx] = true
+      justLockedSection = secIdx
+      newlyLocked = true
+    } else if (sec.allFilled && sec.errors > 0) {
+      justErrorSection = secIdx
+    }
+  }
+  const allIds = Object.keys(act2Blanks)
+  const nextEmpty = allIds.find(id => !act2Fills[id] && !act2Locked[sectionOfBlank(id)])
+  if (nextEmpty) focusAct2 = nextEmpty
   const justSolved = result.allFilled && result.errors === 0 && !act2Solved
-  if (justSolved) act2Solved = true
+  if (justSolved) {
+    act2Solved = true
+    act2Locked[0] = act2Locked[1] = act2Locked[2] = true
+  } else if (newlyLocked) {
+    sfx.sectionSeal()
+    showToast(ui.toastSectionPassed(L().act2Questions[secIdx].title))
+  } else if (justErrorSection >= 0) {
+    sfx.error()
+  } else {
+    sfx.place()
+  }
+
   renderAct2Dossier()
   renderHeader()
+  justPlacedBlank = ''
+  justLockedSection = -1
+  justErrorSection = -1
+
   if (nextEmpty && !justSolved) {
     const nextGroup = act2Blanks[nextEmpty].group
     const hasInGroup = [...collected].some(item => groupOf(item) === nextGroup)
     if (hasInGroup) filter(nextGroup)
   }
-  if (justSolved) showAct2Ending()
+  if (justSolved) {
+    clearToast()
+    launchVerdictCeremony()
+  }
 }
 
 function renderAct2Dossier() {
+  const ui = U()
+  const questions = L().act2Questions
   const result = gradeAct2()
+  const lockedCount = act2Locked.filter(Boolean).length
   const statusHtml = result.allFilled
     ? `<span class="verdict ${result.errors === 0 ? 'perfect' : ''}">${result.phrase}</span>
        ${result.errors === 0
-         ? '<button class="verdict-btn" data-do="act2-ending">查看结案报告</button>'
-         : `<span class="verdict-sub">尚有 ${result.errors} 处不符，可点击或拖拽词条调整</span>`}`
-    : `<span class="verdict-sub">已填 ${result.filled} / ${result.total} 格 · 全部填满后自动判定（支持点击或拖拽词条填入）</span>`
-  const questionsHtml = act2Questions.map(question => {
+         ? `<button class="verdict-btn" data-do="opening-ending">${ui.replayEnding}</button><button class="verdict-btn" data-do="act2-ending">${ui.viewReport}</button>`
+         : `<span class="verdict-sub">${ui.dossierErrorsSub(result.errors)}</span>`}`
+    : `<span class="verdict-sub">${ui.dossierProgressSub(lockedCount, result.filled, result.total)}</span>`
+  const questionsHtml = questions.map((question, qIndex) => {
+    const sec = result.sections[qIndex]
+    const locked = act2Locked[qIndex]
+    const badge = locked
+      ? `<span class="sec-seal">${ui.sealVerified}</span>`
+      : sec.allFilled && sec.errors > 0
+        ? `<span class="sec-warn">${ui.dossierSecWarn(sec.errors)}</span>`
+        : ''
+    const cardClasses = [
+      'dossier-q',
+      locked ? 'locked' : '',
+      justLockedSection === qIndex ? 'just-locked' : '',
+      justErrorSection === qIndex ? 'just-error' : ''
+    ].filter(Boolean).join(' ')
     const rowsHtml = question.rows.map(row => {
       const parts = row.map(part => {
         if (typeof part === 'string') return `<span>${part}</span>`
         const blankId = part.blank
         const blank = act2Blanks[blankId]
-        const word = act2Fills[blankId]
-        const active = focusAct2 === blankId
-        const chipGroup = word ? groupOf(word) : blank.group
-        return `<button data-do="act2-slot" data-id="${blankId}" data-blank="${blankId}" class="slot blank ${word ? 'filled ' + chipGroup : blank.group} ${active ? 'active' : ''}"
-          aria-label="${groups[blank.group][0]}：${word || '空'}" aria-pressed="${active}">
-          ${icon(chipGroup)}${word || groups[blank.group][0]}${word ? '<small>×</small>' : ''}</button>`
+        const wordId = act2Fills[blankId]
+        const display = wordId ? wordLabel(wordId, part.form) : ''
+        const active = !locked && focusAct2 === blankId
+        const chipGroup = wordId ? groupOf(wordId) : blank.group
+        const snap = justPlacedBlank === blankId ? 'just-placed' : ''
+        const groupLabel = groupInfo(blank.group)[0]
+        return `<button data-do="act2-slot" data-id="${blankId}" data-blank="${blankId}" class="slot blank ${wordId ? 'filled ' + chipGroup : blank.group} ${active ? 'active' : ''} ${locked ? 'locked' : ''} ${snap}"
+          aria-label="${ui.slotEmptyAria(groupLabel, display || ui.slotEmptyWord)}" aria-pressed="${active}" ${locked ? 'disabled' : ''}>
+          ${icon(chipGroup)}${display || groupLabel}${wordId && !locked ? '<small>×</small>' : ''}</button>`
       }).join('')
       return `<div class="dossier-row">${parts}</div>`
     }).join('')
-    return `<section class="dossier-q"><h3>${question.title}</h3>${rowsHtml}</section>`
+    return `<section class="${cardClasses}"><div class="dossier-q-head"><h3>${question.title}</h3>${badge}</div>${rowsHtml}</section>`
   }).join('')
   byId('desk').innerHTML = `<div class="dossier">
     <div class="dossier-head">
-      <div><h2>二楼推理卷宗</h2><p>结合一楼、二楼与酒馆门外收集的词条，补全案件真相。</p></div>
+      <div><h2>${ui.dossierTitle}</h2><p>${ui.dossierSub}</p></div>
       <div class="dossier-tools">
-        <button class="secondary-mini ${outsideHasFresh() ? 'has-new' : ''}" data-do="outside">${icon('place')}门外同一刻</button>
-        <button class="secondary-mini ${hasFreshInKeys(['letter']) ? 'has-new' : ''}" data-do="open-letter">${icon('quote')}重读羊皮纸信</button>
+        <button class="secondary-mini ${outsideHasFresh() ? 'has-new' : ''}" data-do="outside">${icon('place')}${ui.dossierOutsideBtn}</button>
+        <button class="secondary-mini ${hasFreshInKeys(['letter']) ? 'has-new' : ''}" data-do="open-letter">${icon('quote')}${ui.dossierLetterBtn}</button>
       </div>
     </div>
     <div class="degree-bar" role="status">${statusHtml}</div>
@@ -660,18 +1107,19 @@ function renderAct2Dossier() {
 }
 
 function direction() {
-  if (reached > 3) return `${title('下一步：二楼')}
+  const ui = U()
+  if (reached > 3) return `${title(ui.dirSolvedTitle)}
     <div class="lead summary">
-      <h3>推理成立</h3>
-      <p>前桌少了海因茨。壮汉先前在扳手腕时输给了他。</p>
-      <p>瘦个子说，海因茨被盾卫灌醉后，上楼休息了。</p>
-      <p>楼梯尽头的二楼木门已经开启，回大厅推门去看看吧。</p>
-    </div>${confirmButton('回大厅推门','scene')}
-    <button class="replay-link" data-do="reset">重玩本场</button>`
-  const source = sources.point
-  return `${title('去哪找海因茨？')}${replay('point','回看手势')}
+      <h3>${ui.dirSolvedHeading}</h3>
+      <p>${ui.dirSolvedP1}</p>
+      <p>${ui.dirSolvedP2}</p>
+      <p>${ui.dirSolvedP3}</p>
+    </div>${confirmButton(ui.dirSolvedBtn, 'scene')}
+    <button class="replay-link" data-do="reset">${ui.dirReplayLink}</button>`
+  const source = getSource('point')
+  return `${title(ui.dirAskTitle)}${replay('point', ui.replayGesture)}
     <h3>${source.who}</h3><p class="speech">${rich(source.line)}</p>
-    <p class="gesture">${rich(source.action)}</p><p class="feedback" role="status">在现场点一处，去找海因茨。</p>`
+    <p class="gesture">${rich(source.action)}</p><p class="feedback" role="status">${ui.dirAskTip}</p>`
 }
 
 function pin(key, label, left, top, active, finished = false, extraClass = '') {
@@ -680,27 +1128,45 @@ function pin(key, label, left, top, active, finished = false, extraClass = '') {
 }
 
 function renderScene() {
+  const sc = L().scenes
   const solved = reached > 3
   const currentFloor = mode === 'explore' ? act : 1
   const pins = mode === 'explore'
-    ? entries.filter(([, source]) => source.pos && (source.floor || 1) === currentFloor).map(([key, source]) => {
-        const unlockedDoor = key === 'door' && solved
-        const label = unlockedDoor ? '二楼木门 · 点击推开' : source.who
-        return pin(key, label, ...source.pos, !unlockedDoor && spotComplete(key), false, unlockedDoor ? 'unlocked' : '')
+    ? sourceEntries.filter(([, meta]) => meta.pos && (meta.floor ?? 1) === currentFloor).map(([key, meta]) => {
+        const source = getSource(key)
+        const unlockedDoor = (key === 'door' && solved) || key === 'outside_door'
+        const mageReady = key === 'outside_mage' && collected.has('potion_bottle') && !gavePotion
+        const highlight = unlockedDoor || mageReady
+        const label = key === 'outside_door'
+          ? (unlockedAct1 ? sc.outsideDoorEnter : sc.outsideDoorFirst)
+          : (key === 'door' && solved)
+            ? sc.floor2DoorOpen
+            : mageReady
+              ? sc.mageGivePotion
+              : source.who
+        return pin(key, label, ...meta.pos, !highlight && spotComplete(key), false, highlight ? 'unlocked' : '')
       })
-    : Object.entries(destinations).filter(([key]) => !solved || key === 'door')
-        .map(([key, [label, left, top]]) => pin(key, label, left, top, solved, solved))
-  const bg = currentFloor === 2 ? 'art/floor2.webp' : 'art/tavern.webp'
-  const desc = currentFloor === 2
-    ? '酒馆二楼客房，红发紫眸男子压制着身下的红发小个子，地上散落药水瓶、箭袋与盔甲，胸前露出卷信。'
-    : '酒馆大厅，前景是圆桌，左边是吧台和壁炉，右侧楼梯通向一扇门。'
+    : Object.entries(destinationCoords).filter(([key]) => !solved || key === 'door')
+        .map(([key, [left, top]]) => pin(key, L().destinations[key].label, left, top, solved, solved))
+  const artMap = L().sceneArt || {}
+  const bg = currentFloor === 0
+    ? (artMap.outside || 'art/outside.webp')
+    : currentFloor === 2
+      ? (artMap.floor2 || 'art/floor2.webp')
+      : (artMap.tavern || 'art/tavern.webp')
+  const desc = currentFloor === 0
+    ? sc.descOutside
+    : currentFloor === 2
+      ? sc.descFloor2
+      : sc.descTavern
   const floor = `<div class="floor" role="group" aria-label="${desc}"><img src="${bg}" alt="">${pins.join('')}</div>`
   byId('desk').innerHTML = mode === 'explore' ? floor : `<div class="visit"><section class="sheet">${direction()}</section>${floor}</div>`
 }
 
 function choose(key) {
   if (reached !== 3 || page !== 3) return
-  if (key !== 'door') return showError(destinations[key][3])
+  if (key !== 'door') return showError(L().destinations[key].wrong)
+  sfx.sectionSeal()
   reached = 4
   render()
 }
@@ -709,11 +1175,12 @@ function render() {
   const inExplore = mode === 'explore'
   const hideBag = mode === 'journal' && act === 1 && page === 3
   stage.classList.toggle('explore', inExplore)
-  stage.classList.toggle('act2-scene', inExplore && act === 2)
+  stage.classList.toggle('act2-scene', inExplore && (act === 0 || act === 2))
   stage.classList.toggle('act2-journal', !inExplore && act === 2)
   stage.classList.toggle('no-bag', hideBag)
   film.hidden = true
   document.querySelector('.bag').hidden = hideBag
+  byId('open-journal').hidden = inExplore && !unlockedAct1
   setFiltersOpen(!inExplore)
   renderHeader()
   renderBanner()
@@ -742,74 +1209,84 @@ function adjustArrows() {
   view.parentElement.querySelector('[data-do="next"]').disabled = overflow - view.scrollLeft < 1
 }
 
-function findSources(word) {
-  return entries.filter(([key, source]) => known.has(key) && source.words.has(word))
+function findSources(wordId) {
+  return sourceEntries
+    .filter(([key]) => known.has(key) && sourceWords[key].has(wordId))
+    .map(([key]) => [key, getSource(key)])
 }
 
-function token(word, group) {
+function token(wordId, group) {
+  const ui = U()
+  const label = wordLabel(wordId)
   if (group === 'other') {
-    const excerpts = { '扳手腕': '我要和他比[扳手腕]', '金发': '变[金发]试试', '矮人': '红发[矮人|侏儒]', '紫眸': '[紫眸|紫色眼眸]中尽是狠戾' }
-    const excerpt = excerpts[word] || `[${word}]`
-    return `<span class="excerpt" draggable="true" data-drag="${word}">“${rich(excerpt)}”<button data-do="source" data-id="${word}" aria-label="${word}的出处">${icon('book')}</button></span>`
+    const excerpt = L().otherExcerpts[wordId] || `[${wordId}]`
+    return `<span class="excerpt" draggable="true" data-drag="${wordId}">“${rich(excerpt)}”<button data-do="source" data-id="${wordId}" aria-label="${ui.sourceBtnAria(label)}">${icon('book')}</button></span>`
   }
-  return `<span class="chip ${group}" draggable="true" data-drag="${word}"><button data-do="word" data-id="${word}" title="${groups[group][0]} · ${word}">${icon(group)}${word}</button>
-    <button class="origin" data-do="source" data-id="${word}" title="回看出处" aria-label="${word}的出处">${icon('book')}</button></span>`
+  return `<span class="chip ${group}" draggable="true" data-drag="${wordId}"><button data-do="word" data-id="${wordId}" title="${ui.inkTitleSaved(groupInfo(group)[0], label)}">${icon(group)}${label}</button>
+    <button class="origin" data-do="source" data-id="${wordId}" title="${ui.sourceBtnTitle}" aria-label="${ui.sourceBtnAria(label)}">${icon('book')}</button></span>`
 }
 
 function renderBag() {
-  const term = query.value.trim()
-  const names = { all: ['全部'], ...groups }
+  const ui = U()
+  const term = query.value.trim().toLowerCase()
+  const names = { all: [L().allLabel], ...L().groups }
   byId('categories').innerHTML = Object.entries(names).map(([group, [label]], index) =>
     `<button class="${group}" data-do="filter" data-id="${group}" title="${index} · ${label}" aria-pressed="${group === category}">${icon(group)}${label}</button>`).join('')
   const matches = []
-  for (const [word, group] of wordGroup) {
-    if (!collected.has(word)) continue
+  for (const [wordId, group] of wordGroup) {
+    if (!collected.has(wordId)) continue
     if (category !== 'all' && group !== category) continue
     if (category === 'all' && group === 'other' && !term) continue
-    const refs = findSources(word)
+    const refs = findSources(wordId)
     if (!refs.length) continue
-    if (term && !word.includes(term) && !(word === '灌醉' && '灌趴下'.includes(term)) &&
-        !refs.some(([, source]) => source.who.includes(term))) continue
-    matches.push(token(word, group))
+    if (term) {
+      const labelMatch = wordLabel(wordId).toLowerCase().includes(term)
+      const aliasMatch = (L().wordAliases?.[wordId] || []).some(a => a.toLowerCase().includes(term))
+      const sourceMatch = refs.some(([, source]) => source.who.toLowerCase().includes(term))
+      if (!labelMatch && !aliasMatch && !sourceMatch) continue
+    }
+    matches.push(token(wordId, group))
   }
-  if (category === 'other' && !term) matches.unshift('<em>白词仅见于正文，可填任意格</em>')
+  if (category === 'other' && !term) matches.unshift(`<em>${ui.bagWhiteNote}</em>`)
   const emptyText = term
-    ? '没有匹配的词'
+    ? ui.bagNoMatch
     : collected.size === 0
-      ? '词袋为空 · 点现场光点或「回忆」中的彩色词条收集'
-      : '还没有收集这类词'
-  const resetBtn = (term || category !== 'all') ? '<button data-do="filter" data-id="all">查看全部</button>' : ''
+      ? ui.bagEmpty
+      : ui.bagEmptyCategory
+  const resetBtn = (term || category !== 'all') ? `<button data-do="filter" data-id="all">${ui.bagShowAll}</button>` : ''
   view.innerHTML = matches.join('') || `<span class="empty">${emptyText}${resetBtn}</span>`
   view.scrollLeft = 0
   adjustArrows()
 }
 
-function fill(word, originButton = null) {
-  const newlyAdded = collectWord(word, originButton)
+function fill(wordId, originButton = null) {
+  const ui = U()
+  const newlyAdded = collectWord(wordId, originButton)
   const inlineTip = panel.open ? byId('note-tip') : null
   if (inlineTip) {
-    const group = groupOf(word)
-    const tip = { '灌醉': '原话“灌趴下”归到行为词“灌醉”。', '扳手腕': '这里是比赛的名称，归入白色正文词。' }
-    const prefix = newlyAdded ? '✓ 已收入词袋 · ' : ''
-    inlineTip.innerHTML = `<span class="chip ${group}">${icon(group)}${word}</span> <strong>${prefix}${groups[group][0]}</strong> · ${tip[word] || groups[group][2]}`
+    const group = groupOf(wordId)
+    const tip = L().wordTips[wordId] || groupInfo(group)[2]
+    const prefix = newlyAdded ? ui.noteTipAddedPrefix : ''
+    inlineTip.innerHTML = `<span class="chip ${group}">${icon(group)}${wordLabel(wordId)}</span> <strong>${prefix}${groupInfo(group)[0]}</strong> · ${tip}`
     inlineTip.hidden = false
     return
   }
   if (mode === 'journal' && act === 2) {
     if (panel.open) panel.close()
-    placeAct2Word(focusAct2, word)
+    placeAct2Word(focusAct2, wordId)
     return
   }
-  if (mode !== 'journal' || page >= 3 || page < reached || !['person','other'].includes(groupOf(word))) {
-    if (!newlyAdded) showSource(word)
+  if (mode !== 'journal' || page >= 3 || page < reached || !['person', 'other'].includes(groupOf(wordId))) {
+    if (!newlyAdded) showSource(wordId)
     return
   }
   if (panel.open) panel.close()
   const answers = inputs[page]
-  answers[focusSlot] = word
+  answers[focusSlot] = wordId
+  sfx.place()
   if (page === 2 && answers.includes('')) focusSlot = answers.indexOf('')
   renderBook()
-  if (matchMedia('(max-width: 760px)').matches) document.querySelector('.right').scrollIntoView({block: 'nearest'})
+  if (matchMedia('(max-width: 760px)').matches) document.querySelector('.right').scrollIntoView({ block: 'nearest' })
 }
 
 function openPanel(heading, contents, wide = false) {
@@ -820,62 +1297,112 @@ function openPanel(heading, contents, wide = false) {
   panel.scrollTop = 0
 }
 
-function showSource(word) {
-  const group = groupOf(word)
-  const list = findSources(word).map(([key, source]) => `<article>
+function showSource(wordId) {
+  const group = groupOf(wordId)
+  const list = findSources(wordId).map(([key, source]) => `<article>
     <h3>${source.who}${source.time ? `<button data-do="clip" data-id="${key}">${icon('play')} ${clock(source.time[0])}</button>` : ''}</h3>
     <p>${rich(source.action || '')} ${rich(source.line)}</p></article>`).join('')
-  const tip = { '灌醉': '原话“灌趴下”归到行为词“灌醉”。', '扳手腕': '这里是比赛的名称，归入白色正文词。' }
-  openPanel(`<span class="${group}">${icon(group)}${word}</span> · ${groups[group][0]}`,
-    `<p class="guide">${tip[word] || groups[group][2]}</p>${list}`)
+  const tip = L().wordTips[wordId] || groupInfo(group)[2]
+  reopenPanel = () => showSource(wordId)
+  openPanel(`<span class="${group}">${icon(group)}${wordLabel(wordId)}</span> · ${groupInfo(group)[0]}`,
+    `<p class="guide">${tip}</p>${list}`)
 }
 
 function help() {
-  openPanel('七色词袋', `<p class="guide">点空格筛选，点词填入，点小书回看出处。按 / 搜词或说话人，按 0 清除筛选。</p>
-    <div class="glossary">${Object.entries(groups).map(([key, [name, color, info]], index) =>
+  const ui = U()
+  reopenPanel = () => help()
+  openPanel(ui.helpTitle, `<p class="guide">${ui.helpGuide}</p>
+    <div class="glossary">${Object.entries(L().groups).map(([key, [name, color, info]], index) =>
       `<div><button data-do="filter" data-id="${key}" class="chip ${key}">${index + 1} ${icon(key)}${name}</button>
-      <p>${color}色 · ${info}</p></div>`).join('')}</div>`)
+      <p>${ui.helpColorLine(color, info)}</p></div>`).join('')}</div>
+    <div class="settings-section inline-settings">
+      <h3>${ui.settingsLangLabel}</h3>
+      ${langOptionsHtml()}
+    </div>`)
 }
 
 const titleScreen = byId('title-screen')
 const opening = byId('opening')
+const epilogueEnd = byId('epilogue-end')
+const verdictCeremony = byId('verdict-ceremony')
 const film = byId('film')
+const act0Video = film.dataset.act0
 const act1Video = film.getAttribute('src')
 const act2Video = film.dataset.act2
+const endingVideo = film.dataset.ending
 const stage = document.querySelector('.stage')
 const playFilm = byId('play-film')
 const unmute = byId('unmute')
 const subtitle = byId('subtitle')
+const skipFilm = byId('skip')
+let endingLaunchTimer = 0
+let ceremonyBlackTimer = 0
+let epilogueCleanupTimer = 0
+let ceremonyReadyAt = 0
+
+verdictCeremony.onclick = () => {
+  if (Date.now() < ceremonyReadyAt) return
+  clearTimeout(endingLaunchTimer)
+  clearTimeout(ceremonyBlackTimer)
+  verdictCeremony.classList.remove('show', 'to-black')
+  verdictCeremony.hidden = true
+  stage.classList.remove('screen-shake')
+  startOpening('epilogue', 3)
+}
 
 function updateSubtitle() {
-  if (opening.hidden || openingAct !== 1) {
+  if (openingAct === 3 && Number.isFinite(film.duration) && film.duration > 0) {
+    if (film.duration - film.currentTime <= 1.35) {
+      opening.classList.add('ending-fade')
+    }
+  }
+  const activeCaptions = openingAct === 0 ? L().captionsAct0 : openingAct === 1 ? L().captionsAct1 : null
+  if (opening.hidden || !activeCaptions) {
     subtitle.hidden = true
     return
   }
   const seconds = film.currentTime
-  const line = captions.find(entry => seconds >= entry.start && seconds < entry.end)
+  const line = activeCaptions.find(entry => seconds >= entry.start && seconds < entry.end)
   if (!line) {
     subtitle.hidden = true
     subtitle.textContent = ''
     return
   }
-  let first = 0
-  let last = line.text.length
-  for (const [cutTime, offset] of line.breaks) {
-    if (seconds < cutTime) {
-      last = offset
-      break
-    }
-    first = offset
-  }
-  subtitle.textContent = line.text.slice(first, last)
+  subtitle.textContent = line.text
   subtitle.hidden = false
 }
 
-function leaveOpening() {
+function showEpilogueCurtain() {
+  clearTimeout(epilogueCleanupTimer)
   film.pause()
   film.controls = false
   film.inert = true
+  subtitle.hidden = true
+  if (document.fullscreenElement === film) document.exitFullscreen()
+  if (film.webkitDisplayingFullscreen) film.webkitExitFullscreen()
+  titleScreen.hidden = true
+  stage.hidden = true
+  mode = 'epilogue'
+  epilogueEnd.classList.remove('visible')
+  epilogueEnd.hidden = false
+  void epilogueEnd.offsetWidth
+  epilogueEnd.classList.add('visible')
+  epilogueCleanupTimer = setTimeout(() => {
+    opening.classList.remove('ending-fade')
+    opening.hidden = true
+    film.hidden = true
+  }, 950)
+}
+
+function leaveOpening() {
+  if (openingAct === 3) {
+    showEpilogueCurtain()
+    return
+  }
+  film.pause()
+  film.controls = false
+  film.inert = true
+  opening.classList.remove('ending-fade')
   subtitle.hidden = true
   if (document.fullscreenElement === film) document.exitFullscreen()
   if (film.webkitDisplayingFullscreen) film.webkitExitFullscreen()
@@ -894,6 +1421,7 @@ function leaveOpening() {
 function showScene(seek = false, targetAct = act) {
   mode = 'explore'
   act = targetAct
+  lastExploreAct = targetAct
   seekingWitness = seek
   category = 'all'
   query.value = ''
@@ -902,20 +1430,33 @@ function showScene(seek = false, targetAct = act) {
 }
 
 function offerPlayback() {
-  playFilm.textContent = film.error ? '开场加载失败，点击重试' : '播放开场'
+  const ui = U()
+  const label = openingAct === 3 ? ui.playEnding : ui.playOpening
+  playFilm.textContent = film.error ? ui.filmError : label
   playFilm.hidden = false
 }
 
-async function startOpening(backTo = 'explore', whichAct = 1) {
+async function startOpening(backTo = 'explore', whichAct = 0) {
+  const ui = U()
+  clearTimeout(endingLaunchTimer)
+  clearTimeout(ceremonyBlackTimer)
+  clearTimeout(epilogueCleanupTimer)
+  verdictCeremony.classList.remove('show', 'to-black')
+  verdictCeremony.hidden = true
+  stage.classList.remove('screen-shake')
   if (panel.open) {
     panel.querySelector('video')?.pause()
     panel.close()
   }
+  epilogueEnd.classList.remove('visible')
+  epilogueEnd.hidden = true
   openingAct = whichAct
   returnMode = backTo
   mode = 'opening'
-  const desiredSrc = whichAct === 2 ? act2Video : act1Video
-  const desiredPoster = whichAct === 2 ? 'art/floor2-open.webp' : 'art/opening.webp'
+  const desiredSrc = whichAct === 0 ? act0Video : whichAct === 2 ? act2Video : whichAct === 3 ? endingVideo : act1Video
+  const desiredPoster = whichAct === 0 ? 'art/outside-open.webp' : whichAct === 2 ? 'art/floor2-open.webp' : whichAct === 3 ? 'art/ending-open.webp' : 'art/opening.webp'
+  skipFilm.textContent = whichAct === 3 ? ui.skipEnding : ui.skipOpening
+  opening.classList.remove('ending-fade')
   if (film.getAttribute('src') !== desiredSrc) {
     film.setAttribute('src', desiredSrc)
     film.setAttribute('poster', desiredPoster)
@@ -957,7 +1498,7 @@ unmute.onclick = () => {
   if (film.paused) film.play().catch(offerPlayback)
 }
 playFilm.onclick = () => startOpening(returnMode, openingAct)
-byId('skip').onclick = leaveOpening
+skipFilm.onclick = leaveOpening
 
 function seekMemory(video, start, end, play) {
   const status = panel.querySelector('.playback')
@@ -965,7 +1506,7 @@ function seekMemory(video, start, end, play) {
   const applySeek = () => {
     video.currentTime = start
     if (play) {
-      video.play().catch(() => { status.textContent = '点播放键回听，或直接读原话。' })
+      video.play().catch(() => { status.textContent = U().memoryPlayFallback })
     } else {
       video.pause()
     }
@@ -975,35 +1516,48 @@ function seekMemory(video, start, end, play) {
 }
 
 function memory(key, play) {
-  const index = memories.findIndex(chapter => chapter.includes(key))
-  const [name, ...keys] = memories[index]
-  const source = sources[key]
-  const tabs = memories.map(([label, first, ...rest], position) => {
+  const ui = U()
+  const list = visibleMemories()
+  let index = list.findIndex(chapter => chapter.includes(key))
+  if (index < 0) index = 0
+  const [name, ...keys] = list[index]
+  const activeKey = keys.includes(key) ? key : keys[0]
+  const source = getSource(activeKey)
+  const desiredSrc = source.videoAct === 0 ? act0Video : act1Video
+  const tabs = list.map(([label, first, ...rest], position) => {
     const hasNew = hasFreshInKeys([first, ...rest])
     return `<button class="${hasNew ? 'has-new' : ''}" data-do="section" data-id="${first}" aria-pressed="${position === index}">${label}</button>`
   }).join('')
   keys.forEach(entry => known.add(entry))
   const print = keys.map(entry => {
-    const item = sources[entry]
-    return `<article class="${entry === key ? 'active-clip' : ''}"><h3><button data-do="clip" data-id="${entry}">${icon('play')}${clock(item.time[0])}　${item.who}</button></h3>
+    const item = getSource(entry)
+    return `<article class="${entry === activeKey ? 'active-clip' : ''}"><h3><button data-do="clip" data-id="${entry}">${icon('play')}${clock(item.time[0])}　${item.who}</button></h3>
       <p>${rich(item.line)}</p>${item.action ? `<p class="aside">${rich(item.action)}</p>` : ''}</article>`
   }).join('')
   const existingVideo = panel.open ? byId('mem-video') : null
-  const replayAct2Btn = unlockedAct2 ? `<button data-do="opening-act2">${icon('play')}重看二楼动画</button>` : ''
+  const replayAct0Btn = `<button data-do="opening-act0">${icon('play')}${ui.memoryReplayAct0}</button>`
+  const replayAct1Btn = unlockedAct1 ? `<button data-do="opening">${icon('play')}${ui.memoryReplayAct1}</button>` : ''
+  const replayAct2Btn = unlockedAct2 ? `<button data-do="opening-act2">${icon('play')}${ui.memoryReplayAct2}</button>` : ''
+  const replayEndBtn = act2Solved ? `<button data-do="opening-ending">${icon('play')}${ui.memoryReplayEnd}</button>` : ''
+  reopenPanel = () => memory(activeKey, false)
   if (existingVideo) {
-    byId('dialog-title').textContent = '回忆 · ' + name
-    panel.querySelector('.mem-tabs').innerHTML = `<button data-do="opening">${icon('play')}重看开场</button>${replayAct2Btn}${tabs}`
+    byId('dialog-title').textContent = ui.memoryHeading(name)
+    panel.querySelector('.mem-tabs').innerHTML = `${replayAct0Btn}${replayAct1Btn}${replayAct2Btn}${replayEndBtn}${tabs}`
     byId('mem-lines').innerHTML = print
     const tipBox = byId('note-tip')
     if (tipBox) tipBox.hidden = true
-    existingVideo.poster = art(key)
+    if (existingVideo.getAttribute('src') !== desiredSrc) {
+      existingVideo.setAttribute('src', desiredSrc)
+      existingVideo.load()
+    }
+    existingVideo.poster = art(activeKey)
     seekMemory(existingVideo, source.time[0], source.time[1], play)
     renderBag()
     return
   }
-  openPanel('回忆 · ' + name, `<div class="mem-tabs"><button data-do="opening">${icon('play')}重看开场</button>${replayAct2Btn}${tabs}</div><div class="memory">
-    <div><video id="mem-video" controls playsinline preload="auto" src="${act1Video}" poster="${art(key)}"></video>
-    <p class="playback">点说话人回听片段，点带 + 的彩色词条飞入词袋。</p></div><div id="mem-lines">${print}</div></div><div id="note-tip" class="note-tip" hidden></div>`, true)
+  openPanel(ui.memoryHeading(name), `<div class="mem-tabs">${replayAct0Btn}${replayAct1Btn}${replayAct2Btn}${replayEndBtn}${tabs}</div><div class="memory">
+    <div><video id="mem-video" controls playsinline preload="auto" src="${desiredSrc}" poster="${art(activeKey)}"></video>
+    <p class="playback">${ui.memoryPlaybackHint}</p></div><div id="mem-lines">${print}</div></div><div id="note-tip" class="note-tip" hidden></div>`, true)
   renderBag()
   const status = panel.querySelector('.playback')
   const video = byId('mem-video')
@@ -1015,8 +1569,24 @@ function memory(key, play) {
       video.currentTime = memoryRange[0]
     }
   }
-  video.onerror = () => { status.textContent = '无法播放本地片段，仍可用文字完成推理。' }
+  video.onerror = () => { status.textContent = U().memoryVideoError }
   seekMemory(video, source.time[0], source.time[1], play)
+}
+
+function setLanguage(nextCode) {
+  const code = normalizeLang(nextCode)
+  if (!code || !LOCALES[code] || code === currentLang) return
+  currentLang = code
+  try { localStorage.setItem(STORAGE_KEY, currentLang) } catch {}
+  updateStaticLanguageDOM()
+  if (mode === 'explore' || mode === 'journal') {
+    render()
+  } else if (mode === 'opening') {
+    updateSubtitle()
+  }
+  if (panel.open && typeof reopenPanel === 'function') {
+    reopenPanel()
+  }
 }
 
 document.addEventListener('click', event => {
@@ -1024,22 +1594,30 @@ document.addEventListener('click', event => {
   if (!button || button.disabled) return
   const { do: action, id } = button.dataset
   switch (action) {
-    case 'start': startOpening('explore', 1); break
+    case 'lang': setLanguage(id); break
+    case 'settings': openSettings(); break
+    case 'start': startOpening('explore', 0); break
     case 'page': showPage(Number(id)); break
     case 'forward': showPage(page + 1); break
     case 'reset': location.reload(); break
-    case 'scene': clearToast(); showScene(false, act); break
+    case 'scene': clearToast(); showScene(false, lastExploreAct); break
     case 'seek': clearToast(); showScene(true, 1); break
     case 'go-scene': clearToast(); showScene(false, Number(id)); break
     case 'outside': clearToast(); openOutside(); break
-    case 'open-waist-bag':
-      bagOpened = true
-      openOutside()
-      break
     case 'give-potion':
-      if (collected.has('药水瓶')) {
+      if (collected.has('potion_bottle')) {
         gavePotion = true
-        openOutside()
+        known.add('outside_gift')
+        collected.delete('potion_bottle')
+        collected.add('shrink_potion')
+        for (const [k, v] of Object.entries(act2Fills)) {
+          if (v === 'potion_bottle') delete act2Fills[k]
+        }
+        sfx.sectionSeal()
+        showToast(U().toastPotionUpgraded)
+        openOutsideMage(null)
+        if (mode === 'explore' && act === 0) renderScene()
+        renderBanner()
       }
       break
     case 'open-letter': openLetter(null); break
@@ -1052,6 +1630,11 @@ document.addEventListener('click', event => {
       break
     case 'journal':
       clearToast()
+      if (!unlockedAct1) {
+        showToast(U().toastEnterTavernFirst)
+        break
+      }
+      if (act === 0) act = unlockedAct2 ? 2 : 1
       mode = 'journal'
       seekingWitness = false
       render()
@@ -1087,9 +1670,10 @@ document.addEventListener('click', event => {
       inputs[page][focusSlot] = ''
       renderBook()
       filter('person')
-      if (matchMedia('(max-width: 760px)').matches) view.scrollIntoView({block: 'nearest'})
+      if (matchMedia('(max-width: 760px)').matches) view.scrollIntoView({ block: 'nearest' })
       break
     case 'act2-slot':
+      if (act2Locked[sectionOfBlank(id)]) break
       focusAct2 = id
       if (act2Fills[id]) delete act2Fills[id]
       renderAct2Dossier()
@@ -1097,19 +1681,27 @@ document.addEventListener('click', event => {
       if (matchMedia('(max-width: 760px)').matches) view.scrollIntoView({ block: 'nearest' })
       break
     case 'act2-ending': showAct2Ending(); break
+    case 'epilogue-return':
+      epilogueEnd.classList.remove('visible')
+      epilogueEnd.hidden = true
+      stage.hidden = false
+      showScene(false, 2)
+      break
+    case 'opening-ending': startOpening('epilogue', 3); break
     case 'word': fill(id, button); break
     case 'filter':
       if (panel.open) panel.close()
       filter(id, id === 'all')
       break
     case 'prev':
-    case 'next': view.scrollBy({left: (action === 'prev' ? -1 : 1) * view.clientWidth * .86, behavior: 'smooth'}); break
+    case 'next': view.scrollBy({ left: (action === 'prev' ? -1 : 1) * view.clientWidth * .86, behavior: 'smooth' }); break
     case 'source': showSource(id); break
     case 'help': help(); break
     case 'close': panel.close(); break
+    case 'opening-act0': startOpening(mode === 'journal' ? 'journal' : 'explore', 0); break
     case 'opening': startOpening(mode === 'journal' ? 'journal' : 'explore', 1); break
     case 'opening-act2': startOpening(mode === 'journal' ? 'journal' : 'explore', 2); break
-    case 'memory': memory(mode === 'explore' ? 'serve' : act === 2 ? 'point' : ['', 'dare', 'loss', 'point'][page], false); break
+    case 'memory': memory(mode === 'explore' ? (act === 0 ? 'outside_priest' : 'serve') : act === 2 ? 'point' : ['', 'dare', 'loss', 'point'][page], false); break
     case 'section': memory(id, false); break
     case 'clip': memory(id, true); break
   }
@@ -1151,10 +1743,11 @@ panel.addEventListener('close', () => {
   for (const node of panel.querySelectorAll('.chip.flying')) node.remove()
   panel.querySelector('video')?.pause()
   memoryRange = null
+  reopenPanel = null
   if (!panel.open) byId('detail').replaceChildren()
 })
 document.addEventListener('keydown', event => {
-  if (mode === 'title' || !opening.hidden || panel.open || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
+  if (mode === 'title' || mode === 'epilogue' || !opening.hidden || panel.open || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
   if (event.key === 'Escape') {
     query.blur()
     if (mode === 'explore') setFiltersOpen(false)
@@ -1165,7 +1758,9 @@ document.addEventListener('keydown', event => {
       setFiltersOpen(true)
       query.focus()
     } else if (/^[0-7]$/.test(event.key)) {
-      filter(['all', ...Object.keys(groups)][Number(event.key)], event.key === '0')
+      filter(['all', ...Object.keys(L().groups)][Number(event.key)], event.key === '0')
     }
   }
 })
+
+updateStaticLanguageDOM()
